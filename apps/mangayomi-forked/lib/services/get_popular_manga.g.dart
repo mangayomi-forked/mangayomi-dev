@@ -6,7 +6,7 @@ part of 'get_popular_manga.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$getPopularMangaHash() => r'0b6445ff81dbbe1d337f37ed46544f5834805088';
+String _$getPopularMangaHash() => r'5addb8826c01045b532a53de957c6470294833ad';
 
 /// Copied from Dart SDK
 class _SystemHash {
