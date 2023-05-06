@@ -5,34 +5,31 @@ part 'download_model.g.dart';
 @HiveType(typeId: 6)
 class DownloadModel extends HiveObject {
   @HiveField(0)
-  final int chapterIndex;
-  @HiveField(1)
   final int succeeded;
-  @HiveField(2)
+  @HiveField(1)
   final int failed;
-  @HiveField(3)
+  @HiveField(2)
   final int total;
-  @HiveField(4)
+  @HiveField(3)
   final bool isDownload;
-  @HiveField(5)
+  @HiveField(4)
   final List taskIds;
-  @HiveField(6)
+  @HiveField(5)
   final bool isStartDownload;
-  @HiveField(7)
+  @HiveField(6)
   final int? chapterId;
-  @HiveField(9)
+  @HiveField(7)
   final String? mangaSource;
-  @HiveField(10)
+  @HiveField(8)
   final String? chapterName;
-  @HiveField(11)
+  @HiveField(9)
   final String? mangaName;
-  @HiveField(12)
+  @HiveField(10)
   final int? mangaId;
   DownloadModel(
       {required this.chapterId,
       required this.succeeded,
       required this.failed,
-      required this.chapterIndex,
       required this.total,
       required this.isDownload,
       required this.taskIds,

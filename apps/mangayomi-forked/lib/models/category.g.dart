@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 
-part of 'categories.dart';
+part of 'category.dart';
 
 // **************************************************************************
 // IsarCollectionGenerator
@@ -9,11 +9,11 @@ part of 'categories.dart';
 // coverage:ignore-file
 // ignore_for_file: duplicate_ignore, non_constant_identifier_names, constant_identifier_names, invalid_use_of_protected_member, unnecessary_cast, prefer_const_constructors, lines_longer_than_80_chars, require_trailing_commas, inference_failure_on_function_invocation, unnecessary_parenthesis, unnecessary_raw_strings, unnecessary_null_checks, join_return_with_assignment, prefer_final_locals, avoid_js_rounded_ints, avoid_positional_boolean_parameters, always_specify_types
 
-extension GetCategoriesModelCollection on Isar {
-  IsarCollection<CategoriesModel> get categoriesModels => this.collection();
+extension GetCategoryCollection on Isar {
+  IsarCollection<Category> get categorys => this.collection();
 }
 
-const CategoriesModelSchema = CollectionSchema(
+const CategorySchema = CollectionSchema(
   name: r'Category',
   id: 5751694338128944171,
   properties: {
@@ -23,22 +23,22 @@ const CategoriesModelSchema = CollectionSchema(
       type: IsarType.string,
     )
   },
-  estimateSize: _categoriesModelEstimateSize,
-  serialize: _categoriesModelSerialize,
-  deserialize: _categoriesModelDeserialize,
-  deserializeProp: _categoriesModelDeserializeProp,
+  estimateSize: _categoryEstimateSize,
+  serialize: _categorySerialize,
+  deserialize: _categoryDeserialize,
+  deserializeProp: _categoryDeserializeProp,
   idName: r'id',
   indexes: {},
   links: {},
   embeddedSchemas: {},
-  getId: _categoriesModelGetId,
-  getLinks: _categoriesModelGetLinks,
-  attach: _categoriesModelAttach,
+  getId: _categoryGetId,
+  getLinks: _categoryGetLinks,
+  attach: _categoryAttach,
   version: '3.1.0+1',
 );
 
-int _categoriesModelEstimateSize(
-  CategoriesModel object,
+int _categoryEstimateSize(
+  Category object,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
@@ -52,8 +52,8 @@ int _categoriesModelEstimateSize(
   return bytesCount;
 }
 
-void _categoriesModelSerialize(
-  CategoriesModel object,
+void _categorySerialize(
+  Category object,
   IsarWriter writer,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
@@ -61,20 +61,20 @@ void _categoriesModelSerialize(
   writer.writeString(offsets[0], object.name);
 }
 
-CategoriesModel _categoriesModelDeserialize(
+Category _categoryDeserialize(
   Id id,
   IsarReader reader,
   List<int> offsets,
   Map<Type, List<int>> allOffsets,
 ) {
-  final object = CategoriesModel(
+  final object = Category(
     id: id,
     name: reader.readStringOrNull(offsets[0]),
   );
   return object;
 }
 
-P _categoriesModelDeserializeProp<P>(
+P _categoryDeserializeProp<P>(
   IsarReader reader,
   int propertyId,
   int offset,
@@ -88,32 +88,28 @@ P _categoriesModelDeserializeProp<P>(
   }
 }
 
-Id _categoriesModelGetId(CategoriesModel object) {
+Id _categoryGetId(Category object) {
   return object.id ?? Isar.autoIncrement;
 }
 
-List<IsarLinkBase<dynamic>> _categoriesModelGetLinks(CategoriesModel object) {
+List<IsarLinkBase<dynamic>> _categoryGetLinks(Category object) {
   return [];
 }
 
-void _categoriesModelAttach(
-    IsarCollection<dynamic> col, Id id, CategoriesModel object) {
+void _categoryAttach(IsarCollection<dynamic> col, Id id, Category object) {
   object.id = id;
 }
 
-extension CategoriesModelQueryWhereSort
-    on QueryBuilder<CategoriesModel, CategoriesModel, QWhere> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhere> anyId() {
+extension CategoryQueryWhereSort on QueryBuilder<Category, Category, QWhere> {
+  QueryBuilder<Category, Category, QAfterWhere> anyId() {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(const IdWhereClause.any());
     });
   }
 }
 
-extension CategoriesModelQueryWhere
-    on QueryBuilder<CategoriesModel, CategoriesModel, QWhereClause> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhereClause> idEqualTo(
-      Id id) {
+extension CategoryQueryWhere on QueryBuilder<Category, Category, QWhereClause> {
+  QueryBuilder<Category, Category, QAfterWhereClause> idEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(IdWhereClause.between(
         lower: id,
@@ -122,8 +118,7 @@ extension CategoriesModelQueryWhere
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhereClause>
-      idNotEqualTo(Id id) {
+  QueryBuilder<Category, Category, QAfterWhereClause> idNotEqualTo(Id id) {
     return QueryBuilder.apply(this, (query) {
       if (query.whereSort == Sort.asc) {
         return query
@@ -145,8 +140,8 @@ extension CategoriesModelQueryWhere
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhereClause>
-      idGreaterThan(Id id, {bool include = false}) {
+  QueryBuilder<Category, Category, QAfterWhereClause> idGreaterThan(Id id,
+      {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
         IdWhereClause.greaterThan(lower: id, includeLower: include),
@@ -154,8 +149,7 @@ extension CategoriesModelQueryWhere
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhereClause> idLessThan(
-      Id id,
+  QueryBuilder<Category, Category, QAfterWhereClause> idLessThan(Id id,
       {bool include = false}) {
     return QueryBuilder.apply(this, (query) {
       return query.addWhereClause(
@@ -164,7 +158,7 @@ extension CategoriesModelQueryWhere
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterWhereClause> idBetween(
+  QueryBuilder<Category, Category, QAfterWhereClause> idBetween(
     Id lowerId,
     Id upperId, {
     bool includeLower = true,
@@ -181,10 +175,9 @@ extension CategoriesModelQueryWhere
   }
 }
 
-extension CategoriesModelQueryFilter
-    on QueryBuilder<CategoriesModel, CategoriesModel, QFilterCondition> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idIsNull() {
+extension CategoryQueryFilter
+    on QueryBuilder<Category, Category, QFilterCondition> {
+  QueryBuilder<Category, Category, QAfterFilterCondition> idIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
         property: r'id',
@@ -192,8 +185,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idIsNotNull() {
+  QueryBuilder<Category, Category, QAfterFilterCondition> idIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNotNull(
         property: r'id',
@@ -201,8 +193,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idEqualTo(Id? value) {
+  QueryBuilder<Category, Category, QAfterFilterCondition> idEqualTo(Id? value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'id',
@@ -211,8 +202,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idGreaterThan(
+  QueryBuilder<Category, Category, QAfterFilterCondition> idGreaterThan(
     Id? value, {
     bool include = false,
   }) {
@@ -225,8 +215,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idLessThan(
+  QueryBuilder<Category, Category, QAfterFilterCondition> idLessThan(
     Id? value, {
     bool include = false,
   }) {
@@ -239,8 +228,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      idBetween(
+  QueryBuilder<Category, Category, QAfterFilterCondition> idBetween(
     Id? lower,
     Id? upper, {
     bool includeLower = true,
@@ -257,8 +245,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameIsNull() {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNull(
         property: r'name',
@@ -266,8 +253,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameIsNotNull() {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameIsNotNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(const FilterCondition.isNotNull(
         property: r'name',
@@ -275,8 +261,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameEqualTo(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameEqualTo(
     String? value, {
     bool caseSensitive = true,
   }) {
@@ -289,8 +274,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameGreaterThan(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameGreaterThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
@@ -305,8 +289,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameLessThan(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameLessThan(
     String? value, {
     bool include = false,
     bool caseSensitive = true,
@@ -321,8 +304,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameBetween(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameBetween(
     String? lower,
     String? upper, {
     bool includeLower = true,
@@ -341,8 +323,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameStartsWith(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameStartsWith(
     String value, {
     bool caseSensitive = true,
   }) {
@@ -355,8 +336,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameEndsWith(
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameEndsWith(
     String value, {
     bool caseSensitive = true,
   }) {
@@ -369,8 +349,9 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameContains(String value, {bool caseSensitive = true}) {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameContains(
+      String value,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.contains(
         property: r'name',
@@ -380,8 +361,9 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameMatches(String pattern, {bool caseSensitive = true}) {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.matches(
         property: r'name',
@@ -391,8 +373,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameIsEmpty() {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameIsEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
         property: r'name',
@@ -401,8 +382,7 @@ extension CategoriesModelQueryFilter
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterFilterCondition>
-      nameIsNotEmpty() {
+  QueryBuilder<Category, Category, QAfterFilterCondition> nameIsNotEmpty() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.greaterThan(
         property: r'name',
@@ -412,59 +392,56 @@ extension CategoriesModelQueryFilter
   }
 }
 
-extension CategoriesModelQueryObject
-    on QueryBuilder<CategoriesModel, CategoriesModel, QFilterCondition> {}
+extension CategoryQueryObject
+    on QueryBuilder<Category, Category, QFilterCondition> {}
 
-extension CategoriesModelQueryLinks
-    on QueryBuilder<CategoriesModel, CategoriesModel, QFilterCondition> {}
+extension CategoryQueryLinks
+    on QueryBuilder<Category, Category, QFilterCondition> {}
 
-extension CategoriesModelQuerySortBy
-    on QueryBuilder<CategoriesModel, CategoriesModel, QSortBy> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy> sortByName() {
+extension CategoryQuerySortBy on QueryBuilder<Category, Category, QSortBy> {
+  QueryBuilder<Category, Category, QAfterSortBy> sortByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy>
-      sortByNameDesc() {
+  QueryBuilder<Category, Category, QAfterSortBy> sortByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
     });
   }
 }
 
-extension CategoriesModelQuerySortThenBy
-    on QueryBuilder<CategoriesModel, CategoriesModel, QSortThenBy> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy> thenById() {
+extension CategoryQuerySortThenBy
+    on QueryBuilder<Category, Category, QSortThenBy> {
+  QueryBuilder<Category, Category, QAfterSortBy> thenById() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.asc);
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy> thenByIdDesc() {
+  QueryBuilder<Category, Category, QAfterSortBy> thenByIdDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'id', Sort.desc);
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy> thenByName() {
+  QueryBuilder<Category, Category, QAfterSortBy> thenByName() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.asc);
     });
   }
 
-  QueryBuilder<CategoriesModel, CategoriesModel, QAfterSortBy>
-      thenByNameDesc() {
+  QueryBuilder<Category, Category, QAfterSortBy> thenByNameDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'name', Sort.desc);
     });
   }
 }
 
-extension CategoriesModelQueryWhereDistinct
-    on QueryBuilder<CategoriesModel, CategoriesModel, QDistinct> {
-  QueryBuilder<CategoriesModel, CategoriesModel, QDistinct> distinctByName(
+extension CategoryQueryWhereDistinct
+    on QueryBuilder<Category, Category, QDistinct> {
+  QueryBuilder<Category, Category, QDistinct> distinctByName(
       {bool caseSensitive = true}) {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'name', caseSensitive: caseSensitive);
@@ -472,15 +449,15 @@ extension CategoriesModelQueryWhereDistinct
   }
 }
 
-extension CategoriesModelQueryProperty
-    on QueryBuilder<CategoriesModel, CategoriesModel, QQueryProperty> {
-  QueryBuilder<CategoriesModel, int, QQueryOperations> idProperty() {
+extension CategoryQueryProperty
+    on QueryBuilder<Category, Category, QQueryProperty> {
+  QueryBuilder<Category, int, QQueryOperations> idProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'id');
     });
   }
 
-  QueryBuilder<CategoriesModel, String?, QQueryOperations> nameProperty() {
+  QueryBuilder<Category, String?, QQueryOperations> nameProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'name');
     });

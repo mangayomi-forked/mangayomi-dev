@@ -118,7 +118,7 @@ List<IsarLinkBase<dynamic>> _chaptersFilterGetLinks(ChaptersFilter object) {
 void _chaptersFilterAttach(
     IsarCollection<dynamic> col, Id id, ChaptersFilter object) {
   object.id = id;
-  object.manga.attach(col, col.isar.collection<ModelManga>(), r'manga', id);
+  object.manga.attach(col, col.isar.collection<Manga>(), r'manga', id);
 }
 
 extension ChaptersFilterQueryWhereSort
@@ -506,7 +506,7 @@ extension ChaptersFilterQueryObject
 extension ChaptersFilterQueryLinks
     on QueryBuilder<ChaptersFilter, ChaptersFilter, QFilterCondition> {
   QueryBuilder<ChaptersFilter, ChaptersFilter, QAfterFilterCondition> manga(
-      FilterQuery<ModelManga> q) {
+      FilterQuery<Manga> q) {
     return QueryBuilder.apply(this, (query) {
       return query.link(q, r'manga');
     });

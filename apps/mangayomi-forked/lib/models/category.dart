@@ -1,12 +1,12 @@
 import 'package:isar/isar.dart';
-part 'categories.g.dart';
+part 'category.g.dart';
 
 @collection
 @Name("Category")
-class CategoriesModel {
+class Category {
   Id? id;
   String? name;
-  CategoriesModel({
+  Category({
     this.id = Isar.autoIncrement,
     required this.name,
   });

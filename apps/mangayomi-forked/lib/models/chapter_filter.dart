@@ -1,5 +1,5 @@
 import 'package:isar/isar.dart';
-import 'package:mangayomi/models/model_manga.dart';
+import 'package:mangayomi/models/manga.dart';
 part 'chapter_filter.g.dart';
 
 @collection
@@ -13,7 +13,7 @@ class ChaptersFilter {
 
   int? bookmarked;
 
-  final manga = IsarLink<ModelManga>();
+  final manga = IsarLink<Manga>();
 
   ChaptersFilter({
     this.id = Isar.autoIncrement,
