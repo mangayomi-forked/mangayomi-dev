@@ -6,7 +6,7 @@ part of 'get_manga_detail.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$getMangaDetailHash() => r'a4e94e2023998f08d6c617ba26e56069cd89882a';
+String _$getMangaDetailHash() => r'938a051244e585f8350f95556bd3f94b9d0145c4';
 
 /// Copied from Dart SDK
 class _SystemHash {

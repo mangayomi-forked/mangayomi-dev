@@ -6,7 +6,7 @@ part of 'get_chapter_url.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$getChapterUrlHash() => r'a13c39db0b03f5c1575c94f76b24676ebaa4e3c6';
+String _$getChapterUrlHash() => r'7713a0aa89a528cf9aa90016fdebb63af89a2520';
 
 /// Copied from Dart SDK
 class _SystemHash {
