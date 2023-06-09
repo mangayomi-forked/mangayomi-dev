@@ -6,7 +6,7 @@ part of 'download_provider.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$downloadChapterHash() => r'daa033b273e622db5caa983be08beae1b2fc6082';
+String _$downloadChapterHash() => r'1ddc8d7c1d9b1f3fdea4ba1b4e8252a61597a616';
 
 /// Copied from Dart SDK
 class _SystemHash {
