@@ -6,7 +6,7 @@ part of 'headers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$headersHash() => r'bb9238fcab606b6fe4ae2d2dab249820d7b4e2ff';
+String _$headersHash() => r'e154417a4c4e9416c52cb13060ffb04a07fd489e';
 
 /// Copied from Dart SDK
 class _SystemHash {
