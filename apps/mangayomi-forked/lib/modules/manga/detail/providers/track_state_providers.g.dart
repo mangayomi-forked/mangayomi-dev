@@ -6,7 +6,7 @@ part of 'track_state_providers.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$trackStateHash() => r'493c91f74d44d2fcffd75bdbf3e434580fd5ac03';
+String _$trackStateHash() => r'7004528230213b458c7db417947eecfc700d44d7';
 
 /// Copied from Dart SDK
 class _SystemHash {
