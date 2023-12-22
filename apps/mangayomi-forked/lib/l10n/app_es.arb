@@ -248,7 +248,7 @@
     "backup_location": "Ubicación de respaldo",
     "backup_options": "Opciones de respaldo",
     "backup_options_dialog_title": "¿Qué quieres respaldar?",
-    "backup_options_subtile": "Qué información incluir en el archivo de respaldo",
+    "backup_options_subtitle": "Qué información incluir en el archivo de respaldo",
     "backup_and_restore_warning_info": "Deberías mantener copias de los respaldos en otros lugares también",
     "library_entries": "Entradas de biblioteca",
     "chapters_and_episode": "Capítulos y episodios",
