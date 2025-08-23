@@ -6,7 +6,7 @@ part of 'search.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$searchHash() => r'8ef361b28d7a569b9f5babd69eb83efd9d9814d7';
+String _$searchHash() => r'b08d5a4b6e7d285830af7e5388b06fa61f175ede';
 
 /// Copied from Dart SDK
 class _SystemHash {
