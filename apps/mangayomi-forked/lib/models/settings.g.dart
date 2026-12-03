@@ -1321,6 +1321,10 @@ const SettingsSchema = CollectionSchema(
       id: 250,
       name: r'splitTallImages',
       type: IsarType.bool,
+    r'keyboardShortcuts': PropertySchema(
+      id: 251,
+      name: r'keyboardShortcuts',
+      type: IsarType.stringList,
     ),
   },
 
@@ -1964,6 +1968,12 @@ int _settingsEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.keyboardShortcuts;
+    if (value != null) {
+      bytesCount += 3 + value.length * 8;
+    }
+  }
   return bytesCount;
 }
 
@@ -2345,6 +2355,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[248], object.skipDuplicateChapters);
   writer.writeBool(offsets[249], object.warnMissingChapters);
   writer.writeBool(offsets[250], object.splitTallImages);
+  writer.writeStringList(offsets[251], object.keyboardShortcuts);
 }
 
 Settings _settingsDeserialize(
@@ -2731,6 +2742,7 @@ Settings _settingsDeserialize(
     skipDuplicateChapters: reader.readBoolOrNull(offsets[248]),
     warnMissingChapters: reader.readBoolOrNull(offsets[249]),
     splitTallImages: reader.readBoolOrNull(offsets[250]),
+    keyboardShortcuts: reader.readStringList(offsets[251]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3450,6 +3462,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readBoolOrNull(offset)) as P;
     case 250:
       return (reader.readBoolOrNull(offset)) as P;
+    case 251:
+      return (reader.readStringList(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
