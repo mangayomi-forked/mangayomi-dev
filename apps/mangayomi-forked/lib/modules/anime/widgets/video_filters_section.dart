@@ -23,8 +23,8 @@ class VideoFiltersSection extends ConsumerWidget {
         VideoFilter.brightness => context.l10n.brightness,
         VideoFilter.contrast => context.l10n.contrast,
         VideoFilter.saturation => context.l10n.saturation,
-        VideoFilter.gamma => 'Gamma',
-        VideoFilter.hue => 'Hue',
+        VideoFilter.gamma => context.l10n.gamma,
+        VideoFilter.hue => context.l10n.hue,
       };
 
   @override

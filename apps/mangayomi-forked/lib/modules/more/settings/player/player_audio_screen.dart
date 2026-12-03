@@ -27,13 +27,13 @@ class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Audio delay'),
+          title: Text(context.l10n.audio_delay),
           content: SizedBox(
             width: context.width(0.8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(value == 0 ? 'Off' : '$value ms'),
+                Text(value == 0 ? context.l10n.off : '$value ms'),
                 Slider.adaptive(
                   min: -5000,
                   max: 5000,
@@ -89,9 +89,9 @@ class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
             ),
             ListTile(
               onTap: () => _showAudioDelayDialog(audioDelayMs),
-              title: const Text('Audio delay'),
+              title: Text(context.l10n.audio_delay),
               subtitle: Text(
-                audioDelayMs == 0 ? 'Off' : '$audioDelayMs ms',
+                audioDelayMs == 0 ? context.l10n.off : '$audioDelayMs ms',
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),

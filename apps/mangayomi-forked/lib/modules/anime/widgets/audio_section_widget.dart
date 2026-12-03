@@ -44,7 +44,7 @@ class AudioSectionWidget extends StatelessWidget {
       child: Column(
         children: [
           SettingsStepperRow(
-            label: 'Audio delay',
+            label: context.l10n.audio_delay,
             controller: audioDelayController,
             suffix: ' ms',
             keyboardType: const TextInputType.numberWithOptions(signed: true),

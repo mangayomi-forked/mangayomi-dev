@@ -162,28 +162,26 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             ),
             SwitchListTile(
               value: downloadNew,
-              title: const Text('Download new chapters'),
-              subtitle: const Text(
-                'Queues the chapters a library update finds, unread ones first.',
-              ),
+              title: Text(l10n.download_new_chapters),
+              subtitle: Text(l10n.download_new_chapters_info),
               onChanged: (value) {
                 ref.read(downloadNewChaptersProvider.notifier).set(value);
               },
             ),
             if (downloadNew && downloadChoices.isNotEmpty) ...[
               ListTile(
-                title: const Text('Download them in these categories'),
+                title: Text(l10n.download_new_chapters_in_categories),
                 subtitle: Text(
                   _categoryNamesLabel(
                     downloadChoices,
                     downloadNewIn,
-                    'Every category',
+                    l10n.every_category,
                   ),
                   style: TextStyle(fontSize: 11, color: context.secondaryColor),
                 ),
                 onTap: () async {
                   final picked = await _showDownloadCategoriesDialog(
-                    title: 'Download them in these categories',
+                    title: l10n.download_new_chapters_in_categories,
                     choices: downloadChoices,
                     selected: downloadNewIn,
                   );
@@ -194,14 +192,18 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 },
               ),
               ListTile(
-                title: const Text('Never download them in these categories'),
+                title: Text(l10n.download_new_chapters_not_in_categories),
                 subtitle: Text(
-                  _categoryNamesLabel(downloadChoices, downloadNewNotIn, 'None'),
+                  _categoryNamesLabel(
+                    downloadChoices,
+                    downloadNewNotIn,
+                    l10n.none,
+                  ),
                   style: TextStyle(fontSize: 11, color: context.secondaryColor),
                 ),
                 onTap: () async {
                   final picked = await _showDownloadCategoriesDialog(
-                    title: 'Never download them in these categories',
+                    title: l10n.download_new_chapters_not_in_categories,
                     choices: downloadChoices,
                     selected: downloadNewNotIn,
                   );

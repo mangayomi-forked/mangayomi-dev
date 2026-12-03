@@ -108,9 +108,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             SwitchListTile(
               value: subtitlesOnByDefault,
-              title: const Text('Turn subtitles on'),
+              title: Text(context.l10n.subtitles_on_by_default),
               subtitle: Text(
-                'Off starts an episode without subtitles until a track is picked.',
+                context.l10n.subtitles_on_by_default_info,
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
               onChanged: (value) {
@@ -524,9 +524,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             SwitchListTile(
               value: rememberPlayerVolume,
-              title: const Text('Remember volume'),
+              title: Text(context.l10n.remember_volume),
               subtitle: Text(
-                'Starts each episode at the volume the last one ended on.',
+                context.l10n.remember_volume_info,
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
               onChanged: (value) {
@@ -535,10 +535,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
             ),
             SwitchListTile(
               value: rememberPlayerBrightness,
-              title: const Text('Remember brightness'),
+              title: Text(context.l10n.remember_brightness),
               subtitle: Text(
-                'Starts each episode at the brightness the player was left on. '
-                'The system brightness still comes back when it closes.',
+                context.l10n.remember_brightness_info,
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
               onChanged: (value) {

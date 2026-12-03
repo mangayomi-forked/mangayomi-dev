@@ -112,7 +112,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               ),
             ListTile(
               onTap: () => _showUpdateRestrictionsDialog(context, ref),
-              title: const Text('Skip in library updates'),
+              title: Text(l10n.skip_in_library_updates),
               subtitle: Text(
                 _updateRestrictionsLabel(context),
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
@@ -531,8 +531,8 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
             // so this is the one platform where a named browser is possible.
             if (Platform.isLinux)
               ListTile(
-                title: const Text('Open external links with'),
-                subtitle: Text(_externalBrowserLabel()),
+                title: Text(context.l10n.open_external_links_with),
+                subtitle: Text(_externalBrowserLabel(context)),
                 onTap: _pickExternalBrowser,
               ),
             SwitchListTile(
@@ -545,10 +545,8 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
             ),
             SwitchListTile(
               value: showUpdatesBadge,
-              title: const Text('New chapters on the Updates icon'),
-              subtitle: const Text(
-                'Counts what was found since Updates was last opened.',
-              ),
+              title: Text(l10n.new_chapters_on_updates_icon),
+              subtitle: Text(l10n.new_chapters_on_updates_icon_info),
               onChanged: (value) =>
                   ref.read(showUpdatesBadgeProvider.notifier).set(value),
             ),
@@ -603,15 +601,16 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
   }
 
   /// The saved browser's name, or "System default" when none is chosen.
-  String _externalBrowserLabel() {
+  String _externalBrowserLabel(BuildContext context) {
+    final l10n = context.l10n;
     final browsers = ExternalBrowser.available();
-    if (browsers.isEmpty) return 'No browsers detected';
+    if (browsers.isEmpty) return l10n.no_browsers_detected;
     final id = ExternalBrowser.savedId;
-    if (id.isEmpty) return 'System default';
+    if (id.isEmpty) return l10n.system_default;
     for (final browser in browsers) {
       if (browser.id == id) return browser.name;
     }
-    return 'System default';
+    return l10n.system_default;
   }
 
   Future<void> _pickExternalBrowser() async {
@@ -619,7 +618,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     await showDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Open external links with'),
+        title: Text(context.l10n.open_external_links_with),
         content: SizedBox(
           width: context.width(0.8),
           child: RadioGroup<String>(
@@ -633,11 +632,11 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const RadioListTile(
+                RadioListTile(
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   value: '',
-                  title: Text('System default'),
+                  title: Text(context.l10n.system_default),
                 ),
                 for (final browser in browsers)
                   RadioListTile(
@@ -674,7 +673,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
       if (picked.unread) l10n.unread,
       if (picked.notStarted) l10n.not_started,
     ];
-    return labels.isEmpty ? 'None' : labels.join(', ');
+    return labels.isEmpty ? l10n.none : labels.join(', ');
   }
 
   /// The three restrictions library updates honour, picked together.
@@ -697,7 +696,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Skip in library updates'),
+          title: Text(l10n.skip_in_library_updates),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

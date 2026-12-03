@@ -1882,7 +1882,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         contentBuilder: (context) => _speedSectionWidget(context),
       ),
       SettingsEntry(
-        label: 'Video filters',
+        label: context.l10n.video_filters,
         icon: Icons.tune,
         contentBuilder: (context) => VideoFiltersSection(
           available: availableVideoFilters(
