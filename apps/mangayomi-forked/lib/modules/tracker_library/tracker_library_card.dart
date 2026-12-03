@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mangayomi/models/manga.dart';
 import 'package:mangayomi/models/track.dart';
 import 'package:mangayomi/models/track_search.dart';
@@ -22,9 +23,14 @@ class TrackerLibraryImageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasData = libraryTrack?.mangaId != null;
+    // A local entry is a series already on the device: it opens there, with
+    // nothing to add.
+    final isLocal = track.syncId == TrackerProviders.local.syncId;
+    final hasData = !isLocal && libraryTrack?.mangaId != null;
     return GestureDetector(
-      onTap: () => _showCard(context, libraryTrack?.mangaId),
+      onTap: () => isLocal
+          ? context.push('/manga-reader/detail', extra: track.mediaId)
+          : _showCard(context, libraryTrack?.mangaId),
       child: Padding(
         padding: const EdgeInsets.only(left: 10),
         child: Stack(
@@ -58,14 +64,17 @@ class TrackerLibraryImageCard extends StatelessWidget {
                                   ..style = PaintingStyle.stroke,
                               ),
                               children: [
-                                WidgetSpan(
-                                  child: Icon(
-                                    Icons.star,
-                                    color: context.primaryColor,
+                                if (!isLocal)
+                                  WidgetSpan(
+                                    child: Icon(
+                                      Icons.star,
+                                      color: context.primaryColor,
+                                    ),
                                   ),
-                                ),
                                 TextSpan(
-                                  text: " ${track.score ?? "?"}",
+                                  text: isLocal
+                                      ? _progress(track)
+                                      : " ${track.score ?? "?"}",
                                   style: const TextStyle(
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -117,4 +126,11 @@ class TrackerLibraryImageCard extends StatelessWidget {
           TrackerItemCard(track: track, itemType: itemType, mangaId: mangaId),
     );
   }
+}
+
+/// How far a local entry has got: the count read, over the total when known.
+String _progress(TrackSearch track) {
+  final read = track.lastChapterRead ?? 0;
+  final total = track.totalChapter ?? 0;
+  return total > 0 ? '$read/$total' : '$read';
 }

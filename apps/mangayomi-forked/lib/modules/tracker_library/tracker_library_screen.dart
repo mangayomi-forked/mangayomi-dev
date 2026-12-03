@@ -20,6 +20,7 @@ import 'package:mangayomi/modules/tracker_library/tracker_library_section.dart';
 import 'package:mangayomi/modules/widgets/tracker_account_avatar.dart';
 import 'package:mangayomi/modules/tracker_library/tracker_section_screen.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/services/trackers/local_tracker.dart';
 import 'package:mangayomi/utils/constant.dart';
 import 'package:mangayomi/utils/item_type_localization.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -84,6 +85,7 @@ class _TrackerLibraryScreenState extends ConsumerState<TrackerLibraryScreen> {
       3 => _sectionsKitsu(trackerProvider.syncId, itemType),
       4 => _sectionsSimkl(trackerProvider.syncId, itemType),
       5 => _sectionsTrakt(trackerProvider.syncId, itemType),
+      6 => _sectionsLocal(context, trackerProvider.syncId, itemType),
       _ => [],
     };
     if (_isSearch && _query.isNotEmpty) {
@@ -95,6 +97,7 @@ class _TrackerLibraryScreenState extends ConsumerState<TrackerLibraryScreen> {
           func: _fetchSearch(trackerProvider.syncId, _query, itemType),
           itemType: itemType,
           isSearch: true,
+          cache: trackerProvider.syncId != TrackerProviders.local.syncId,
         ),
       );
     }
@@ -241,6 +244,31 @@ class _TrackerLibraryScreenState extends ConsumerState<TrackerLibraryScreen> {
       "${trackerProvider.syncId}-${itemType.name}-",
     );
     setState(() {});
+  }
+
+  /// One shelf per status, in the order the tracking sheet lists them.
+  List<TrackLibrarySection> _sectionsLocal(
+    BuildContext context,
+    int syncId,
+    ItemType itemType,
+  ) {
+    final local = ref.watch(
+      localTrackerProvider(
+        syncId: syncId,
+        itemType: itemType,
+        widgetRef: ref,
+      ).notifier,
+    );
+    return [
+      for (final status in localTrackStatuses(itemType != ItemType.anime))
+        TrackLibrarySection(
+          name: getTrackStatus(status, context),
+          syncId: syncId,
+          func: () async => local.byStatus(status),
+          itemType: itemType,
+          cache: false,
+        ),
+    ];
   }
 
   List<TrackLibrarySection> _sectionsTrakt(int syncId, ItemType itemType) {
@@ -713,6 +741,12 @@ class _TrackerLibraryScreenState extends ConsumerState<TrackerLibraryScreen> {
                 _getListile(
                   l10n,
                   TrackerProviders.kitsu.syncId,
+                  showManga: showManga,
+                  showAnime: showAnime,
+                ),
+                _getListile(
+                  l10n,
+                  TrackerProviders.local.syncId,
                   showManga: showManga,
                   showAnime: showAnime,
                 ),

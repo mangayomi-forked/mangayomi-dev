@@ -48,6 +48,9 @@ class _TrackerSectionScreenState extends State<TrackerSectionScreen> {
                     t.mediaId!: t,
               };
             });
+            // Read from the device: a change to an entry moves it between
+            // shelves at once.
+            if (!widget.section.cache) _fetchData();
           }
         });
   }
@@ -131,7 +134,9 @@ class _TrackerSectionScreenState extends State<TrackerSectionScreen> {
     try {
       _errorMessage = "";
       _tracks = await widget.section.func() ?? [];
-      await trackerLibraryCacheRepository.put(key, _tracks);
+      if (widget.section.cache) {
+        await trackerLibraryCacheRepository.put(key, _tracks);
+      }
       if (mounted) {
         setState(() => _isLoading = false);
       }
@@ -146,7 +151,7 @@ class _TrackerSectionScreenState extends State<TrackerSectionScreen> {
   }
 
   Future<bool> _checkCache(String key) async {
-    if (widget.section.isSearch) return false;
+    if (widget.section.isSearch || !widget.section.cache) return false;
     final cached = await trackerLibraryCacheRepository.get(key);
     if (cached == null) return false;
     _errorMessage = "";
