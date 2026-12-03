@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:draggable_menu/draggable_menu.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/router/router.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';

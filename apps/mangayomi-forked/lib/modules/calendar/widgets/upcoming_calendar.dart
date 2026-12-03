@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/modules/calendar/widgets/calendar_indicator.dart';
 import 'package:table_calendar/table_calendar.dart';
 

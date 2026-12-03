@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The optional floating capsule used in place of the material NavigationBar
 /// on supported devices. Icons only, with a single highlight pill that slides

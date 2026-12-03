@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Keeps notification actions from competing with the message for horizontal
 /// space on narrow screens.

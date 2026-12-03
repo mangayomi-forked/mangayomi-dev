@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Skips building the real cover — a network fetch + decode — while the
 /// nearest Scrollable is flinging fast, showing an empty box of the same
