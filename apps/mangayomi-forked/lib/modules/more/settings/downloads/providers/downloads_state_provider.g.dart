@@ -489,3 +489,112 @@ abstract class _$DownloadAheadWhileReadingState extends $Notifier<int> {
   }
 }
 
+@ProviderFor(DeleteAfterReadingSlotState)
+final deleteAfterReadingSlotStateProvider =
+    DeleteAfterReadingSlotStateProvider._();
+
+final class DeleteAfterReadingSlotStateProvider
+    extends $NotifierProvider<DeleteAfterReadingSlotState, int> {
+  DeleteAfterReadingSlotStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'deleteAfterReadingSlotStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$deleteAfterReadingSlotStateHash();
+
+  @$internal
+  @override
+  DeleteAfterReadingSlotState create() => DeleteAfterReadingSlotState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$deleteAfterReadingSlotStateHash() =>
+    r'7c2e9b4d1a6f3e8c5b0d7a2f9e4c1b6d8a3f5e70';
+
+abstract class _$DeleteAfterReadingSlotState extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(DeleteBookmarkedAfterReadingState)
+final deleteBookmarkedAfterReadingStateProvider =
+    DeleteBookmarkedAfterReadingStateProvider._();
+
+final class DeleteBookmarkedAfterReadingStateProvider
+    extends $NotifierProvider<DeleteBookmarkedAfterReadingState, bool> {
+  DeleteBookmarkedAfterReadingStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'deleteBookmarkedAfterReadingStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() =>
+      _$deleteBookmarkedAfterReadingStateHash();
+
+  @$internal
+  @override
+  DeleteBookmarkedAfterReadingState create() =>
+      DeleteBookmarkedAfterReadingState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$deleteBookmarkedAfterReadingStateHash() =>
+    r'3f8a1c6e9b2d5f7a0c4e8b1d6f3a9c2e5b7d0f81';
+
+abstract class _$DeleteBookmarkedAfterReadingState extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}

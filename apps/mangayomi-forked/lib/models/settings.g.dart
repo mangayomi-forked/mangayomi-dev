@@ -1287,6 +1287,16 @@ const SettingsSchema = CollectionSchema(
       name: r'downloadAheadWhileReading',
       type: IsarType.long,
     ),
+    r'deleteAfterReadingSlot': PropertySchema(
+      id: 242,
+      name: r'deleteAfterReadingSlot',
+      type: IsarType.long,
+    ),
+    r'deleteBookmarkedAfterReading': PropertySchema(
+      id: 243,
+      name: r'deleteBookmarkedAfterReading',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2303,6 +2313,8 @@ void _settingsSerialize(
   writer.writeString(offsets[239], object.externalBrowser);
   writer.writeLong(offsets[240], object.appLockDelayMinutes);
   writer.writeLong(offsets[241], object.downloadAheadWhileReading);
+  writer.writeLong(offsets[242], object.deleteAfterReadingSlot);
+  writer.writeBool(offsets[243], object.deleteBookmarkedAfterReading);
 }
 
 Settings _settingsDeserialize(
@@ -2682,6 +2694,8 @@ Settings _settingsDeserialize(
     externalBrowser: reader.readStringOrNull(offsets[239]),
     appLockDelayMinutes: reader.readLongOrNull(offsets[240]),
     downloadAheadWhileReading: reader.readLongOrNull(offsets[241]),
+    deleteAfterReadingSlot: reader.readLongOrNull(offsets[242]),
+    deleteBookmarkedAfterReading: reader.readBoolOrNull(offsets[243]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3387,6 +3401,10 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongOrNull(offset)) as P;
     case 241:
       return (reader.readLongOrNull(offset)) as P;
+    case 242:
+      return (reader.readLongOrNull(offset)) as P;
+    case 243:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

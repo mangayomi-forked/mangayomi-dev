@@ -115,6 +115,13 @@ class Settings {
 
   bool? deleteDownloadAfterReading;
 
+  /// How many chapters back the read one to delete the download of; 0 is the
+  /// chapter just read.
+  int? deleteAfterReadingSlot;
+
+  /// Whether a bookmarked read chapter is deleted too.
+  bool? deleteBookmarkedAfterReading;
+
   int? concurrentDownloads;
   bool? allowConcurrentDownloads;
   int? downloadDelaySeconds;
@@ -565,6 +572,8 @@ class Settings {
     this.downloadOnlyOnWifi = false,
     this.saveAsCBZArchive = false,
     this.deleteDownloadAfterReading = false,
+    this.deleteAfterReadingSlot = 0,
+    this.deleteBookmarkedAfterReading = false,
     this.concurrentDownloads = 2,
     this.allowConcurrentDownloads = true,
     this.downloadDelaySeconds = 0,
@@ -888,6 +897,8 @@ class Settings {
     relativeTimesTamps = json['relativeTimesTamps'];
     saveAsCBZArchive = json['saveAsCBZArchive'];
     deleteDownloadAfterReading = json['deleteDownloadAfterReading'];
+    deleteAfterReadingSlot = json['deleteAfterReadingSlot'];
+    deleteBookmarkedAfterReading = json['deleteBookmarkedAfterReading'];
     scaleType =
         ScaleType.values[json['scaleType'] ?? ScaleType.fitScreen.index];
     showPagesNumber = json['showPagesNumber'];
@@ -1221,6 +1232,8 @@ class Settings {
     'relativeTimesTamps': relativeTimesTamps,
     'saveAsCBZArchive': saveAsCBZArchive,
     'deleteDownloadAfterReading': deleteDownloadAfterReading,
+    'deleteAfterReadingSlot': deleteAfterReadingSlot,
+    'deleteBookmarkedAfterReading': deleteBookmarkedAfterReading,
     'scaleType': scaleType.index,
     'showPagesNumber': showPagesNumber,
     'sortChapterList': sortChapterList?.map((v) => v.toJson()).toList(),

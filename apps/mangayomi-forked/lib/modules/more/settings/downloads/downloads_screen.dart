@@ -116,6 +116,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     final deleteDownloadAfterReading = ref.watch(
       deleteDownloadAfterReadingStateProvider,
     );
+    final deleteAfterReadingSlot = ref.watch(
+      deleteAfterReadingSlotStateProvider,
+    );
+    final deleteBookmarked = ref.watch(
+      deleteBookmarkedAfterReadingStateProvider,
+    );
     final onlyOnWifiState = ref.watch(onlyOnWifiStateProvider);
     final concurrentDownloads = ref.watch(concurrentDownloadsStateProvider);
     final allowConcurrentDownloads = ref.watch(
@@ -161,6 +167,52 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                     .set(value);
               },
             ),
+            if (deleteDownloadAfterReading) ...[
+              ListTile(
+                title: const Text('Delete the download of'),
+                subtitle: Text(
+                  deleteAfterReadingSlot == 0
+                      ? 'The chapter just read'
+                      : '$deleteAfterReadingSlot chapters back',
+                  style: TextStyle(fontSize: 11, color: context.secondaryColor),
+                ),
+                onTap: () async {
+                  final picked = await showDialog<int>(
+                    context: context,
+                    builder: (dialogContext) => SimpleDialog(
+                      title: const Text('Delete the download of'),
+                      children: [
+                        for (var n = 0; n <= 4; n++)
+                          SimpleDialogOption(
+                            onPressed: () => Navigator.pop(dialogContext, n),
+                            child: Text(
+                              n == 0
+                                  ? 'The chapter just read'
+                                  : '$n chapters back',
+                            ),
+                          ),
+                      ],
+                    ),
+                  );
+                  if (picked == null) return;
+                  ref
+                      .read(deleteAfterReadingSlotStateProvider.notifier)
+                      .set(picked);
+                },
+              ),
+              SwitchListTile(
+                value: deleteBookmarked,
+                title: const Text('Also delete bookmarked chapters'),
+                subtitle: const Text(
+                  'Bookmarked chapters are kept offline otherwise.',
+                ),
+                onChanged: (value) {
+                  ref
+                      .read(deleteBookmarkedAfterReadingStateProvider.notifier)
+                      .set(value);
+                },
+              ),
+            ],
             SwitchListTile(
               value: downloadNew,
               title: Text(l10n.download_new_chapters),
