@@ -298,49 +298,53 @@ class _ChapterListTileState extends State<ChapterListTile> {
                                     : const SizedBox.shrink();
                               },
                             ),
+                          // Bounded by the row: a long scanlator name is
+                          // cut, where its Flexible needs a width to cut at.
                           if (chapter.scanlator != null &&
                               chapter.scanlator!.isNotEmpty)
-                            Row(
-                              children: [
-                                if (!(chapter.manga.value!.isLocalArchive ??
-                                        false) &&
-                                    (chapter.dateUpload != null &&
-                                        chapter.dateUpload!.isNotEmpty))
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
+                            Flexible(
+                              child: Row(
+                                children: [
+                                  if (!(chapter.manga.value!.isLocalArchive ??
+                                          false) &&
+                                      (chapter.dateUpload != null &&
+                                          chapter.dateUpload!.isNotEmpty))
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                      ),
+                                      child: Text(
+                                        '•',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: context.textColor.withValues(
+                                            alpha: Alphas.secondary,
+                                          ),
+                                        ),
+                                      ),
                                     ),
+                                  Icon(
+                                    Icons.group_rounded,
+                                    size: 12,
+                                    color: context.textColor.withValues(
+                                      alpha: Alphas.secondary,
+                                    ),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Flexible(
                                     child: Text(
-                                      '•',
+                                      chapter.scanlator!,
                                       style: TextStyle(
                                         fontSize: 11,
                                         color: context.textColor.withValues(
                                           alpha: Alphas.secondary,
                                         ),
                                       ),
+                                      overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                Icon(
-                                  Icons.group_rounded,
-                                  size: 12,
-                                  color: context.textColor.withValues(
-                                    alpha: Alphas.secondary,
-                                  ),
-                                ),
-                                const SizedBox(width: 4),
-                                Flexible(
-                                  child: Text(
-                                    chapter.scanlator!,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: context.textColor.withValues(
-                                        alpha: Alphas.secondary,
-                                      ),
-                                    ),
-                                    overflow: TextOverflow.ellipsis,
-                                  ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                         ],
                       ),
