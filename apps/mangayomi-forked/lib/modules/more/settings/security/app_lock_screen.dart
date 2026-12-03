@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/utils/error_toast.dart';
 
 class AppLockScreen extends ConsumerStatefulWidget {
   const AppLockScreen({super.key});
@@ -25,6 +26,10 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
   Future<void> _authenticate() async {
     if (_isAuthenticating) return;
     setState(() => _isAuthenticating = true);
+    // Taken now: this screen can be gone by the time the user is done, as
+    // the system's prompt takes the app off screen. Their success still
+    // unlocks the app, rather than being dropped and asked for again.
+    final unlocked = ref.read(appUnlockedStateProvider.notifier);
 
     try {
       final didAuthenticate = await _localAuth.authenticate(
@@ -32,10 +37,11 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
         biometricOnly: false,
         persistAcrossBackgrounding: true,
       );
-      if (didAuthenticate && mounted) {
-        ref.read(appUnlockedStateProvider.notifier).unlock();
-      }
-    } catch (_) {
+      if (didAuthenticate) unlocked.unlock();
+    } catch (error, stack) {
+      // No way to authenticate, or a prompt already up: the button stays for
+      // another try, and the reason is kept.
+      recordError(error, stack: stack, source: 'app_lock');
     } finally {
       if (mounted) {
         setState(() => _isAuthenticating = false);
