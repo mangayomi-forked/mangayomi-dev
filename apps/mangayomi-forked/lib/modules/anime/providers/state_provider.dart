@@ -173,14 +173,34 @@ class VideoFiltersNotifier extends Notifier<Map<VideoFilter, int>> {
   static final _none = {for (final filter in VideoFilter.values) filter: 0};
 
   @override
-  Map<VideoFilter, int> build() => _none;
+  Map<VideoFilter, int> build() {
+    // Stored as one value per filter, in VideoFilter.values order.
+    final stored = settingsRepository.current.playerVideoFilters;
+    if (stored == null || stored.length != VideoFilter.values.length) {
+      return _none;
+    }
+    return {
+      for (final (index, filter) in VideoFilter.values.indexed)
+        filter: stored[index].clamp(VideoFilter.min, VideoFilter.max),
+    };
+  }
 
   void set(VideoFilter filter, int value) {
     state = {
       ...state,
       filter: value.clamp(VideoFilter.min, VideoFilter.max),
     };
+    _save();
   }
 
-  void reset() => state = _none;
+  void reset() {
+    state = _none;
+    _save();
+  }
+
+  void _save() => settingsRepository.update(
+    (s) => s.playerVideoFilters = [
+      for (final filter in VideoFilter.values) state[filter] ?? 0,
+    ],
+  );
 }
