@@ -8,13 +8,33 @@ on:
   push:
     tags:
       - v*
+  # Builds every platform without touching a tag or a release, so the tag is
+  # only ever cut after the whole pipeline has passed on the same commit.
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: true
 
 jobs:
+  # The name every artifact is built under: the pushed tag, or the version in
+  # pubspec.yaml when the run is started by hand.
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: tag
+        run: |
+          V=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "tag=v$V" >> $GITHUB_OUTPUT
+          else
+            echo "tag=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+          fi
   build-android-apks:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -63,14 +83,14 @@ jobs:
           export GRADLE_OPTS="-Xmx4096m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
           flutter build apk --release --split-per-abi --verbose
           cd build/app/outputs/flutter-apk
-          mv app-arm64-v8a-release.apk Mangayomi-${{ github.ref_name }}-android-arm64-v8a.apk
-          mv app-armeabi-v7a-release.apk Mangayomi-${{ github.ref_name }}-android-armeabi-v7a.apk
-          mv app-x86_64-release.apk Mangayomi-${{ github.ref_name }}-android-x86_64.apk
+          mv app-arm64-v8a-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-arm64-v8a.apk
+          mv app-armeabi-v7a-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-armeabi-v7a.apk
+          mv app-x86_64-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-x86_64.apk
 
       - name: upload artifact android apks
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-android
+          name: Mangayomi-${{ needs.version.outputs.tag }}-android
           path: "build/app/outputs/flutter-apk/Mangayomi-*.apk"
           if-no-files-found: error
 
@@ -78,6 +98,7 @@ jobs:
   # reliably honour the `-television` resource qualifier, so the TV branding is
   # written over the default icons rather than selected by a qualifier.
   build-android-tv-apks:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -135,14 +156,14 @@ jobs:
           export GRADLE_OPTS="-Xmx4096m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
           flutter build apk --release --split-per-abi --verbose
           cd build/app/outputs/flutter-apk
-          mv app-arm64-v8a-release.apk Mangayomi-${{ github.ref_name }}-android-tv-arm64-v8a.apk
-          mv app-armeabi-v7a-release.apk Mangayomi-${{ github.ref_name }}-android-tv-armeabi-v7a.apk
-          mv app-x86_64-release.apk Mangayomi-${{ github.ref_name }}-android-tv-x86_64.apk
+          mv app-arm64-v8a-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-tv-arm64-v8a.apk
+          mv app-armeabi-v7a-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-tv-armeabi-v7a.apk
+          mv app-x86_64-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-tv-x86_64.apk
 
       - name: upload artifact android tv apks
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-android-tv
+          name: Mangayomi-${{ needs.version.outputs.tag }}-android-tv
           path: "build/app/outputs/flutter-apk/Mangayomi-*android-tv*.apk"
           if-no-files-found: error
 
@@ -150,6 +171,7 @@ jobs:
   # Store. A sideloading tool signs this one on the device with the user's own
   # Apple ID, so no certificate is needed here.
   build-ios-ipa:
+    needs: version
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -174,16 +196,17 @@ jobs:
           mkdir -p build/ios/iphoneos/Payload
           mv build/ios/iphoneos/Runner.app build/ios/iphoneos/Payload/
           cd build/ios/iphoneos
-          zip -qry Mangayomi-${{ github.ref_name }}-ios.ipa Payload
+          zip -qry Mangayomi-${{ needs.version.outputs.tag }}-ios.ipa Payload
 
       - name: upload artifact ios ipa
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-ios
+          name: Mangayomi-${{ needs.version.outputs.tag }}-ios
           path: "build/ios/iphoneos/Mangayomi-*.ipa"
           if-no-files-found: error
 
   build-macos-dmg:
+    needs: version
     runs-on: macos-latest
     steps:
       - name: checkout branch
@@ -207,18 +230,19 @@ jobs:
           cd ..
           flutter build macos --release --verbose
           brew install create-dmg
-          create-dmg --volname Mangayomi-${{ github.ref_name }}-macos --window-pos 200 120 --window-size 800 450 --icon-size 100 --app-drop-link 600 185 Mangayomi-${{ github.ref_name }}-macos.dmg build/macos/Build/Products/Release/Mangayomi.app
+          create-dmg --volname Mangayomi-${{ needs.version.outputs.tag }}-macos --window-pos 200 120 --window-size 800 450 --icon-size 100 --app-drop-link 600 185 Mangayomi-${{ needs.version.outputs.tag }}-macos.dmg build/macos/Build/Products/Release/Mangayomi.app
 
       - name: upload artifact macos dmg
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-macos
+          name: Mangayomi-${{ needs.version.outputs.tag }}-macos
           # Relative: the runner's workspace is named after this repository, not
           # after the one this workflow came from.
           path: "*.dmg"
           if-no-files-found: error
 
   build-windows-exe_zip:
+    needs: version
     runs-on: windows-latest
     steps:
       - name: checkout branch
@@ -249,23 +273,24 @@ jobs:
 
           $installer = Get-ChildItem -Path "build/windows/x64/installer/Release/*.exe" | Select-Object -First 1
           if ($installer) {
-            Move-Item -Path $installer.FullName -Destination "dist/Mangayomi-${{ github.ref_name }}-windows.exe" -Force
+            Move-Item -Path $installer.FullName -Destination "dist/Mangayomi-${{ needs.version.outputs.tag }}-windows.exe" -Force
           } else {
             Write-Error "Installer executable not found in build/windows/x64/installer/Release/"
           }
 
-          $tempZip = Join-Path $env:RUNNER_TEMP "Mangayomi-${{ github.ref_name }}-windows.zip"
+          $tempZip = Join-Path $env:RUNNER_TEMP "Mangayomi-${{ needs.version.outputs.tag }}-windows.zip"
           Compress-Archive -Path "build/windows/x64/runner/Release/*" -DestinationPath $tempZip -Force
-          Move-Item -Path $tempZip -Destination "dist/Mangayomi-${{ github.ref_name }}-windows.zip" -Force
+          Move-Item -Path $tempZip -Destination "dist/Mangayomi-${{ needs.version.outputs.tag }}-windows.zip" -Force
 
       - name: upload artifact windows exe_zip
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-windows-zip
+          name: Mangayomi-${{ needs.version.outputs.tag }}-windows-zip
           path: dist/Mangayomi-*
           if-no-files-found: error
 
   build-linux-zip_AppImage_RPM:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -296,7 +321,7 @@ jobs:
         uses: thedoctor0/zip-release@main
         with:
           type: "zip"
-          filename: Mangayomi-${{ github.ref_name }}-linux.zip
+          filename: Mangayomi-${{ needs.version.outputs.tag }}-linux.zip
           directory: build/linux/x64/release/bundle
 
       - name: Create AppImage
@@ -360,7 +385,7 @@ jobs:
             --executable AppDir/usr/bin/mangayomi \
             $EXCLUDE_ARGS \
             --output appimage
-          mv $(find . -type f -name "*.AppImage") build/linux/x64/release/Mangayomi-${{ github.ref_name }}-linux.AppImage
+          mv $(find . -type f -name "*.AppImage") build/linux/x64/release/Mangayomi-${{ needs.version.outputs.tag }}-linux.AppImage
 
       - name: Create RPM Package
         run: |
@@ -411,12 +436,12 @@ jobs:
           EOF
 
           rpmbuild --define "_topdir $(pwd)/rpm_build" -ba rpm_build/SPECS/mangayomi.spec
-          mv rpm_build/RPMS/x86_64/*.rpm build/linux/x64/release/Mangayomi-${{ github.ref_name }}-linux.rpm
+          mv rpm_build/RPMS/x86_64/*.rpm build/linux/x64/release/Mangayomi-${{ needs.version.outputs.tag }}-linux.rpm
 
       - name: upload artifact linux zip
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-linux-zip
+          name: Mangayomi-${{ needs.version.outputs.tag }}-linux-zip
           path: |
             build/linux/x64/release/Mangayomi-*.zip
             build/linux/x64/release/Mangayomi-*.AppImage
@@ -424,6 +449,7 @@ jobs:
           if-no-files-found: error
 
   build-linux-deb:
+    needs: version
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -465,12 +491,12 @@ jobs:
           # Set correct permissions
           chmod 644 extracted_deb/usr/share/applications/mangayomi.desktop
           # Repack the .deb
-          fakeroot dpkg-deb -b extracted_deb dist/Mangayomi-${{ github.ref_name }}-linux.deb
+          fakeroot dpkg-deb -b extracted_deb dist/Mangayomi-${{ needs.version.outputs.tag }}-linux.deb
 
       - name: upload artifact linux deb
         uses: actions/upload-artifact@v4
         with:
-          name: Mangayomi-${{ github.ref_name }}-linux-deb
+          name: Mangayomi-${{ needs.version.outputs.tag }}-linux-deb
           path: dist/Mangayomi-*.deb
           if-no-files-found: error
 
@@ -479,6 +505,7 @@ jobs:
       contents: write
     runs-on: ubuntu-latest
     needs:
+      - version
       - build-android-apks
       - build-android-tv-apks
       - build-ios-ipa
@@ -515,6 +542,10 @@ jobs:
             macOS builds are unsigned, and the iOS build is unsigned on purpose so
             a sideloading tool can sign it with your own Apple ID. Every platform
             installs without a store account or a paid certificate.
+          # Unset on a tag run, where the tag already exists. On a manual run
+          # this creates the tag at the commit that just built successfully.
+          tag: ${{ needs.version.outputs.tag }}
+          commit: ${{ github.event_name == 'workflow_dispatch' && github.sha || '' }}
           # A tag with a dash is a pre-release, so it never shows as "Latest".
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(needs.version.outputs.tag, '-') }}
           allowUpdates: true
