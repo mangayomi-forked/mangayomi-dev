@@ -2256,6 +2256,30 @@ class AppLocalizationsFr extends AppLocalizations {
   String get video_fit => 'Ajustement';
 
   @override
+  String get subtitles_on_by_default => 'Activer les sous-titres';
+
+  @override
+  String get subtitles_on_by_default_info =>
+      'Désactivé, un épisode démarre sans sous-titres jusqu\'à ce qu\'une piste soit choisie.';
+
+  @override
+  String get remember_volume => 'Mémoriser le volume';
+
+  @override
+  String get remember_volume_info =>
+      'Chaque épisode démarre au volume auquel le précédent s\'est terminé.';
+
+  @override
+  String get remember_brightness => 'Mémoriser la luminosité';
+
+  @override
+  String get remember_brightness_info =>
+      'Chaque épisode démarre à la luminosité à laquelle le lecteur a été laissé. La luminosité du système revient toujours à sa fermeture.';
+
+  @override
+  String get audio_delay => 'Décalage audio';
+
+  @override
   String get calendar => 'Calendrier';
 
   @override
@@ -2569,6 +2593,15 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get saturation => 'Saturation';
+
+  @override
+  String get gamma => 'Gamma';
+
+  @override
+  String get hue => 'Teinte';
+
+  @override
+  String get video_filters => 'Filtres vidéo';
 
   @override
   String get navigation_layout => 'Disposition de navigation';
@@ -2964,6 +2997,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get allow_concurrent_downloads_subtitle =>
       'Télécharger à partir de différentes sources en même temps. Une seule source télécharge encore un chapitre à la fois pour qu\'elle ne soit pas surchargée. Désactivez pour télécharger un à la fois partout.';
+
+  @override
+  String get download_new_chapters => 'Télécharger les nouveaux chapitres';
+
+  @override
+  String get download_new_chapters_info =>
+      'Met en file les chapitres trouvés par une mise à jour de la bibliothèque, les non lus en premier.';
+
+  @override
+  String get download_new_chapters_in_categories =>
+      'Les télécharger dans ces catégories';
+
+  @override
+  String get download_new_chapters_not_in_categories =>
+      'Ne jamais les télécharger dans ces catégories';
+
+  @override
+  String get every_category => 'Toutes les catégories';
+
+  @override
+  String get none => 'Aucun';
 
   @override
   String get download_delay => 'Délai de téléchargement';
@@ -3490,6 +3544,27 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get auto_library_update_wifi_only_subtitle =>
       'Ignorer la mise à jour planifiée lors de l\'utilisation des données mobiles.';
+
+  @override
+  String get skip_in_library_updates =>
+      'Ignorer lors des mises à jour de la bibliothèque';
+
+  @override
+  String get open_external_links_with => 'Ouvrir les liens externes avec';
+
+  @override
+  String get system_default => 'Par défaut du système';
+
+  @override
+  String get no_browsers_detected => 'Aucun navigateur détecté';
+
+  @override
+  String get new_chapters_on_updates_icon =>
+      'Nouveaux chapitres sur l\'icône Mises à jour';
+
+  @override
+  String get new_chapters_on_updates_icon_info =>
+      'Compte les nouveautés trouvées depuis la dernière ouverture des mises à jour.';
 
   @override
   String get padding => 'Espacement';
