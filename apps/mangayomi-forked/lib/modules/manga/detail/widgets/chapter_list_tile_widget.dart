@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -61,195 +63,221 @@ class ChapterListTileWidget extends ConsumerWidget {
       dismissDirection = DismissDirection.horizontal;
     }
 
-    return Dismissible(
-      key: ValueKey('chapter_swipe_${chapter.id}'),
-      direction: dismissDirection,
-      confirmDismiss: (direction) async {
-        final action = direction == DismissDirection.startToEnd
-            ? swipeStartAction
-            : swipeEndAction;
-        await _performSwipeAction(action, context, ref);
-        return false; // Don't dismiss, snap back
-      },
-      background: _buildSwipeBackground(
-        swipeStartAction,
-        context,
-        Alignment.centerLeft,
-      ),
-      secondaryBackground: _buildSwipeBackground(
-        swipeEndAction,
-        context,
-        Alignment.centerRight,
-      ),
-      child: Material(
-        color: chapterList.contains(chapter)
-            ? context.primaryColor.withValues(alpha: 0.4)
-            : (chapter.isFiller ?? false)
-            ? context.primaryColor.withValues(alpha: 0.15)
-            : Colors.transparent,
-        child: InkWell(
-          onTap: () async => _handleInteraction(ref, context),
-          onLongPress: () => _handleInteraction(ref),
-          onSecondaryTap: () => _handleInteraction(ref),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-            child: Row(
-              children: [
-                Container(
-                  width: 2,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: chapter.isRead!
-                        ? Colors.grey.withValues(alpha: 0.3)
-                        : context.primaryColor,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
+    // The row is built again as soon as a swipe changes the chapter, so a
+    // chapter marked read dims at once instead of when the list reloads from
+    // the database.
+    late StateSetter rebuildRow;
+    return StatefulBuilder(
+      builder: (context, setRowState) {
+        rebuildRow = setRowState;
+        return Dismissible(
+          key: ValueKey('chapter_swipe_${chapter.id}'),
+          direction: dismissDirection,
+          confirmDismiss: (direction) async {
+            final action = direction == DismissDirection.startToEnd
+                ? swipeStartAction
+                : swipeEndAction;
+            // The action changes the chapter before it is saved, so the row shows
+            // the change now; it snaps back without waiting for the save either.
+            unawaited(_performSwipeAction(action, context, ref));
+            if (context.mounted) rebuildRow(() {});
+            return false; // Don't dismiss, snap back
+          },
+          background: _buildSwipeBackground(
+            swipeStartAction,
+            context,
+            Alignment.centerLeft,
+          ),
+          secondaryBackground: _buildSwipeBackground(
+            swipeEndAction,
+            context,
+            Alignment.centerRight,
+          ),
+          child: Material(
+            color: chapterList.contains(chapter)
+                ? context.primaryColor.withValues(alpha: 0.4)
+                : (chapter.isFiller ?? false)
+                ? context.primaryColor.withValues(alpha: 0.15)
+                : Colors.transparent,
+            child: InkWell(
+              onTap: () async => _handleInteraction(ref, context),
+              onLongPress: () => _handleInteraction(ref),
+              onSecondaryTap: () => _handleInteraction(ref),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 15,
+                  vertical: 12,
                 ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (chapter.thumbnailUrl != null)
-                            _thumbnailPreview(context, chapter.thumbnailUrl),
-                          if (chapter.isBookmarked!)
-                            Padding(
-                              padding: const EdgeInsets.only(right: 4),
-                              child: Icon(
-                                Icons.bookmark,
-                                size: 16,
-                                color: context.primaryColor,
-                              ),
-                            ),
-                          chapter.description != null
-                              ? Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      _buildTitle(chapter.name!, context),
-                                      Text(
-                                        chapter.description!,
-                                        style: TextStyle(
-                                          fontSize: 11,
-                                          color: chapter.isRead!
-                                              ? context.isLight
-                                                    ? Colors.black.withValues(
-                                                        alpha: 0.4,
-                                                      )
-                                                    : Colors.white.withValues(
-                                                        alpha: 0.3,
-                                                      )
-                                              : context.secondaryColor,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : Expanded(
-                                  child: _buildTitle(chapter.name!, context),
-                                ),
-                        ],
+                child: Row(
+                  children: [
+                    Container(
+                      width: 2,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: chapter.isRead!
+                            ? Colors.grey.withValues(alpha: 0.3)
+                            : context.primaryColor,
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                      const SizedBox(height: 3),
-                      DefaultTextStyle(
-                        style: TextStyle(
-                          fontSize: 11,
-                          color: chapter.isRead!
-                              ? context.isLight
-                                    ? Colors.black.withValues(alpha: 0.4)
-                                    : Colors.white.withValues(alpha: 0.3)
-                              : context.secondaryColor,
-                        ),
-                        child: Row(
-                          children: [
-                            if (chapter.isFiller ?? false)
-                              Row(
-                                children: [
-                                  Icon(
-                                    Icons.label,
+                    ),
+                    const SizedBox(width: 13),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (chapter.thumbnailUrl != null)
+                                _thumbnailPreview(
+                                  context,
+                                  chapter.thumbnailUrl,
+                                ),
+                              if (chapter.isBookmarked!)
+                                Padding(
+                                  padding: const EdgeInsets.only(right: 4),
+                                  child: Icon(
+                                    Icons.bookmark,
                                     size: 16,
                                     color: context.primaryColor,
                                   ),
-                                  Text(
-                                    " Filler ",
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: context.primaryColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            if ((manga.isLocalArchive ?? false) == false)
-                              Text(
-                                chapter.dateUpload == null ||
-                                        chapter.dateUpload!.isEmpty
-                                    ? ""
-                                    : dateFormat(
-                                        chapter.dateUpload!,
-                                        ref: ref,
-                                        context: context,
-                                      ),
-                              ),
-                            if (!chapter.isRead!)
-                              if (chapter.lastPageRead!.isNotEmpty &&
-                                  chapter.lastPageRead != "1")
-                                Row(
-                                  children: [
-                                    const Text(' • '),
-                                    Text(
-                                      manga.itemType == ItemType.anime
-                                          ? l10n.episode_progress(
-                                              Duration(
-                                                milliseconds: int.parse(
-                                                  chapter.lastPageRead!,
-                                                ),
-                                              ).toString().substringBefore("."),
-                                            )
-                                          : l10n.page(
-                                              manga.itemType == ItemType.manga
-                                                  ? chapter.lastPageRead!
-                                                  : "${((double.tryParse(chapter.lastPageRead!) ?? 0) * 100).toStringAsFixed(0)} %",
-                                            ),
-                                    ),
-                                  ],
                                 ),
-                            if (chapter.scanlator?.isNotEmpty ?? false)
-                              Row(
-                                children: [
-                                  const Text(' • '),
-                                  Text(chapter.scanlator!),
-                                ],
-                              ),
-                            if (chapter.downloadSize != null)
-                              Row(
-                                children: [
-                                  const Text(' • '),
-                                  Text(chapter.downloadSize!),
-                                ],
-                              ),
-                          ],
-                        ),
+                              chapter.description != null
+                                  ? Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          _buildTitle(chapter.name!, context),
+                                          Text(
+                                            chapter.description!,
+                                            style: TextStyle(
+                                              fontSize: 11,
+                                              color: chapter.isRead!
+                                                  ? context.isLight
+                                                        ? Colors.black
+                                                              .withValues(
+                                                                alpha: 0.4,
+                                                              )
+                                                        : Colors.white
+                                                              .withValues(
+                                                                alpha: 0.3,
+                                                              )
+                                                  : context.secondaryColor,
+                                            ),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ],
+                                      ),
+                                    )
+                                  : Expanded(
+                                      child: _buildTitle(
+                                        chapter.name!,
+                                        context,
+                                      ),
+                                    ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
+                          DefaultTextStyle(
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: chapter.isRead!
+                                  ? context.isLight
+                                        ? Colors.black.withValues(alpha: 0.4)
+                                        : Colors.white.withValues(alpha: 0.3)
+                                  : context.secondaryColor,
+                            ),
+                            child: Row(
+                              children: [
+                                if (chapter.isFiller ?? false)
+                                  Row(
+                                    children: [
+                                      Icon(
+                                        Icons.label,
+                                        size: 16,
+                                        color: context.primaryColor,
+                                      ),
+                                      Text(
+                                        " Filler ",
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: context.primaryColor,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                if ((manga.isLocalArchive ?? false) == false)
+                                  Text(
+                                    chapter.dateUpload == null ||
+                                            chapter.dateUpload!.isEmpty
+                                        ? ""
+                                        : dateFormat(
+                                            chapter.dateUpload!,
+                                            ref: ref,
+                                            context: context,
+                                          ),
+                                  ),
+                                if (!chapter.isRead!)
+                                  if (chapter.lastPageRead!.isNotEmpty &&
+                                      chapter.lastPageRead != "1")
+                                    Row(
+                                      children: [
+                                        const Text(' • '),
+                                        Text(
+                                          manga.itemType == ItemType.anime
+                                              ? l10n.episode_progress(
+                                                  Duration(
+                                                        milliseconds: int.parse(
+                                                          chapter.lastPageRead!,
+                                                        ),
+                                                      )
+                                                      .toString()
+                                                      .substringBefore("."),
+                                                )
+                                              : l10n.page(
+                                                  manga.itemType ==
+                                                          ItemType.manga
+                                                      ? chapter.lastPageRead!
+                                                      : "${((double.tryParse(chapter.lastPageRead!) ?? 0) * 100).toStringAsFixed(0)} %",
+                                                ),
+                                        ),
+                                      ],
+                                    ),
+                                if (chapter.scanlator?.isNotEmpty ?? false)
+                                  Row(
+                                    children: [
+                                      const Text(' • '),
+                                      Text(chapter.scanlator!),
+                                    ],
+                                  ),
+                                if (chapter.downloadSize != null)
+                                  Row(
+                                    children: [
+                                      const Text(' • '),
+                                      Text(chapter.downloadSize!),
+                                    ],
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
+                    ),
+                    if (!isTv &&
+                        sourceExist &&
+                        !(manga.isLocalArchive ?? false)) ...[
+                      const SizedBox(width: 8),
+                      ChapterPageDownload(chapter: chapter),
                     ],
-                  ),
+                  ],
                 ),
-                if (!isTv &&
-                    sourceExist &&
-                    !(manga.isLocalArchive ?? false)) ...[
-                  const SizedBox(width: 8),
-                  ChapterPageDownload(chapter: chapter),
-                ],
-              ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 
