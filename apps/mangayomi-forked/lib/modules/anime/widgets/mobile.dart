@@ -2,6 +2,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/modules/anime/widgets/seek_indicator_text.dart';
 import 'package:mangayomi/modules/anime/providers/anime_player_controller_provider.dart';
@@ -18,7 +19,7 @@ import 'package:mangayomi/modules/anime/widgets/play_or_pause_button.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:volume_controller/volume_controller.dart';
 import 'package:screen_brightness/screen_brightness.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:media_kit_video/media_kit_video_controls/src/controls/extensions/duration.dart';
 import 'package:mangayomi/modules/anime/widgets/temporary_playback_speed_selector.dart';
@@ -89,6 +90,8 @@ class _MobileControllerWidgetState
   Timer? _volumeTimer;
   // The default event stream in package:volume_controller is buggy.
   bool _volumeInterceptEventStream = false;
+  /// Whether the missing system mixer was already reported to the viewer.
+  bool _volumeUnavailableReported = false;
 
   Offset _dragInitialDelta =
       Offset.zero; // Initial position for horizontal drag
@@ -362,7 +365,7 @@ class _MobileControllerWidgetState
             ? settingsRepository.current.playerVolume
             : null;
         if (remembered != null) {
-          _volumeController.setVolume(remembered.clamp(0.0, 1.0));
+          await _volumeController.setVolume(remembered.clamp(0.0, 1.0));
         }
         _volumeValue.value = await _volumeController.getVolume();
         _volumeController.addListener((value) {
@@ -399,8 +402,18 @@ class _MobileControllerWidgetState
 
   Future<void> setVolume(double value) async {
     try {
-      _volumeController.setVolume(value);
-    } catch (_) {}
+      await _volumeController.setVolume(value);
+    } catch (_) {
+      // No system mixer: the platform reports it, so do not paint a volume
+      // change that never happened.
+      if (!_volumeUnavailableReported && mounted) {
+        _volumeUnavailableReported = true;
+        BotToast.showText(
+          text: 'System volume control is unavailable on this system.',
+        );
+      }
+      return;
+    }
     _volumeValue.value = value;
     _volumeIndicator.value = true;
     _volumeInterceptEventStream = true;
