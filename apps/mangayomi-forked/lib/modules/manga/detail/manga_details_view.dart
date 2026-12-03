@@ -269,28 +269,39 @@ class _MangaDetailsViewState extends ConsumerState<MangaDetailsView> {
           ],
         ),
         action: widget.manga.favorite!
-            ? SizedBox(
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-                    elevation: 0,
-                  ),
-                  onPressed: () async {
-                    final model = widget.manga;
-                    model.favorite = false;
-                    model.dateAdded = 0;
-                    await mangaRepository.save(model);
-                  },
-                  child: Column(
-                    children: [
-                      const Icon(Icons.favorite, size: 20),
-                      const SizedBox(height: 4),
-                      Text(
-                        l10n.in_library,
-                        style: const TextStyle(fontSize: 11),
-                        textAlign: TextAlign.center,
-                      ),
-                    ],
+            ? GestureDetector(
+                // As in Mihon: a tap takes it out, a long press keeps it and
+                // changes its categories.
+                onLongPress: () => showCategorySelectionDialog(
+                  context: context,
+                  ref: ref,
+                  itemType: widget.manga.itemType,
+                  singleManga: widget.manga,
+                ),
+                child: SizedBox(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Theme.of(context)
+                          .scaffoldBackgroundColor,
+                      elevation: 0,
+                    ),
+                    onPressed: () async {
+                      final model = widget.manga;
+                      model.favorite = false;
+                      model.dateAdded = 0;
+                      await mangaRepository.save(model);
+                    },
+                    child: Column(
+                      children: [
+                        const Icon(Icons.favorite, size: 20),
+                        const SizedBox(height: 4),
+                        Text(
+                          l10n.in_library,
+                          style: const TextStyle(fontSize: 11),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )
