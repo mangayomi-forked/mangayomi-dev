@@ -137,6 +137,18 @@ final overrideAssSubtitlesStateProvider = Provider<bool>((ref) {
   return ref.watch(subtitleSettingsStateProvider).overrideAssSubtitles ?? false;
 });
 
+/// The audio delay in milliseconds, kept from one episode to the next.
+final audioDelayStateProvider = NotifierProvider<AudioDelayNotifier, int>(
+  AudioDelayNotifier.new,
+);
+
+class AudioDelayNotifier extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void set(int value) => state = value;
+}
+
 /// The player's picture adjustments, kept from one episode to the next.
 final videoFiltersStateProvider =
     NotifierProvider<VideoFiltersNotifier, Map<VideoFilter, int>>(

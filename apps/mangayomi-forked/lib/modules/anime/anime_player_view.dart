@@ -283,6 +283,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
 
   late final audioChannel = ref.read(audioChannelStateProvider);
   late final volumeBoostCap = ref.read(volumeBoostCapStateProvider);
+  late final audioDelayMs = ref.read(audioDelayStateProvider);
   late final Player _player = Player(
     configuration: PlayerConfiguration(
       libass: useLibass,
@@ -295,6 +296,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
         if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
         "volume-max": "${volumeBoostCap + 100}",
+        if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
         ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
         if (audioChannel != AudioChannel.reverseStereo)
           "audio-channels": audioChannel.mpvName,
@@ -396,6 +398,9 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   bool _includeSubtitles = false;
   final _subDelayController = TextEditingController(text: "0");
   final _subSpeedController = TextEditingController(text: "1.00");
+  late final _audioDelayController = TextEditingController(
+    text: "$audioDelayMs",
+  );
   int lastRpcTimestampUpdate = DateTime.now().millisecondsSinceEpoch;
 
   late final StreamSubscription<Duration> _currentPositionSub;
@@ -988,6 +993,18 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     }
   }
 
+  /// Applies the audio delay typed or stepped in the player, in milliseconds,
+  /// and keeps it for the next episodes.
+  void _onAudioDelayChanged() {
+    final delayMs = int.tryParse(_audioDelayController.text);
+    if (delayMs == null) return;
+    (_player.platform as NativePlayer).setProperty(
+      'audio-delay',
+      '${delayMs / 1000}',
+    );
+    ref.read(audioDelayStateProvider.notifier).set(delayMs);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1105,6 +1122,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     _currentPosition.addListener(_updateRpcTimestamp);
     _subDelayController.addListener(_onSubDelayChanged);
     _subSpeedController.addListener(_onSubSpeedChanged);
+    _audioDelayController.addListener(_onAudioDelayChanged);
     if (useLibass) {
       _subSettingsSub = ref.listenManual(subtitleSettingsStateProvider, (
         previous,
@@ -1613,6 +1631,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     _currentPosition.removeListener(_updateRpcTimestamp);
     _subDelayController.removeListener(_onSubDelayChanged);
     _subSpeedController.removeListener(_onSubSpeedChanged);
+    _audioDelayController.removeListener(_onAudioDelayChanged);
     _subSettingsSub?.close();
     WidgetsBinding.instance.removeObserver(this);
     _setCurrentPosition(true, saveWatchTime: true);
@@ -1644,6 +1663,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     _skipPhase.dispose();
     _subDelayController.dispose();
     _subSpeedController.dispose();
+    _audioDelayController.dispose();
     if (!isDesktop) _setLandscapeMode(false);
     discordRpc?.showIdleText();
     discordRpc?.showOriginalTimestamp();
@@ -2047,6 +2067,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         unawaited(_setAudioTrack(track));
       },
       onDone: () => _popSettings(context),
+      audioDelayController: _audioDelayController,
     );
   }
 
