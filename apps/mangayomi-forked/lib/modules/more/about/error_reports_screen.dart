@@ -1,11 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/eval/model/m_bridge.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/crash_report.dart';
 import 'package:mangayomi/services/crash_report_issue.dart';
-import 'package:mangayomi/utils/device_description.dart';
+import 'package:mangayomi/utils/app_version.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/services/external_browser.dart';
 
@@ -184,8 +184,7 @@ class _ReportTile extends StatelessWidget {
     onReported();
     final url = buildIssueUrl(
       report,
-      appVersion: await appVersionDescription(),
-      device: await deviceDescription(),
+      appVersion: '$appVersion ($appBuild)',
       logs: recentErrorsText(CrashReports.reports),
     );
     if (!await ExternalBrowser.open(url.toString())) {

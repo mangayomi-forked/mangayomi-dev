@@ -75,7 +75,7 @@ void main() {
     test('matches a release tag naming the same version', () {
       expect(compareVersions(appVersion, 'v$appVersion'), equals(0));
       expect(
-        compareVersions('$appVersion+$appBuildNumber', appVersion),
+        compareVersions('$appVersion+$appBuild', appVersion),
         equals(0),
       );
     });

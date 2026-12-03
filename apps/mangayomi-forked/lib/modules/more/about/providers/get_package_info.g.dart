@@ -15,11 +15,11 @@ final getPackageInfoProvider = GetPackageInfoProvider._();
 final class GetPackageInfoProvider
     extends
         $FunctionalProvider<
-          AsyncValue<PackageInfo>,
-          PackageInfo,
-          FutureOr<PackageInfo>
+          AsyncValue<String>,
+          String,
+          FutureOr<String>
         >
-    with $FutureModifier<PackageInfo>, $FutureProvider<PackageInfo> {
+    with $FutureModifier<String>, $FutureProvider<String> {
   GetPackageInfoProvider._()
     : super(
         from: null,
@@ -36,12 +36,12 @@ final class GetPackageInfoProvider
 
   @$internal
   @override
-  $FutureProviderElement<PackageInfo> $createElement(
+  $FutureProviderElement<String> $createElement(
     $ProviderPointer pointer,
   ) => $FutureProviderElement(pointer);
 
   @override
-  FutureOr<PackageInfo> create(Ref ref) {
+  FutureOr<String> create(Ref ref) {
     return getPackageInfo(ref);
   }
 }

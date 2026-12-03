@@ -12,7 +12,7 @@ import 'package:mangayomi/services/http/m_client.dart';
 import 'package:mangayomi/services/isolate_service.dart';
 import 'package:mangayomi/services/extension_store_service.dart';
 import 'package:mangayomi/services/extension_update.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+import 'package:mangayomi/utils/app_version.dart';
 import 'package:mangayomi/utils/log/logger.dart';
 
 /// The extensions [repo] lists for [itemType] that this version of the app
@@ -37,8 +37,6 @@ Future<List<Source>> fetchRepoSources({
     }
   }
 
-  final info = await PackageInfo.fromPlatform();
-
   List<Source> sourceList = [];
 
   // Try parsing with ExtensionStoreService (.pb, NetworkExtensionStore JSON, or legacy min.json)
@@ -52,7 +50,7 @@ Future<List<Source>> fetchRepoSources({
                   source.sourceCodeLanguage == SourceCodeLanguage.lnreader ||
                   source.appMinVerReq == null ||
                   source.appMinVerReq!.isEmpty ||
-                  compareVersions(info.version, source.appMinVerReq!) > -1),
+                  compareVersions(appVersion, source.appMinVerReq!) > -1),
         )
         .toList();
   } else {
@@ -107,7 +105,7 @@ Future<List<Source>> fetchRepoSources({
                     source.itemType == itemType &&
                     (source.appMinVerReq == null ||
                         source.appMinVerReq!.isEmpty ||
-                        compareVersions(info.version, source.appMinVerReq!) >
+                        compareVersions(appVersion, source.appMinVerReq!) >
                             -1),
               )
               .toList();

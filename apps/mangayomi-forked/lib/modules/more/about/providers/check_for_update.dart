@@ -6,8 +6,8 @@ import 'package:flutter/foundation.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
 import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi/utils/app_version.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'check_for_update.g.dart';
 
@@ -42,15 +42,14 @@ Future<UpdateInfo?> checkForUpdate(Ref ref) async {
 /// Returns [UpdateInfo] when an update is available and assets for the current
 /// platform are ready, or `null` when already up-to-date or assets are still building.
 Future<UpdateInfo?> _getUpdateIfAvailable() async {
-  final info = await PackageInfo.fromPlatform();
   if (kDebugMode) {
-    log(info.data.toString());
+    log('running version: $appVersion');
   }
   final latest = await _fetchLatestRelease();
   if (latest == null) {
     return null;
   }
-  if (compareVersions(info.version, latest.$1) >= 0) {
+  if (compareVersions(appVersion, latest.$1) >= 0) {
     return null;
   }
   if (!_hasPlatformAssets(latest.$4)) {

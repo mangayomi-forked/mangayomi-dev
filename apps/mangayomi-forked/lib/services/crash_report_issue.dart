@@ -18,7 +18,6 @@ const _maxIssueUrlLength = 6000;
 Uri buildIssueUrl(
   CrashReport report, {
   required String appVersion,
-  required String device,
   String? logs,
 }) {
   if (!isReportableFailure(report)) {
@@ -88,7 +87,6 @@ Uri buildIssueUrl(
     'actual-behavior': _cap(actual.toString()),
     'expected-behavior': 'No error.',
     'mangayomi-version': appVersion,
-    'device': device,
     'other-details': _cap(details.toString()),
   };
   return _fitIssueUrl(query);
@@ -136,12 +134,11 @@ Uri _fitIssueUrl(Map<String, String> query) {
 
   var url = build();
   // Preserve the diagnostic first. Stack/log details are reduced before the
-  // actual error, and ordinary device/title text only in pathological cases.
+  // actual error, and ordinary title text only in pathological cases.
   const floors = <String, int>{
     'other-details': 240,
     'reproduce-steps': 160,
     'actual-behavior': 300,
-    'device': 80,
     'title': 100,
   };
   while (url.toString().length > _maxIssueUrlLength) {
