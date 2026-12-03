@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,6 +13,7 @@ import 'package:mangayomi/modules/more/settings/general/providers/library_update
 import 'package:mangayomi/modules/updates/providers/updates_last_seen_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/doh_provider_notifier.dart';
+import 'package:mangayomi/services/external_browser.dart';
 import 'package:mangayomi/services/http/doh/doh_custom_store.dart';
 import 'package:mangayomi/services/http/cf_proxy_store.dart';
 import 'package:mangayomi/services/library_updater.dart';
@@ -38,6 +41,9 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
   @override
   void initState() {
     super.initState();
+    // The browser list is cached across the app for the cost of every external
+    // link; clear it here so a browser installed since the last visit shows.
+    ExternalBrowser.refreshAvailable();
     final algorithmWeights = ref.read(algorithmWeightsStateProvider);
     _genre = algorithmWeights.genre!;
     _setting = algorithmWeights.setting!;
@@ -521,6 +527,14 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               onChanged: (value) =>
                   ref.read(memoryOverlayVisibleProvider.notifier).set(value),
             ),
+            // Linux only: url_launcher can only reach the OS default handler,
+            // so this is the one platform where a named browser is possible.
+            if (Platform.isLinux)
+              ListTile(
+                title: const Text('Open external links with'),
+                subtitle: Text(_externalBrowserLabel()),
+                onTap: _pickExternalBrowser,
+              ),
             SwitchListTile(
               value: showNavDoubleTapTooltip,
               title: Text(l10n.show_nav_double_tap_tooltip),
@@ -583,6 +597,58 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               },
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  /// The saved browser's name, or "System default" when none is chosen.
+  String _externalBrowserLabel() {
+    final browsers = ExternalBrowser.available();
+    if (browsers.isEmpty) return 'No browsers detected';
+    final id = ExternalBrowser.savedId;
+    if (id.isEmpty) return 'System default';
+    for (final browser in browsers) {
+      if (browser.id == id) return browser.name;
+    }
+    return 'System default';
+  }
+
+  Future<void> _pickExternalBrowser() async {
+    final browsers = ExternalBrowser.available();
+    await showDialog<void>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Open external links with'),
+        content: SizedBox(
+          width: context.width(0.8),
+          child: RadioGroup<String>(
+            groupValue: ExternalBrowser.savedId,
+            onChanged: (id) {
+              if (id == null) return;
+              ExternalBrowser.save(id);
+              Navigator.pop(context);
+              setState(() {});
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const RadioListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: '',
+                  title: Text('System default'),
+                ),
+                for (final browser in browsers)
+                  RadioListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    value: browser.id,
+                    title: Text(browser.name),
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );
