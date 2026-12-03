@@ -487,9 +487,6 @@ jobs:
       - build-linux-zip_AppImage_RPM
       - build-linux-deb
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
       - name: Download all build artifacts
         uses: actions/download-artifact@v4
         with:
@@ -507,7 +504,17 @@ jobs:
         uses: ncipollo/release-action@v1
         with:
           artifacts: "release-assets/*"
-          bodyFile: CHANGELOG.md
+          # The changelog is written once this release exists, so the notes here
+          # stay short rather than being generated from commit titles.
+          body: |
+            First alpha of the fork: the app from 0.9.9, on the framework it used
+            before the rewrite, with the work that landed afterwards brought back
+            by hand.
+
+            Android builds are signed with the fork's own key. The Windows and
+            macOS builds are unsigned, and the iOS build is unsigned on purpose so
+            a sideloading tool can sign it with your own Apple ID. Every platform
+            installs without a store account or a paid certificate.
           # A tag with a dash is a pre-release, so it never shows as "Latest".
           prerelease: ${{ contains(github.ref_name, '-') }}
           allowUpdates: true
