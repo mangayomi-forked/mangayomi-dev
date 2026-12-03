@@ -492,6 +492,12 @@ class Settings {
   bool? doublePageSingleFirstPage;
   bool? doublePageAuto;
 
+  bool? skipReadChapters;
+
+  bool? skipFilteredChapters;
+
+  bool? skipDuplicateChapters;
+
   /// The player's picture adjustments, one value per filter in
   /// VideoFilter.values order, kept from one episode to the next.
   List<int>? playerVideoFilters;
@@ -755,6 +761,9 @@ class Settings {
     this.tvHomeGenreRows,
     this.doublePageSingleFirstPage = false,
     this.doublePageAuto = false,
+    this.skipReadChapters = false,
+    this.skipFilteredChapters = true,
+    this.skipDuplicateChapters = true,
     this.playerVideoFilters,
     this.audioDelayMs = 0,
     this.rememberPlayerVolume = false,
@@ -1130,6 +1139,9 @@ class Settings {
     tvHomeGenreRows = json['tvHomeGenreRows'];
     doublePageSingleFirstPage = json['doublePageSingleFirstPage'];
     doublePageAuto = json['doublePageAuto'];
+    skipReadChapters = json['skipReadChapters'];
+    skipFilteredChapters = json['skipFilteredChapters'];
+    skipDuplicateChapters = json['skipDuplicateChapters'];
     playerVideoFilters = (json['playerVideoFilters'] as List?)?.cast<int>();
     audioDelayMs = json['audioDelayMs'];
     rememberPlayerVolume = json['rememberPlayerVolume'];
@@ -1396,6 +1408,9 @@ class Settings {
     'tvHomeGenreRows': tvHomeGenreRows,
     'doublePageSingleFirstPage': doublePageSingleFirstPage,
     'doublePageAuto': doublePageAuto,
+    'skipReadChapters': skipReadChapters,
+    'skipFilteredChapters': skipFilteredChapters,
+    'skipDuplicateChapters': skipDuplicateChapters,
     'playerVideoFilters': playerVideoFilters,
     'audioDelayMs': audioDelayMs,
     'rememberPlayerVolume': rememberPlayerVolume,

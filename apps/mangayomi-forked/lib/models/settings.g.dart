@@ -1297,6 +1297,21 @@ const SettingsSchema = CollectionSchema(
       name: r'deleteBookmarkedAfterReading',
       type: IsarType.bool,
     ),
+    r'skipReadChapters': PropertySchema(
+      id: 246,
+      name: r'skipReadChapters',
+      type: IsarType.bool,
+    ),
+    r'skipFilteredChapters': PropertySchema(
+      id: 247,
+      name: r'skipFilteredChapters',
+      type: IsarType.bool,
+    ),
+    r'skipDuplicateChapters': PropertySchema(
+      id: 248,
+      name: r'skipDuplicateChapters',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2315,6 +2330,9 @@ void _settingsSerialize(
   writer.writeLong(offsets[241], object.downloadAheadWhileReading);
   writer.writeLong(offsets[242], object.deleteAfterReadingSlot);
   writer.writeBool(offsets[243], object.deleteBookmarkedAfterReading);
+  writer.writeBool(offsets[246], object.skipReadChapters);
+  writer.writeBool(offsets[247], object.skipFilteredChapters);
+  writer.writeBool(offsets[248], object.skipDuplicateChapters);
 }
 
 Settings _settingsDeserialize(
@@ -2696,6 +2714,9 @@ Settings _settingsDeserialize(
     downloadAheadWhileReading: reader.readLongOrNull(offsets[241]),
     deleteAfterReadingSlot: reader.readLongOrNull(offsets[242]),
     deleteBookmarkedAfterReading: reader.readBoolOrNull(offsets[243]),
+    skipReadChapters: reader.readBoolOrNull(offsets[246]),
+    skipFilteredChapters: reader.readBoolOrNull(offsets[247]),
+    skipDuplicateChapters: reader.readBoolOrNull(offsets[248]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3404,6 +3425,12 @@ P _settingsDeserializeProp<P>(
     case 242:
       return (reader.readLongOrNull(offset)) as P;
     case 243:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 246:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 247:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 248:
       return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');

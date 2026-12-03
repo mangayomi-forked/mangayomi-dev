@@ -535,6 +535,41 @@ class ReaderScreen extends ConsumerWidget {
             ),
 
             SwitchListTile(
+              value: ref.watch(skipReadChaptersStateProvider),
+              title: const Text('Skip read chapters'),
+              subtitle: const Text(
+                'Next and previous chapter leave out the chapters already '
+                'read.',
+                style: TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref.read(skipReadChaptersStateProvider.notifier).set(value);
+              },
+            ),
+
+            SwitchListTile(
+              value: ref.watch(skipFilteredChaptersStateProvider),
+              title: const Text('Skip filtered chapters'),
+              onChanged: (value) {
+                ref.read(skipFilteredChaptersStateProvider.notifier).set(value);
+              },
+            ),
+
+            SwitchListTile(
+              value: ref.watch(skipDuplicateChaptersStateProvider),
+              title: const Text('Skip duplicate chapters'),
+              subtitle: const Text(
+                'Read one copy of a chapter number, not every scanlator\'s.',
+                style: TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref
+                    .read(skipDuplicateChaptersStateProvider.notifier)
+                    .set(value);
+              },
+            ),
+
+            SwitchListTile(
               value: showPagesNumber,
               title: Text(context.l10n.show_page_number),
               onChanged: (value) {
