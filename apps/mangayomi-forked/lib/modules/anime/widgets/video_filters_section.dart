@@ -8,9 +8,15 @@ import 'package:mangayomi/providers/l10n_providers.dart';
 /// [VideoFilter], applied to the video as it moves through [onApply] and kept
 /// for the next episodes.
 class VideoFiltersSection extends ConsumerWidget {
+  /// The adjustments this player's output can show; the others are left out.
+  final List<VideoFilter> available;
   final void Function(VideoFilter filter, int value) onApply;
 
-  const VideoFiltersSection({super.key, required this.onApply});
+  const VideoFiltersSection({
+    super.key,
+    required this.available,
+    required this.onApply,
+  });
 
   static String label(BuildContext context, VideoFilter filter) =>
       switch (filter) {
@@ -29,7 +35,7 @@ class VideoFiltersSection extends ConsumerWidget {
       padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
       child: Column(
         children: [
-          for (final filter in VideoFilter.values)
+          for (final filter in available)
             _FilterSlider(
               label: label(context, filter),
               value: filters[filter]!,
@@ -43,11 +49,11 @@ class VideoFiltersSection extends ConsumerWidget {
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
               child: TextButton(
-                onPressed: filters.values.every((v) => v == 0)
+                onPressed: available.every((filter) => filters[filter] == 0)
                     ? null
                     : () {
                         notifier.reset();
-                        for (final filter in VideoFilter.values) {
+                        for (final filter in available) {
                           onApply(filter, 0);
                         }
                       },
@@ -121,6 +127,29 @@ class _FilterSlider extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Applies the picture adjustments over whatever was painted beneath it, for
+/// a software output, where mpv leaves them out. Sits between the video and
+/// its controls, so the controls keep their colours.
+class SoftwareVideoFilterLayer extends ConsumerWidget {
+  const SoftwareVideoFilterLayer({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final matrix = softwareVideoFilterMatrix(
+      ref.watch(videoFiltersStateProvider),
+    );
+    if (matrix == null) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: ClipRect(
+        child: BackdropFilter(
+          filter: ColorFilter.matrix(matrix),
+          child: const SizedBox.expand(),
+        ),
       ),
     );
   }

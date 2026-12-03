@@ -337,6 +337,16 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   );
   late final hwdecMode = ref.read(hwdecModeStateProvider());
   late final enableHardwareAccel = ref.read(enableHardwareAccelStateProvider);
+
+  /// mpv leaves its picture adjustments out on this output, so the player
+  /// applies them itself (see [SoftwareVideoFilterLayer]).
+  late final softwareVideoOutput = isSoftwareVideoOutput(
+    isAndroid: Platform.isAndroid,
+    hardwareAcceleration: shouldUseHardwareAcceleratedVideoOutput(
+      userEnabled: enableHardwareAccel,
+      isWindows: Platform.isWindows,
+    ),
+  );
   late final VideoController _controller;
   late final _streamController = ref.read(
     animeStreamControllerProvider(episode: widget.episode).notifier,
@@ -1828,6 +1838,9 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         label: 'Video filters',
         icon: Icons.tune,
         contentBuilder: (context) => VideoFiltersSection(
+          available: availableVideoFilters(
+            softwareOutput: softwareVideoOutput,
+          ),
           onApply: (filter, value) => (_player.platform as NativePlayer)
               .setProperty(filter.mpvProperty, '$value'),
         ),
@@ -2719,6 +2732,14 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     );
   }
 
+  /// [controls] above the layer that adjusts a software output's picture.
+  Widget _overVideoFilters(Widget controls) => softwareVideoOutput
+      ? Stack(
+          fit: StackFit.expand,
+          children: [const SoftwareVideoFilterLayer(), controls],
+        )
+      : controls;
+
   BoxFit? _lastFit;
   void _resize(BoxFit fit) async {
     if (fit == _lastFit) return;
@@ -2743,6 +2764,40 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     final skipIntroLength = ref.read(defaultSkipIntroLengthStateProvider);
     final splitSettingsTv = isTv && _tvSettingsOpen;
     final docked = splitSettingsTv;
+    final Widget controls = (isTv && ref.read(tvPlayerStyleProvider))
+        ? (_tvSettingsOpen ? const SizedBox.shrink() : _tvControls())
+        : (isDesktop || isTv)
+        ? DesktopControllerWidget(
+            videoController: _controller,
+            topButtonBarWidget: _topButtonBar(context),
+            videoStatekey: _key,
+            bottomButtonBarWidget: _desktopBottomButtonBar(context),
+            streamController: _streamController,
+            seekToWidget: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15),
+              child: Row(children: [_seekToWidget()]),
+            ),
+            tempDuration: (value) {
+              _tempPosition.value = value;
+            },
+            doubleSpeed: (value) {
+              _isDoubleSpeed.value = value ?? false;
+            },
+            defaultSkipIntroLength: skipIntroLength,
+            desktopFullScreenPlayer: widget.desktopFullScreenPlayer,
+            chapterMarks: _chapterMarks,
+            revealControls: _revealControls,
+          )
+        : MobileControllerWidget(
+            videoController: _controller,
+            topButtonBarWidget: _topButtonBar(context),
+            videoStatekey: _key,
+            bottomButtonBarWidget: _mobileBottomButtonBar(context),
+            streamController: _streamController,
+            revealControls: _revealControls,
+            chapterMarks: _chapterMarks,
+            isLocked: _isLocked,
+          );
     final Widget player = Stack(
       children: [
         if (_videoTextureVisible)
@@ -2756,40 +2811,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
             // at its true aspect ratio rather than cropping to the narrower slot.
             fit: docked ? BoxFit.contain : fit,
             key: _key,
-            controls: (state) => (isTv && ref.read(tvPlayerStyleProvider))
-                ? (_tvSettingsOpen ? const SizedBox.shrink() : _tvControls())
-                : (isDesktop || isTv)
-                ? DesktopControllerWidget(
-                    videoController: _controller,
-                    topButtonBarWidget: _topButtonBar(context),
-                    videoStatekey: _key,
-                    bottomButtonBarWidget: _desktopBottomButtonBar(context),
-                    streamController: _streamController,
-                    seekToWidget: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 15),
-                      child: Row(children: [_seekToWidget()]),
-                    ),
-                    tempDuration: (value) {
-                      _tempPosition.value = value;
-                    },
-                    doubleSpeed: (value) {
-                      _isDoubleSpeed.value = value ?? false;
-                    },
-                    defaultSkipIntroLength: skipIntroLength,
-                    desktopFullScreenPlayer: widget.desktopFullScreenPlayer,
-                    chapterMarks: _chapterMarks,
-                    revealControls: _revealControls,
-                  )
-                : MobileControllerWidget(
-                    videoController: _controller,
-                    topButtonBarWidget: _topButtonBar(context),
-                    videoStatekey: _key,
-                    bottomButtonBarWidget: _mobileBottomButtonBar(context),
-                    streamController: _streamController,
-                    revealControls: _revealControls,
-                    chapterMarks: _chapterMarks,
-                    isLocked: _isLocked,
-                  ),
+            controls: (state) => _overVideoFilters(controls),
             controller: _controller,
             // When docked left for the settings panel, fill the (narrower) slot
             // the Row gives us rather than forcing full-screen width.
