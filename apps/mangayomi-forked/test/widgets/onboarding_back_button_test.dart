@@ -15,7 +15,9 @@ import 'package:mangayomi/modules/onboarding/onboarding_screen.dart';
 /// MaterialApp has neither, which is why the first attempt at this could not
 /// tell a working guard from a decorative one.
 void main() {
-  Future<void> pump(WidgetTester tester) async {
+  /// Mounts the screen, then walks past the language step unless
+  /// [atFirstStep] asks to stay there.
+  Future<void> pump(WidgetTester tester, {bool atFirstStep = false}) async {
     tester.view.physicalSize = const Size(400, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -43,6 +45,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    if (!atFirstStep) {
+      await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+      await tester.pumpAndSettle();
+    }
   }
 
   Future<void> systemBack(WidgetTester tester) async {
@@ -65,11 +71,11 @@ void main() {
   testWidgets('does nothing on the first step, where Skip is the way out', (
     tester,
   ) async {
-    await pump(tester);
+    await pump(tester, atFirstStep: true);
     await systemBack(tester);
     // Still here, and the app has not been left from behind an unfinished
     // first run.
-    expect(find.text('Welcome to Mangayomi'), findsOneWidget);
+    expect(find.text('App language'), findsOneWidget);
   });
 }
 

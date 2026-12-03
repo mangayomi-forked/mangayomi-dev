@@ -17,11 +17,14 @@ const _goodUrl = 'https://example.invalid/index.json';
 void main() {
   tearDown(() => debugIsTvOverride = null);
 
+  /// Mounts the screen, then walks past the language step, which every test
+  /// below the first one is not about. [atFirstStep] keeps the screen there.
   Future<void> pump(
     WidgetTester tester, {
     Brightness? brightness,
     bool disableAnimations = false,
     double textScale = 1,
+    bool atFirstStep = false,
   }) async {
     // Phone width, because the arrange step is skipped at 600dp and wider,
     // and tall, because the TV layout overflows the default 600 and puts the
@@ -67,6 +70,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    if (!atFirstStep) {
+      await tester.tap(find.widgetWithText(FilledButton, 'Next'));
+      await tester.pumpAndSettle();
+    }
   }
 
   ButtonStyleButton addButton(WidgetTester tester) =>
@@ -83,7 +90,7 @@ void main() {
   }
 
   testWidgets('offers a way out without adding anything', (tester) async {
-    await pump(tester);
+    await pump(tester, atFirstStep: true);
     // A first-run screen that can only be left by supplying a repository would
     // trap anyone who does not have one to hand.
     expect(find.widgetWithText(TextButton, 'Skip for now'), findsOneWidget);
@@ -361,7 +368,7 @@ void main() {
 
   group('going back', () {
     testWidgets('the first step has nothing to go back to', (tester) async {
-      await pump(tester);
+      await pump(tester, atFirstStep: true);
       expect(find.widgetWithIcon(IconButton, Icons.arrow_back), findsNothing);
     });
 
@@ -382,6 +389,10 @@ void main() {
       await tester.tap(find.widgetWithIcon(IconButton, Icons.arrow_back));
       await tester.pumpAndSettle();
       expect(find.text('Welcome to Mangayomi'), findsOneWidget);
+
+      await tester.tap(find.widgetWithIcon(IconButton, Icons.arrow_back));
+      await tester.pumpAndSettle();
+      expect(find.text('App language'), findsOneWidget);
       expect(find.widgetWithIcon(IconButton, Icons.arrow_back), findsNothing);
     });
 
@@ -413,7 +424,7 @@ void main() {
       tester,
     ) async {
       await pump(tester);
-      expect(dotWidths(tester).length, 3);
+      expect(dotWidths(tester).length, 4);
     });
 
     testWidgets('drops to two when the arrange step will be skipped', (
@@ -426,26 +437,27 @@ void main() {
       await tester.pump();
       await tester.tap(find.widgetWithText(FilterChip, 'Novel'));
       await tester.pumpAndSettle();
-      expect(dotWidths(tester).length, 2);
+      expect(dotWidths(tester).length, 3);
     });
 
     testWidgets('marks the step you are on, and moves with you', (
       tester,
     ) async {
       await pump(tester);
-      expect(dotWidths(tester).first, greaterThan(dotWidths(tester).last));
+      var widths = dotWidths(tester).toList();
+      expect(widths[1], greaterThan(widths[0]));
 
       await tester.tap(find.widgetWithText(FilledButton, 'Next'));
       await tester.pumpAndSettle();
-      final widths = dotWidths(tester).toList();
-      expect(widths[1], greaterThan(widths[0]));
+      widths = dotWidths(tester).toList();
+      expect(widths[2], greaterThan(widths[1]));
     });
   });
 
   group('large text', () {
     testWidgets('the first step still fits at double size', (tester) async {
       // Wrap and a scroll view should cope, but nobody had tried it.
-      await pump(tester, textScale: 2);
+      await pump(tester, textScale: 2, atFirstStep: true);
       expect(tester.takeException(), isNull);
       expect(find.widgetWithText(FilledButton, 'Next'), findsOneWidget);
     });

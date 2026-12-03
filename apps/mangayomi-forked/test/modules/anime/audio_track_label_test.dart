@@ -25,8 +25,9 @@ void main() {
     expect(audioTrackLanguagesMatch('jpn', 'English'), isFalse);
   });
 
-  test('keeps None and external tracks readable', () {
-    expect(audioTrackLabel(AudioTrack.no()), 'None');
+  test('leaves an off track unnamed and keeps external tracks readable', () {
+    // The off row is labelled by the screen, which knows the locale.
+    expect(audioTrackLabel(AudioTrack.no()), '');
     expect(
       audioTrackLabel(
         AudioTrack.uri('https://example.com/audio', language: 'en'),
