@@ -42,7 +42,10 @@ class _TrackerSectionScreenState extends State<TrackerSectionScreen> {
             setState(() {
               _trackIndex = {
                 for (final t in tracks)
-                  if (t.mediaId != null) t.mediaId!: t,
+                  // Media ids are each tracker's own: the same number on
+                  // another tracker is another series.
+                  if (t.mediaId != null && t.syncId == widget.section.syncId)
+                    t.mediaId!: t,
               };
             });
           }
