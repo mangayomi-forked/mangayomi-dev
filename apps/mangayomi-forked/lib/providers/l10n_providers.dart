@@ -14,7 +14,9 @@ class L10nLocaleState extends _$L10nLocaleState {
   }
 
   L10nLocale _getLocale() {
-    return settingsRepository.current.locale ??
+    // A widget mounted before the database (a test, or a first frame on a
+    // damaged install) has no settings row to read; English is the fallback.
+    return settingsRepository.currentOrNull?.locale ??
         L10nLocale(languageCode: "en", countryCode: "");
   }
 
@@ -22,7 +24,7 @@ class L10nLocaleState extends _$L10nLocaleState {
   /// language when the app speaks it. A new install otherwise opened in
   /// English whatever the device was set to.
   void adoptDeviceLocaleIfUnset() {
-    if (settingsRepository.current.locale != null) return;
+    if (settingsRepository.currentOrNull?.locale != null) return;
     final device = WidgetsBinding.instance.platformDispatcher.locale;
     Locale? match;
     for (final locale in AppLocalizations.supportedLocales) {
