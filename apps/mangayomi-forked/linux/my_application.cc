@@ -1,5 +1,9 @@
 #include "my_application.h"
 
+#include <fcntl.h>
+#include <sys/file.h>
+#include <unistd.h>
+
 #include <flutter_linux/flutter_linux.h>
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
@@ -69,6 +73,31 @@ static void my_application_activate(GApplication* application) {
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
 
+// Held for the life of the process; the kernel drops the lock when it exits,
+// so a crash never leaves a stale one behind.
+static int instance_lock_fd = -1;
+
+// FALSE when another process already owns the per-user lock file.
+static gboolean acquire_instance_lock() {
+  g_autofree gchar* dir =
+      g_build_filename(g_get_user_data_dir(), "mangayomi", nullptr);
+  if (g_mkdir_with_parents(dir, 0700) != 0) {
+    return TRUE;  // no lock directory; do not block startup over it
+  }
+  g_autofree gchar* path =
+      g_build_filename(dir, "single-instance.lock", nullptr);
+  int fd = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0600);
+  if (fd < 0) {
+    return TRUE;
+  }
+  if (flock(fd, LOCK_EX | LOCK_NB) != 0) {
+    close(fd);
+    return FALSE;
+  }
+  instance_lock_fd = fd;
+  return TRUE;
+}
+
 // Implements GApplication::local_command_line.
 static gboolean my_application_local_command_line(GApplication* application, gchar*** arguments, int* exit_status) {
   MyApplication* self = MY_APPLICATION(application);
@@ -80,6 +109,27 @@ static gboolean my_application_local_command_line(GApplication* application, gch
      g_warning("Failed to register: %s", error->message);
      *exit_status = 1;
      return TRUE;
+  }
+
+  // A second launch has no window of its own: g_application_activate below
+  // raises the running instance's window through D-Bus. It returns here once
+  // that is sent, before a local window or plugin exists, so say what
+  // happened instead of leaving the reader with a process that vanished.
+  if (g_application_get_is_remote(application)) {
+    g_printerr("Mangayomi is already running; raising the existing window.\n");
+    g_application_activate(application);
+    *exit_status = 0;
+    return FALSE;
+  }
+
+  // The database and the local servers are single-writer, and without a
+  // session bus GApplication is not unique, so a second launch would open all
+  // of them a second time. The lock is taken before the engine, the plugins
+  // and the database exist, so the refused launch touches none of them.
+  if (!acquire_instance_lock()) {
+    g_printerr("Mangayomi is already running.\n");
+    *exit_status = 0;
+    return TRUE;
   }
 
   g_application_activate(application);
