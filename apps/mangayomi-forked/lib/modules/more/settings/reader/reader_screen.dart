@@ -517,6 +517,19 @@ class ReaderScreen extends ConsumerWidget {
             ),
 
             SwitchListTile(
+              value: ref.watch(splitTallImagesStateProvider),
+              title: const Text('Split tall images'),
+              subtitle: const Text(
+                'Read a long strip in slices instead of holding it all in '
+                'memory. Off with Crop borders.',
+                style: TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref.read(splitTallImagesStateProvider.notifier).set(value);
+              },
+            ),
+
+            SwitchListTile(
               value: keepScreenOn,
               title: Text(context.l10n.keep_screen_on),
               onChanged: (value) {

@@ -828,3 +828,16 @@ class WarnMissingChaptersState extends _$WarnMissingChaptersState {
     settingsRepository.update((s) => s.warnMissingChapters = value);
   }
 }
+
+@riverpod
+class SplitTallImagesState extends _$SplitTallImagesState {
+  @override
+  bool build() {
+    return settingsRepository.current.splitTallImages ?? false;
+  }
+
+  void set(bool value) {
+    state = value;
+    settingsRepository.update((s) => s.splitTallImages = value);
+  }
+}

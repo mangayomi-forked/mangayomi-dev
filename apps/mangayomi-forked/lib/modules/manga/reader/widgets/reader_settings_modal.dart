@@ -434,6 +434,27 @@ class _ReadingModeTab extends ConsumerWidget {
                 },
               ),
 
+            if (readerMode.isContinuous)
+              SwitchListTile(
+                value: ref.watch(splitTallImagesStateProvider),
+                title: Text(
+                  'Split tall images',
+                  style: TextStyle(
+                    color: Theme.of(context).textTheme.bodyLarge!.color!
+                        .withValues(alpha: 0.9),
+                    fontSize: 14,
+                  ),
+                ),
+                subtitle: const Text(
+                  'Read a long strip in slices instead of holding it all in '
+                  'memory. Off with Crop borders.',
+                  style: TextStyle(fontSize: 11),
+                ),
+                onChanged: (value) {
+                  ref.read(splitTallImagesStateProvider.notifier).set(value);
+                },
+              ),
+
             // Webtoon Side Padding (only for continuous modes)
             if (readerMode.isContinuous)
               ListTile(

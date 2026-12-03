@@ -1317,6 +1317,11 @@ const SettingsSchema = CollectionSchema(
       name: r'warnMissingChapters',
       type: IsarType.bool,
     ),
+    r'splitTallImages': PropertySchema(
+      id: 250,
+      name: r'splitTallImages',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2339,6 +2344,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[247], object.skipFilteredChapters);
   writer.writeBool(offsets[248], object.skipDuplicateChapters);
   writer.writeBool(offsets[249], object.warnMissingChapters);
+  writer.writeBool(offsets[250], object.splitTallImages);
 }
 
 Settings _settingsDeserialize(
@@ -2724,6 +2730,7 @@ Settings _settingsDeserialize(
     skipFilteredChapters: reader.readBoolOrNull(offsets[247]),
     skipDuplicateChapters: reader.readBoolOrNull(offsets[248]),
     warnMissingChapters: reader.readBoolOrNull(offsets[249]),
+    splitTallImages: reader.readBoolOrNull(offsets[250]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3440,6 +3447,8 @@ P _settingsDeserializeProp<P>(
     case 248:
       return (reader.readBoolOrNull(offset)) as P;
     case 249:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 250:
       return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
