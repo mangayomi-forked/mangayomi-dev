@@ -120,6 +120,10 @@ class Settings {
   int? downloadDelaySeconds;
   List<int>? downloadQueueOrder;
 
+  /// How many chapters after the one being read to download on their own; 0
+  /// is off.
+  int? downloadAheadWhileReading;
+
   String? downloadLocation;
 
   List<FilterScanlator>? filterScanlatorList;
@@ -565,6 +569,7 @@ class Settings {
     this.allowConcurrentDownloads = true,
     this.downloadDelaySeconds = 0,
     this.downloadQueueOrder,
+    this.downloadAheadWhileReading = 0,
     this.downloadLocation = "",
     this.cropBorders = false,
     this.libraryLocalSource,
@@ -828,6 +833,7 @@ class Settings {
     allowConcurrentDownloads = json['allowConcurrentDownloads'] ?? true;
     downloadDelaySeconds = json['downloadDelaySeconds'] ?? 0;
     downloadQueueOrder = json['downloadQueueOrder']?.cast<int>();
+    downloadAheadWhileReading = json['downloadAheadWhileReading'];
     filterScanlatorList = (json['filterScanlatorList'] as List?)
         ?.map((e) => FilterScanlator.fromJson(e))
         .toList();
@@ -1176,6 +1182,7 @@ class Settings {
     'allowConcurrentDownloads': allowConcurrentDownloads,
     'downloadDelaySeconds': downloadDelaySeconds,
     'downloadQueueOrder': downloadQueueOrder,
+    'downloadAheadWhileReading': downloadAheadWhileReading,
     'filterScanlatorList': filterScanlatorList,
     'flexColorSchemeBlendLevel': flexColorSchemeBlendLevel,
     'appUiScale': appUiScale,

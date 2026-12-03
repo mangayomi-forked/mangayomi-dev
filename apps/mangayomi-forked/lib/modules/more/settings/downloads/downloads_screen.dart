@@ -122,6 +122,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       allowConcurrentDownloadsStateProvider,
     );
     final downloadDelaySeconds = ref.watch(downloadDelaySecondsStateProvider);
+    final downloadAhead = ref.watch(downloadAheadWhileReadingStateProvider);
     final localFolders = ref.watch(localFoldersStateProvider);
     final downloadLocation = ref.watch(downloadLocationStateProvider);
     final downloadNew = ref.watch(downloadNewChaptersProvider);
@@ -216,6 +217,75 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 },
               ),
             ],
+            ListTile(
+              onTap: () {
+                int currentAhead = downloadAhead;
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    return AlertDialog(
+                      title: const Text('Download ahead while reading'),
+                      content: StatefulBuilder(
+                        builder: (context, setState) => SizedBox(
+                          height: 200,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              NumberPicker(
+                                value: currentAhead,
+                                minValue: 0,
+                                maxValue: 10,
+                                step: 1,
+                                haptics: true,
+                                textMapper: (numberText) => numberText,
+                                onChanged: (value) =>
+                                    setState(() => currentAhead = value),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      actions: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(context),
+                              child: Text(
+                                context.l10n.cancel,
+                                style: TextStyle(color: context.primaryColor),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: () {
+                                ref
+                                    .read(
+                                      downloadAheadWhileReadingStateProvider
+                                          .notifier,
+                                    )
+                                    .set(currentAhead);
+                                Navigator.pop(context);
+                              },
+                              child: Text(
+                                context.l10n.ok,
+                                style: TextStyle(color: context.primaryColor),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+              title: const Text('Download ahead while reading'),
+              subtitle: Text(
+                downloadAhead == 0
+                    ? 'Off. Only the chapters queued by hand are downloaded.'
+                    : '$downloadAhead unread chapters after the one being read',
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+            ),
             SwitchListTile(
               value: allowConcurrentDownloads,
               title: Text(l10n.allow_concurrent_downloads),

@@ -121,3 +121,17 @@ class DownloadDelaySecondsState extends _$DownloadDelaySecondsState {
     settingsRepository.update((s) => s.downloadDelaySeconds = value);
   }
 }
+
+@riverpod
+class DownloadAheadWhileReadingState extends _$DownloadAheadWhileReadingState {
+  @override
+  int build() {
+    return settingsRepository.current.downloadAheadWhileReading ?? 0;
+  }
+
+  void set(int value) {
+    state = value;
+    settingsRepository.update((s) => s.downloadAheadWhileReading = value);
+  }
+}
+

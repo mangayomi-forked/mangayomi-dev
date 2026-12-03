@@ -434,3 +434,58 @@ abstract class _$DownloadDelaySecondsState extends $Notifier<int> {
     element.handleCreate(ref, build);
   }
 }
+
+@ProviderFor(DownloadAheadWhileReadingState)
+final downloadAheadWhileReadingStateProvider =
+    DownloadAheadWhileReadingStateProvider._();
+
+final class DownloadAheadWhileReadingStateProvider
+    extends $NotifierProvider<DownloadAheadWhileReadingState, int> {
+  DownloadAheadWhileReadingStateProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'downloadAheadWhileReadingStateProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$downloadAheadWhileReadingStateHash();
+
+  @$internal
+  @override
+  DownloadAheadWhileReadingState create() => DownloadAheadWhileReadingState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int>(value),
+    );
+  }
+}
+
+String _$downloadAheadWhileReadingStateHash() =>
+    r'0b5c41a3f8d94e2a6c17b0d3e5f7a9c1d2e3f4a5';
+
+abstract class _$DownloadAheadWhileReadingState extends $Notifier<int> {
+  int build();
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<int, int>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int, int>,
+              int,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, build);
+  }
+}
+
