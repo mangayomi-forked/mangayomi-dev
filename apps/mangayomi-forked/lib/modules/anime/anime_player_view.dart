@@ -49,6 +49,7 @@ import 'package:mangayomi/modules/anime/widgets/unified_settings_sheet.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_audio_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_decoder_state_provider.dart';
+import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
@@ -880,6 +881,11 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
       if (_activeSubtitleTrack != null) {
         try {
           unawaited(_setSubtitleTrack(_activeSubtitleTrack!));
+        } catch (_) {}
+      } else if (!ref.read(subtitlesOnByDefaultProvider)) {
+        // Off: the episode starts without subtitles until one is picked.
+        try {
+          unawaited(_setSubtitleTrack(SubtitleTrack.no()));
         } catch (_) {}
       } else if (_firstVid.subtitles?.isNotEmpty ?? false) {
         try {
