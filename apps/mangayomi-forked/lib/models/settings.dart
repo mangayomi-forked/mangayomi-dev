@@ -196,6 +196,10 @@ class Settings {
   /// The player's fit (a BoxFit name), kept from one episode to the next.
   String? playerVideoFit;
 
+  /// Whether a subtitle track is turned on when an episode starts. On by
+  /// default, as before.
+  bool? subtitlesOnByDefault;
+
   int? defaultDoubleTapToSkipLength;
 
   double? defaultPlayBackSpeed;
@@ -580,6 +584,7 @@ class Settings {
     this.markEpisodeAsSeenType = 85,
     this.defaultSkipIntroLength = 85,
     this.playerVideoFit,
+    this.subtitlesOnByDefault = true,
     this.defaultDoubleTapToSkipLength = 10,
     this.defaultPlayBackSpeed = 1.0,
     this.fullScreenPlayer = false,
@@ -886,6 +891,7 @@ class Settings {
     markEpisodeAsSeenType = json['markEpisodeAsSeenType'];
     defaultSkipIntroLength = json['defaultSkipIntroLength'];
     playerVideoFit = json['playerVideoFit'];
+    subtitlesOnByDefault = json['subtitlesOnByDefault'] ?? true;
     defaultDoubleTapToSkipLength = json['defaultDoubleTapToSkipLength'];
     defaultPlayBackSpeed = json['defaultPlayBackSpeed'] is double
         ? json['defaultPlayBackSpeed']
@@ -1199,6 +1205,7 @@ class Settings {
     'markEpisodeAsSeenType': markEpisodeAsSeenType,
     'defaultSkipIntroLength': defaultSkipIntroLength,
     'playerVideoFit': playerVideoFit,
+    'subtitlesOnByDefault': subtitlesOnByDefault,
     'defaultDoubleTapToSkipLength': defaultDoubleTapToSkipLength,
     'defaultPlayBackSpeed': defaultPlayBackSpeed,
     'fullScreenPlayer': fullScreenPlayer,

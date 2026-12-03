@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
@@ -32,6 +33,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final enableAutoSkip = ref.watch(enableAutoSkipStateProvider);
     final aniSkipTimeoutLength = ref.watch(aniSkipTimeoutLengthStateProvider);
     final useLibass = ref.watch(useLibassStateProvider);
+    final subtitlesOnByDefault = ref.watch(subtitlesOnByDefaultProvider);
 
     final fullScreenPlayer = ref.watch(fullScreenPlayerStateProvider);
     final forceLandscapePlayer = ref.watch(forceLandscapePlayerStateProvider);
@@ -101,6 +103,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 completeLanguageName(defaultSubtitleLang.toLanguageTag()),
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
+            ),
+            SwitchListTile(
+              value: subtitlesOnByDefault,
+              title: const Text('Turn subtitles on'),
+              subtitle: Text(
+                'Off starts an episode without subtitles until a track is picked.',
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+              onChanged: (value) {
+                ref.read(subtitlesOnByDefaultProvider.notifier).set(value);
+              },
             ),
             ListTile(
               onTap: () {

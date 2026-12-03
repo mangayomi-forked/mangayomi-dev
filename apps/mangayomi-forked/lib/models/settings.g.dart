@@ -1120,6 +1120,11 @@ const SettingsSchema = CollectionSchema(
       name: r'startDatebackup',
       type: IsarType.long,
     ),
+    r'subtitlesOnByDefault': PropertySchema(
+      id: 234,
+      name: r'subtitlesOnByDefault',
+      type: IsarType.bool,
+    ),
     r'tappingInversion': PropertySchema(
       id: 196,
       name: r'tappingInversion',
@@ -2243,6 +2248,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeBool(offsets[234], object.subtitlesOnByDefault);
   writer.writeString(offsets[233], object.playerVideoFit);
   writer.writeLong(offsets[232], object.audioDelayMs);
   writer.writeLongList(offsets[231], object.playerVideoFilters);
@@ -2618,6 +2624,7 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    subtitlesOnByDefault: reader.readBoolOrNull(offsets[234]),
     playerVideoFit: reader.readStringOrNull(offsets[233]),
     audioDelayMs: reader.readLongOrNull(offsets[232]),
     playerVideoFilters: reader.readLongList(offsets[231]),
@@ -3324,6 +3331,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 239:
       return (reader.readStringOrNull(offset)) as P;
+    case 234:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
