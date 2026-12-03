@@ -20,6 +20,7 @@ import 'package:mangayomi/repositories/source_repository.dart';
 import 'package:mangayomi/repositories/track_repository.dart';
 import 'package:mangayomi/repositories/update_repository.dart';
 import 'package:mangayomi/services/backup_password_storage.dart';
+import 'package:mangayomi/utils/error_toast.dart';
 import 'package:mangayomi/utils/constant.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 import 'package:mangayomi/utils/share.dart';
@@ -197,13 +198,43 @@ Future<String> writeMangayomiBackupZip({
       'mangayomi_${DateTime.now().toString().replaceAll(regExp, '_').replaceAll(' ', '_')}';
   final backupFilePath = p.join(directory, "$name.backup.db");
   final file = File(backupFilePath);
-
-  await file.writeAsString(jsonEncode(datas));
   final zipPath = p.join(directory, "$name.backup");
+  final zipFile = File(zipPath);
   final zipEncoder = ZipFileEncoder(password: encryptionPassword);
-  zipEncoder.create(zipPath, level: compressionLevel);
-  await zipEncoder.addFile(file);
-  await zipEncoder.close();
-  file.delete();
+  var encoderOpened = false;
+  var completed = false;
+
+  try {
+    await file.writeAsString(jsonEncode(datas));
+    zipEncoder.create(zipPath, level: compressionLevel);
+    encoderOpened = true;
+    await zipEncoder.addFile(file);
+    try {
+      await zipEncoder.close();
+    } finally {
+      encoderOpened = false;
+    }
+    completed = true;
+  } finally {
+    if (encoderOpened) {
+      try {
+        await zipEncoder.close();
+      } catch (e, st) {
+        recordError(e, stack: st, source: 'backup cleanup');
+      }
+    }
+    if (!completed) {
+      try {
+        if (await zipFile.exists()) await zipFile.delete();
+      } catch (e, st) {
+        recordError(e, stack: st, source: 'backup cleanup');
+      }
+    }
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (e, st) {
+      recordError(e, stack: st, source: 'backup cleanup');
+    }
+  }
   return zipPath;
 }
