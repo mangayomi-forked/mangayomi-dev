@@ -2236,6 +2236,30 @@ class AppLocalizationsTr extends AppLocalizations {
   String get video_fit => 'Sığdır';
 
   @override
+  String get subtitles_on_by_default => 'Turn subtitles on';
+
+  @override
+  String get subtitles_on_by_default_info =>
+      'Off starts an episode without subtitles until a track is picked.';
+
+  @override
+  String get remember_volume => 'Remember volume';
+
+  @override
+  String get remember_volume_info =>
+      'Starts each episode at the volume the last one ended on.';
+
+  @override
+  String get remember_brightness => 'Remember brightness';
+
+  @override
+  String get remember_brightness_info =>
+      'Starts each episode at the brightness the player was left on. The system brightness still comes back when it closes.';
+
+  @override
+  String get audio_delay => 'Audio delay';
+
+  @override
   String get calendar => 'Takvim';
 
   @override
@@ -2545,6 +2569,15 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get saturation => 'Doyum';
+
+  @override
+  String get gamma => 'Gamma';
+
+  @override
+  String get hue => 'Hue';
+
+  @override
+  String get video_filters => 'Video filters';
 
   @override
   String get navigation_layout => 'Navigasyon Düzeni';
@@ -2940,6 +2973,27 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get allow_concurrent_downloads_subtitle =>
       'Farklı kaynaklardan aynı anda indirin. Tek bir kaynak yine de bir seferde bir bölümü indirir, böylece yükü aşmaz. Her yerde tek tek indirmek için kapatın.';
+
+  @override
+  String get download_new_chapters => 'Download new chapters';
+
+  @override
+  String get download_new_chapters_info =>
+      'Queues the chapters a library update finds, unread ones first.';
+
+  @override
+  String get download_new_chapters_in_categories =>
+      'Download them in these categories';
+
+  @override
+  String get download_new_chapters_not_in_categories =>
+      'Never download them in these categories';
+
+  @override
+  String get every_category => 'Every category';
+
+  @override
+  String get none => 'None';
 
   @override
   String get download_delay => 'İndirme gecikmesi';
@@ -3448,6 +3502,25 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get auto_library_update_wifi_only_subtitle =>
       'Hücresel verideyken planlanan güncellemeyi atlayın.';
+
+  @override
+  String get skip_in_library_updates => 'Skip in library updates';
+
+  @override
+  String get open_external_links_with => 'Open external links with';
+
+  @override
+  String get system_default => 'System default';
+
+  @override
+  String get no_browsers_detected => 'No browsers detected';
+
+  @override
+  String get new_chapters_on_updates_icon => 'New chapters on the Updates icon';
+
+  @override
+  String get new_chapters_on_updates_icon_info =>
+      'Counts what was found since Updates was last opened.';
 
   @override
   String get padding => 'Kenar Boşluğu';
