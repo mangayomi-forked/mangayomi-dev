@@ -99,6 +99,20 @@ class TrackRepository {
 
   List<Track> getAll() => isar.tracks.filter().idIsNotNull().findAllSync();
 
+  /// What the tracker [syncId] holds for [itemType].
+  List<Track> getBySyncIdAndItemType(int syncId, ItemType itemType) => isar
+      .tracks
+      .filter()
+      .syncIdEqualTo(syncId)
+      .itemTypeEqualTo(itemType)
+      .findAllSync();
+
+  /// The series the tracker [syncId] holds an entry for.
+  Set<int> mangaIdsBySyncId(int syncId) => {
+    for (final track in isar.tracks.where().syncIdEqualTo(syncId).findAllSync())
+      ?track.mangaId,
+  };
+
   List<Track> getChangedSince(int since) => isar.tracks
       .filter()
       .updatedAtGreaterThan(since, include: true)
