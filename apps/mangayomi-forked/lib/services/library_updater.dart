@@ -16,6 +16,7 @@ import 'package:mangayomi/repositories/chapter_repository.dart';
 import 'package:mangayomi/repositories/download_repository.dart';
 import 'package:mangayomi/repositories/manga_repository.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi/services/background_work/background_work.dart';
 import 'package:mangayomi/services/library_update_rules.dart';
 import 'package:mangayomi/services/update_errors_provider.dart';
 
@@ -80,6 +81,27 @@ Future<LibraryUpdateResult> _runUpdate({
   bool wholeLibrary = false,
   void Function(int done, int failed, int total)? onProgress,
 }) async {
+  BackgroundWork.begin(BackgroundWorkKind.libraryUpdate);
+  try {
+    return await _updateLoop(
+      ref: ref,
+      mangaList: mangaList,
+      itemtype: itemtype,
+      wholeLibrary: wholeLibrary,
+      onProgress: onProgress,
+    );
+  } finally {
+    BackgroundWork.end(BackgroundWorkKind.libraryUpdate);
+  }
+}
+
+Future<LibraryUpdateResult> _updateLoop({
+  required WidgetRef ref,
+  required List<Manga> mangaList,
+  required String itemtype,
+  bool wholeLibrary = false,
+  void Function(int done, int failed, int total)? onProgress,
+}) async {
   mangaList = filterForUpdate(mangaList, wholeLibrary: wholeLibrary);
   final settings = settingsRepository.current;
   final downloadNew = settings.downloadNewChapters ?? false;
@@ -128,6 +150,14 @@ Future<LibraryUpdateResult> _runUpdate({
       );
     }
     onProgress?.call(i + 1, failures.length, mangaList.length);
+    BackgroundWork.report(
+      BackgroundWorkKind.libraryUpdate,
+      BackgroundWorkProgress(
+        done: i + 1,
+        total: mangaList.length,
+        detail: manga.name,
+      ),
+    );
   }
   if (queued > 0) {
     // Started here so every caller gets it: the library button, the Updates
