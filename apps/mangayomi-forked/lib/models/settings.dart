@@ -486,6 +486,7 @@ class Settings {
   bool? libraryUpdateSkipUnread;
 
   bool? libraryUpdateSkipNotStarted;
+  String? externalBrowser;
 
   Settings({
     this.id = 227,
@@ -713,6 +714,7 @@ class Settings {
     this.libraryUpdateSkipCompleted = false,
     this.libraryUpdateSkipUnread = false,
     this.libraryUpdateSkipNotStarted = false,
+    this.externalBrowser = "",
     this.developerMode = false,
   });
 
@@ -1077,6 +1079,7 @@ class Settings {
     libraryUpdateSkipCompleted = json['libraryUpdateSkipCompleted'];
     libraryUpdateSkipUnread = json['libraryUpdateSkipUnread'];
     libraryUpdateSkipNotStarted = json['libraryUpdateSkipNotStarted'];
+    externalBrowser = json['externalBrowser'];
   }
 
   Map<String, dynamic> toJson() => {
@@ -1329,6 +1332,7 @@ class Settings {
     'libraryUpdateSkipCompleted': libraryUpdateSkipCompleted,
     'libraryUpdateSkipUnread': libraryUpdateSkipUnread,
     'libraryUpdateSkipNotStarted': libraryUpdateSkipNotStarted,
+    'externalBrowser': externalBrowser,
   };
 }
 

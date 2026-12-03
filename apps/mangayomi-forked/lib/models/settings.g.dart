@@ -1232,6 +1232,11 @@ const SettingsSchema = CollectionSchema(
       name: r'zoomStartPosition',
       type: IsarType.long,
     ),
+    r'externalBrowser': PropertySchema(
+      id: 231,
+      name: r'externalBrowser',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -1854,6 +1859,7 @@ int _settingsEstimateSize(
     final value = object.downloadNewChaptersExcludedCategories;
     if (value != null) {
       bytesCount += 3 + value.length * 8;
+    final value = object.externalBrowser;
     }
   }
   return bytesCount;
@@ -2219,6 +2225,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[220], object.libraryUpdateSkipCompleted);
   writer.writeBool(offsets[221], object.libraryUpdateSkipNotStarted);
   writer.writeBool(offsets[222], object.libraryUpdateSkipUnread);
+  writer.writeString(offsets[231], object.externalBrowser);
 }
 
 Settings _settingsDeserialize(
@@ -2587,6 +2594,7 @@ Settings _settingsDeserialize(
     libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[220]),
     libraryUpdateSkipNotStarted: reader.readBoolOrNull(offsets[221]),
     libraryUpdateSkipUnread: reader.readBoolOrNull(offsets[222]),
+    externalBrowser: reader.readStringOrNull(offsets[231]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3270,6 +3278,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongList(offset)) as P;
     case 230:
       return (reader.readLongList(offset)) as P;
+    case 231:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
