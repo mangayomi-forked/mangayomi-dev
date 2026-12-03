@@ -95,21 +95,21 @@ extension MangaExtensions on Manga {
     final settings = settingsOverride ?? settingsRepository.current;
 
     final filterUnread =
-        (settings.chapterFilterUnreadList!
+        ((settings.chapterFilterUnreadList ?? [])
                     .where((e) => e.mangaId == id)
                     .firstOrNull ??
                 ChapterFilterUnread(mangaId: id, type: 0))
             .type!;
 
     final filterBookmarked =
-        (settings.chapterFilterBookmarkedList!
+        ((settings.chapterFilterBookmarkedList ?? [])
                     .where((e) => e.mangaId == id)
                     .firstOrNull ??
                 ChapterFilterBookmarked(mangaId: id, type: 0))
             .type!;
 
     final filterDownloaded =
-        (settings.chapterFilterDownloadedList!
+        ((settings.chapterFilterDownloadedList ?? [])
                     .where((e) => e.mangaId == id)
                     .firstOrNull ??
                 ChapterFilterDownloaded(mangaId: id, type: 0))
