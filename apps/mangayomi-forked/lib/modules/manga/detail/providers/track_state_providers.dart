@@ -10,8 +10,34 @@ import 'package:mangayomi/services/trackers/kitsu.dart';
 import 'package:mangayomi/services/trackers/myanimelist.dart';
 import 'package:mangayomi/services/trackers/simkl.dart';
 import 'package:mangayomi/services/trackers/trakt_tv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'track_state_providers.g.dart';
+
+/// Sends what was read or watched to the trackers, on a Ref that lives as
+/// long as the app. A tracker answers over the network, by when the reader or
+/// player that asked may have closed: its Ref, which the answer used to be
+/// written through, was gone by then, and the crash came with it (#1079).
+final trackerSyncProvider = Provider<TrackerSync>(
+  (ref) => TrackerSync(ref),
+  name: 'TrackerSync',
+);
+
+class TrackerSync {
+  TrackerSync(this.ref);
+
+  final Ref ref;
+
+  Future<void> update(Track track, ItemType itemType) => ref
+      .read(
+        trackStateProvider(
+          track: track,
+          itemType: itemType,
+          widgetRef: ref,
+        ).notifier,
+      )
+      .updateManga();
+}
 
 @riverpod
 class TrackState extends _$TrackState {
