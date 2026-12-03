@@ -570,6 +570,18 @@ class ReaderScreen extends ConsumerWidget {
             ),
 
             SwitchListTile(
+              value: ref.watch(warnMissingChaptersStateProvider),
+              title: const Text('Warn before skipping missing chapters'),
+              subtitle: const Text(
+                'Next chapter first says which chapter numbers it skips.',
+                style: TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref.read(warnMissingChaptersStateProvider.notifier).set(value);
+              },
+            ),
+
+            SwitchListTile(
               value: showPagesNumber,
               title: Text(context.l10n.show_page_number),
               onChanged: (value) {

@@ -498,6 +498,10 @@ class Settings {
 
   bool? skipDuplicateChapters;
 
+  /// Whether going to the next chapter first says which chapter numbers it
+  /// skips.
+  bool? warnMissingChapters;
+
   /// The player's picture adjustments, one value per filter in
   /// VideoFilter.values order, kept from one episode to the next.
   List<int>? playerVideoFilters;
@@ -764,6 +768,7 @@ class Settings {
     this.skipReadChapters = false,
     this.skipFilteredChapters = true,
     this.skipDuplicateChapters = true,
+    this.warnMissingChapters = true,
     this.playerVideoFilters,
     this.audioDelayMs = 0,
     this.rememberPlayerVolume = false,
@@ -1142,6 +1147,7 @@ class Settings {
     skipReadChapters = json['skipReadChapters'];
     skipFilteredChapters = json['skipFilteredChapters'];
     skipDuplicateChapters = json['skipDuplicateChapters'];
+    warnMissingChapters = json['warnMissingChapters'];
     playerVideoFilters = (json['playerVideoFilters'] as List?)?.cast<int>();
     audioDelayMs = json['audioDelayMs'];
     rememberPlayerVolume = json['rememberPlayerVolume'];
@@ -1411,6 +1417,7 @@ class Settings {
     'skipReadChapters': skipReadChapters,
     'skipFilteredChapters': skipFilteredChapters,
     'skipDuplicateChapters': skipDuplicateChapters,
+    'warnMissingChapters': warnMissingChapters,
     'playerVideoFilters': playerVideoFilters,
     'audioDelayMs': audioDelayMs,
     'rememberPlayerVolume': rememberPlayerVolume,

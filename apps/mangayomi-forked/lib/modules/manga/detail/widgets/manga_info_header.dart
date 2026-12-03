@@ -12,6 +12,7 @@ import 'package:mangayomi/modules/library/providers/local_archive.dart';
 import 'package:mangayomi/modules/manga/detail/providers/state_providers.dart';
 import 'package:mangayomi/modules/manga/home/providers/genre_request_provider.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/manga_cover_viewer.dart';
+import 'package:mangayomi/modules/manga/detail/widgets/missing_chapters_label.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/readmore.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/split_chapters_dialog.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/tracking_menu.dart';
@@ -24,7 +25,6 @@ import 'package:mangayomi/repositories/track_repository.dart';
 import 'package:mangayomi/services/discovery/media_lookup_context.dart';
 import 'package:mangayomi/utils/constant.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi/utils/extensions/string_extensions.dart';
 import 'package:mangayomi/utils/global_style.dart';
 import 'package:mangayomi/utils/headers.dart';
@@ -188,25 +188,7 @@ class _MangaInfoHeaderState extends ConsumerState<MangaInfoHeader> {
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
-                                    Builder(
-                                      builder: (context) {
-                                        final missing = widget.manga
-                                            .missingChapterCount();
-                                        if (missing <= 0) {
-                                          return const SizedBox.shrink();
-                                        }
-                                        return Text(
-                                          widget.manga.itemType !=
-                                                  ItemType.anime
-                                              ? l10n.missing_chapters(missing)
-                                              : l10n.missing_episodes(missing),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.red[400],
-                                          ),
-                                        );
-                                      },
-                                    ),
+                                    MissingChaptersLabel(manga: widget.manga),
                                   ],
                                 ),
                               ),

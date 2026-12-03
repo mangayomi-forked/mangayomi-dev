@@ -815,3 +815,16 @@ class SkipDuplicateChaptersState extends _$SkipDuplicateChaptersState {
     settingsRepository.update((s) => s.skipDuplicateChapters = value);
   }
 }
+
+@riverpod
+class WarnMissingChaptersState extends _$WarnMissingChaptersState {
+  @override
+  bool build() {
+    return settingsRepository.current.warnMissingChapters ?? true;
+  }
+
+  void set(bool value) {
+    state = value;
+    settingsRepository.update((s) => s.warnMissingChapters = value);
+  }
+}

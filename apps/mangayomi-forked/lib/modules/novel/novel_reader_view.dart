@@ -15,6 +15,7 @@ import 'package:mangayomi/repositories/chapter_repository.dart';
 import 'package:mangayomi/modules/anime/widgets/desktop.dart';
 import 'package:mangayomi/modules/manga/reader/mixins/reader_gestures.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/auto_scroll_button.dart';
+import 'package:mangayomi/modules/manga/reader/widgets/missing_chapters_warning.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/reader_app_bar.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi/modules/novel/novel_reader_controller_provider.dart';
@@ -321,15 +322,22 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
   ///
   /// If the reader is already at the first or last chapter (depending on
   /// the direction), the method returns without navigating.
-  void _goToChapter(bool next) {
+  Future<void> _goToChapter(bool next) async {
     if (next && !_readerController.hasNextChapter) return;
     if (!next && !_readerController.hasPreviousChapter) return;
-    pushReplacementMangaReaderView(
-      context: context,
-      chapter: next
-          ? _readerController.getNextChapter()
-          : _readerController.getPrevChapter(),
-    );
+    final chapter = next
+        ? _readerController.getNextChapter()
+        : _readerController.getPrevChapter();
+    if (next &&
+        !await confirmSkippingMissingChapters(
+          context,
+          _readerController,
+          chapter,
+        )) {
+      return;
+    }
+    if (!mounted) return;
+    pushReplacementMangaReaderView(context: context, chapter: chapter);
   }
 
   @override
@@ -1607,11 +1615,20 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
                                 minHeight: 36,
                               ),
                               onPressed: hasNextChapter
-                                  ? () {
+                                  ? () async {
+                                      final next = _readerController
+                                          .getNextChapter();
+                                      if (!await confirmSkippingMissingChapters(
+                                            context,
+                                            _readerController,
+                                            next,
+                                          ) ||
+                                          !context.mounted) {
+                                        return;
+                                      }
                                       pushReplacementMangaReaderView(
                                         context: context,
-                                        chapter: _readerController
-                                            .getNextChapter(),
+                                        chapter: next,
                                       );
                                     }
                                   : null,
