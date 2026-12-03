@@ -602,6 +602,13 @@ Future<void> restoreKotatsuBackup(Ref ref, Archive archive) async {
     await restoreRepository.run(() {
       categoryRepository.clearSync();
       mangaRepository.clearSync();
+      chapterRepository.clearSync();
+      downloadRepository.clearSync();
+      historyRepository.clearSync();
+      updateRepository.clearSync();
+      // Tracker preferences are kept: a Kotatsu backup carries no tracker
+      // data, so clearing them only loses this device's login setup.
+      trackRepository.clearSync();
 
       final categoryIdMap = <int, int>{};
       for (final category in backup.categories) {
@@ -646,14 +653,6 @@ Future<void> restoreKotatsuBackup(Ref ref, Archive archive) async {
         );
         mangaRepository.putSync(manga);
       }
-    });
-    await restoreRepository.run(() {
-      chapterRepository.clearSync();
-      downloadRepository.clearSync();
-      historyRepository.clearSync();
-      updateRepository.clearSync();
-      trackRepository.clearSync();
-      trackRepository.clearPreferencesSync();
     });
     _invalidateCommonState(ref);
   } catch (e) {
