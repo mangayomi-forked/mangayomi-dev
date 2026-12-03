@@ -11,6 +11,7 @@ import 'package:mangayomi/models/track_preference.dart';
 import 'package:mangayomi/models/track_search.dart';
 import 'package:mangayomi/services/discovery/media_lookup_context.dart';
 import 'package:mangayomi/modules/anime/anime_player_view.dart';
+import 'package:mangayomi/modules/browse/discover/discover_screen.dart';
 import 'package:mangayomi/modules/browse/extension/edit_code.dart';
 import 'package:mangayomi/modules/browse/extension/extension_detail.dart';
 import 'package:mangayomi/modules/browse/extension/widgets/create_extension.dart';
@@ -216,6 +217,10 @@ class RouterNotifier extends ChangeNotifier {
     _genericRoute<Source>(
       name: "extension_detail",
       builder: (source) => ExtensionDetail(source: source),
+    ),
+    _genericRoute<ItemType>(
+      name: "discover",
+      builder: (type) => DiscoverRoute(initialType: type),
     ),
     _genericRoute<(String?, ItemType)>(
       name: "globalSearch",

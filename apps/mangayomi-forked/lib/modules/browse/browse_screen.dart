@@ -8,6 +8,7 @@ import 'package:mangayomi/models/manga.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/providers/storage_provider.dart';
+import 'package:mangayomi/modules/browse/discover/discover_screen.dart';
 import 'package:mangayomi/modules/browse/extension/extension_screen.dart';
 import 'package:mangayomi/modules/browse/sources/sources_screen.dart';
 import 'package:mangayomi/modules/widgets/tv_row_button.dart';
@@ -205,6 +206,8 @@ class _BrowseScreenState extends ConsumerState<BrowseScreen>
           color: Theme.of(context).hintColor,
         ),
       ),
+      // Last so the icons already here keep their d-pad order on a TV.
+      if (!isExtensionTab) DiscoverButton(itemType: tabType),
     ];
   }
 
