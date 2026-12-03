@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_qjs/quickjs/ffi.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
@@ -16,6 +16,7 @@ import 'package:mangayomi/utils/error_toast.dart';
 import 'package:mangayomi/utils/language.dart';
 import 'package:mangayomi/modules/browse/extension/widgets/extension_list_tile_widget.dart';
 import 'package:mangayomi/modules/widgets/extension_server_warning_banner.dart';
+import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 
 class ExtensionScreen extends ConsumerStatefulWidget {
@@ -175,6 +176,17 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
               }
             }
 
+            if (updateEntries.isEmpty &&
+                installedEntries.isEmpty &&
+                notInstalledEntries.isEmpty) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Text(l10n.no_result, textAlign: TextAlign.center),
+                ),
+              );
+            }
+
             return Scrollbar(
               interactive: true,
               controller: controller,
@@ -203,11 +215,9 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
               ),
             );
           },
-          error: (error, _) => Center(
-            child: ElevatedButton(
-              onPressed: _refreshSources,
-              child: Text(context.l10n.refresh),
-            ),
+          error: (error, _) => ErrorState(
+            detail: error.toString(),
+            onRetry: () => _refreshSources(),
           ),
           loading: () => const ProgressCenter(),
         ),
