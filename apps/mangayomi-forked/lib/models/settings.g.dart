@@ -964,6 +964,11 @@ const SettingsSchema = CollectionSchema(
 
       target: r'PlayerSubtitleSettings',
     ),
+    r'playerVideoFilters': PropertySchema(
+      id: 231,
+      name: r'playerVideoFilters',
+      type: IsarType.longList,
+    ),
     r'pureBlackDarkMode': PropertySchema(
       id: 171,
       name: r'pureBlackDarkMode',
@@ -1233,7 +1238,7 @@ const SettingsSchema = CollectionSchema(
       type: IsarType.long,
     ),
     r'externalBrowser': PropertySchema(
-      id: 231,
+      id: 239,
       name: r'externalBrowser',
       type: IsarType.string,
     ),
@@ -1859,7 +1864,18 @@ int _settingsEstimateSize(
     final value = object.downloadNewChaptersExcludedCategories;
     if (value != null) {
       bytesCount += 3 + value.length * 8;
+    }
+  }
+  {
     final value = object.externalBrowser;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.playerVideoFilters;
+    if (value != null) {
+      bytesCount += 3 + value.length * 8;
     }
   }
   return bytesCount;
@@ -2211,6 +2227,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeLongList(offsets[231], object.playerVideoFilters);
   writer.writeLong(offsets[225], object.libraryLastCategoryIdAnime);
   writer.writeLong(offsets[226], object.libraryLastCategoryIdMangas);
   writer.writeLong(offsets[227], object.libraryLastCategoryIdNovel);
@@ -2225,7 +2242,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[220], object.libraryUpdateSkipCompleted);
   writer.writeBool(offsets[221], object.libraryUpdateSkipNotStarted);
   writer.writeBool(offsets[222], object.libraryUpdateSkipUnread);
-  writer.writeString(offsets[231], object.externalBrowser);
+  writer.writeString(offsets[239], object.externalBrowser);
 }
 
 Settings _settingsDeserialize(
@@ -2583,6 +2600,7 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    playerVideoFilters: reader.readLongList(offsets[231]),
     libraryLastCategoryIdAnime: reader.readLongOrNull(offsets[225]),
     libraryLastCategoryIdMangas: reader.readLongOrNull(offsets[226]),
     libraryLastCategoryIdNovel: reader.readLongOrNull(offsets[227]),
@@ -2594,7 +2612,7 @@ Settings _settingsDeserialize(
     libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[220]),
     libraryUpdateSkipNotStarted: reader.readBoolOrNull(offsets[221]),
     libraryUpdateSkipUnread: reader.readBoolOrNull(offsets[222]),
-    externalBrowser: reader.readStringOrNull(offsets[231]),
+    externalBrowser: reader.readStringOrNull(offsets[239]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3279,6 +3297,8 @@ P _settingsDeserializeProp<P>(
     case 230:
       return (reader.readLongList(offset)) as P;
     case 231:
+      return (reader.readLongList(offset)) as P;
+    case 239:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');

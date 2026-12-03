@@ -470,6 +470,10 @@ class Settings {
   bool? doublePageSingleFirstPage;
   bool? doublePageAuto;
 
+  /// The player's picture adjustments, one value per filter in
+  /// VideoFilter.values order, kept from one episode to the next.
+  List<int>? playerVideoFilters;
+
   /// Queues the new chapters a library update finds, in these categories
   /// (none meaning every one). An excluded category wins over an included
   /// one.
@@ -708,6 +712,7 @@ class Settings {
     this.tvHomeGenreRows,
     this.doublePageSingleFirstPage = false,
     this.doublePageAuto = false,
+    this.playerVideoFilters,
     this.downloadNewChapters = false,
     this.downloadNewChaptersCategories,
     this.downloadNewChaptersExcludedCategories,
@@ -1071,6 +1076,7 @@ class Settings {
     tvHomeGenreRows = json['tvHomeGenreRows'];
     doublePageSingleFirstPage = json['doublePageSingleFirstPage'];
     doublePageAuto = json['doublePageAuto'];
+    playerVideoFilters = (json['playerVideoFilters'] as List?)?.cast<int>();
     downloadNewChapters = json['downloadNewChapters'];
     downloadNewChaptersCategories =
         (json['downloadNewChaptersCategories'] as List?)?.cast<int>();
@@ -1325,6 +1331,7 @@ class Settings {
     'tvHomeGenreRows': tvHomeGenreRows,
     'doublePageSingleFirstPage': doublePageSingleFirstPage,
     'doublePageAuto': doublePageAuto,
+    'playerVideoFilters': playerVideoFilters,
     'downloadNewChapters': downloadNewChapters,
     'downloadNewChaptersCategories': downloadNewChaptersCategories,
     'downloadNewChaptersExcludedCategories':
