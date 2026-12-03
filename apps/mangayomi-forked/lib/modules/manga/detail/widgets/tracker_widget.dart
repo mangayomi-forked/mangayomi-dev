@@ -99,7 +99,11 @@ class _TrackerWidgetState extends ConsumerState<TrackerWidget> {
                     topRight: Radius.circular(20),
                     topLeft: Radius.circular(20),
                   ),
-                  onPressed: !widget.hide
+                  // The local tracker's entry is the series itself: there
+                  // is no other match to pick.
+                  onPressed:
+                      !widget.hide &&
+                          widget.syncId != TrackerProviders.local.syncId
                       ? () async {
                           final trackSearch = await trackersSearchDraggableMenu(
                             context,
