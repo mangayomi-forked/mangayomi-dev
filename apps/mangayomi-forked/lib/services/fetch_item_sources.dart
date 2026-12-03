@@ -49,7 +49,7 @@ Future<void> fetchItemSourcesList(
             autoUpdateExtensions: ref.watch(autoUpdateExtensionsStateProvider),
             itemType: itemType,
           );
-          if (found) break;
+          if (found.isNotEmpty) break;
         } catch (e, st) {
           AppLogger.log(
             'fetchItemSources: repo fetch failed: $e\n$st',

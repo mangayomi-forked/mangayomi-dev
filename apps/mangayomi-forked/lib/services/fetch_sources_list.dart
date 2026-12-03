@@ -134,9 +134,9 @@ Future<Set<int>> fetchSourcesList({
     );
     if (matchingSource.id != null && matchingSource.sourceCodeUrl!.isNotEmpty) {
       await updateSource(matchingSource, androidProxyServer, repo, itemType);
-      return true;
+    return sourceList.map((s) => s.id).whereType<int>().toSet();
     }
-    return false;
+    return const {};
   } else {
     for (var source in sourceList) {
       final existingSource = await sourceRepository.findByIdAsync(source.id!);
@@ -161,7 +161,7 @@ Future<Set<int>> fetchSourcesList({
     if (repo != null) {
       await checkIfSourceIsObsolete(sourceList, repo, itemType);
     }
-    return true;
+    return sourceList.map((s) => s.id).whereType<int>().toSet();
   }
 
   checkIfSourceIsObsolete(sourceList, repo!, itemType);
