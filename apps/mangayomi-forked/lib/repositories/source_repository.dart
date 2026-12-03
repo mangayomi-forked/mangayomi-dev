@@ -10,13 +10,54 @@ import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/models/source.dart';
 import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi/repositories/db_write_queue.dart';
+import 'package:mangayomi/utils/log/logger.dart';
 
 class SourceRepository {
   Source? getById(int id) => isar.sources.getSync(id);
 
   List<Source> getAll() => isar.sources.filter().idIsNotNull().findAllSync();
 
-  Future<Source?> findByIdAsync(int id) => isar.sources.get(id);
+  /// Reads the rows [ids] name, dropping the ones this build cannot decode.
+  ///
+  /// Isar decodes a whole result set at once, so a single row written under a
+  /// different property layout (another build of the app sharing this database,
+  /// a restore, a damaged row) made every read of the collection throw: the
+  /// extensions list stayed empty for good and every repository fetch died
+  /// before it recorded anything, with nothing on screen to say why. Such a row
+  /// is unusable here anyway, so read row by row and keep the ones that decode.
+  /// A dropped row is left in place: the repository it came from rewrites it.
+  List<Source> _readable(Iterable<int> ids) {
+    final sources = <Source>[];
+    for (final id in ids) {
+      try {
+        final source = isar.sources.getSync(id);
+        if (source != null) sources.add(source);
+      } catch (e) {
+        AppLogger.log(
+          'source $id could not be read and was skipped: $e',
+          logLevel: LogLevel.error,
+        );
+      }
+    }
+    return sources;
+  }
+
+  /// The row [id] names, or null when there is none or it cannot be decoded.
+  ///
+  /// Null means "nothing here" to the caller, which lets a repository listing
+  /// take the place of a row this build cannot read instead of aborting the
+  /// whole fetch.
+  Future<Source?> findByIdAsync(int id) async {
+    try {
+      return await isar.sources.get(id);
+    } catch (e) {
+      AppLogger.log(
+        'source $id could not be read: $e',
+        logLevel: LogLevel.error,
+      );
+      return null;
+    }
+  }
 
   List<Source> getAllOrInstalled({bool installedOnly = false}) {
     var sourcesFilter = isar.sources.filter().idIsNotNull();
@@ -26,13 +67,17 @@ class SourceRepository {
     return sourcesFilter.findAllSync();
   }
 
-  Future<List<Source>> getNonLocalByItemType(ItemType itemType) => isar.sources
-      .filter()
-      .idIsNotNull()
-      .itemTypeEqualTo(itemType)
-      .and()
-      .isLocalEqualTo(false)
-      .findAll();
+  Future<List<Source>> getNonLocalByItemType(ItemType itemType) async {
+    final ids = await isar.sources
+        .filter()
+        .idIsNotNull()
+        .itemTypeEqualTo(itemType)
+        .and()
+        .isLocalEqualTo(false)
+        .idProperty()
+        .findAll();
+    return _readable(ids);
+  }
 
   Source? findByNameAndLang(String? name, String? lang) =>
       isar.sources.filter().nameEqualTo(name).langEqualTo(lang).findFirstSync();
@@ -126,8 +171,15 @@ class SourceRepository {
       .itemTypeEqualTo(itemType)
       .findAllSync();
 
-  List<Source> getAddedByItemType(ItemType itemType) =>
-      isar.sources.where().itemTypeIsAddedEqualTo(itemType, true).findAllSync();
+  List<Source> getAddedByItemType(ItemType itemType) => _readable(
+    isar.sources
+        .where()
+        .itemTypeIsAddedEqualTo(itemType, true)
+        .filter()
+        .idIsNotNull()
+        .idProperty()
+        .findAllSync(),
+  );
 
   List<Id> getOrphanedLocalIds() => isar.sources
       .filter()
@@ -137,8 +189,14 @@ class SourceRepository {
       .idProperty()
       .findAllSync();
 
-  List<Source> getByItemType(ItemType itemType) =>
-      isar.sources.filter().itemTypeEqualTo(itemType).findAllSync();
+  List<Source> getByItemType(ItemType itemType) => _readable(
+    isar.sources
+        .filter()
+        .idIsNotNull()
+        .itemTypeEqualTo(itemType)
+        .idProperty()
+        .findAllSync(),
+  );
 
   Stream<List<Source>> watchByItemType(ItemType itemType) =>
       isar.sources.filter().itemTypeEqualTo(itemType).watch(fireImmediately: true);
@@ -152,6 +210,8 @@ class SourceRepository {
 
   // where().isActiveEqualTo() uses the isActive index for an efficient primary
   // scan; itemType and repo-visibility are secondary filters on the smaller set.
+  // The ids are read first and the rows one by one, so a row this build cannot
+  // decode costs its own listing instead of the whole extensions screen.
   Stream<List<Source>> watchActiveVisibleByItemType(ItemType itemType) => isar
       .sources
       .where()
@@ -163,7 +223,9 @@ class SourceRepository {
           (q) => q.hiddenIsNull().or().hiddenEqualTo(false),
         ),
       )
-      .watch(fireImmediately: true);
+      .idProperty()
+      .watch(fireImmediately: true)
+      .map(_readable);
 
   // Stamps updatedAt for callers that just want to persist a mutated Source
   // they already hold, without setting the timestamp themselves.
