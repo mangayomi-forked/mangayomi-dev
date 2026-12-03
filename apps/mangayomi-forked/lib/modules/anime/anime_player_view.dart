@@ -375,7 +375,9 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   final ValueNotifier<bool> _showFitLabel = ValueNotifier(false);
   final ValueNotifier<bool> _isCompleted = ValueNotifier(false);
   final ValueNotifier<Duration?> _tempPosition = ValueNotifier(null);
-  final ValueNotifier<BoxFit> _fit = ValueNotifier(BoxFit.contain);
+  late final ValueNotifier<BoxFit> _fit = ValueNotifier(
+    ref.read(playerVideoFitStateProvider),
+  );
   final ValueNotifier<List<(String, int)>> _chapterMarks = ValueNotifier([]);
   final ValueNotifier<int?> _currentChapterMark = ValueNotifier(null);
   final ValueNotifier<String> _selectedShader = ValueNotifier("");
@@ -1009,6 +1011,10 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
   void initState() {
     super.initState();
     _watchStopwatch.start();
+    // Kept for the next episode, whichever control changed it.
+    _fit.addListener(
+      () => ref.read(playerVideoFitStateProvider.notifier).set(_fit.value),
+    );
     _controller = VideoController(
       _player,
       configuration: VideoControllerConfiguration(

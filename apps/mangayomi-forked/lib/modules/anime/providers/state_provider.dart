@@ -1,3 +1,4 @@
+import 'package:flutter/painting.dart' show BoxFit;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/modules/anime/utils/video_filters.dart';
@@ -136,6 +137,19 @@ class SubtitleSettingsState extends _$SubtitleSettingsState {
 final overrideAssSubtitlesStateProvider = Provider<bool>((ref) {
   return ref.watch(subtitleSettingsStateProvider).overrideAssSubtitles ?? false;
 });
+
+/// The player's fit, kept from one episode to the next.
+final playerVideoFitStateProvider =
+    NotifierProvider<PlayerVideoFitNotifier, BoxFit>(
+      PlayerVideoFitNotifier.new,
+    );
+
+class PlayerVideoFitNotifier extends Notifier<BoxFit> {
+  @override
+  BoxFit build() => BoxFit.contain;
+
+  void set(BoxFit value) => state = value;
+}
 
 /// The audio delay in milliseconds, kept from one episode to the next.
 final audioDelayStateProvider = NotifierProvider<AudioDelayNotifier, int>(
