@@ -974,10 +974,11 @@ List<Widget> mobilePrimaryButtonBar(
   VideoController controller, {
   FocusNode? playPauseFocus,
 }) {
-  bool hasPrevEpisode =
-      streamController.getEpisodeIndex().$1 + 1 !=
-      streamController.getEpisodesLength(streamController.getEpisodeIndex().$2);
-  bool hasNextEpisode = streamController.getEpisodeIndex().$1 != 0;
+  // The same neighbours as getPrevEpisode and getNextEpisode pick. Testing the
+  // index by hand had them swapped: on the first episode Previous was enabled
+  // and threw, and Next was disabled; on the last one Next threw.
+  final hasPrevEpisode = streamController.hasPreviousEpisode;
+  final hasNextEpisode = streamController.hasNextEpisode;
   final isFullScreen = isFullscreen(context);
   return [
     const Spacer(flex: 3),
