@@ -1478,6 +1478,25 @@
   "custom_doh_url_helper": "Must be an https DoH (JSON) endpoint",
   "anime_only_tv_layout": "Anime-only TV layout",
   "anime_only_beta": "Anime only (beta)",
+  "anime_only_browse_subtitle": "Hide manga & novel across the app. Turn off to show everything.",
+  "anime_only_nav_subtitle": "Hide the manga & novel libraries (on by default on TV)",
   "tv_home_beta": "TV home (beta)",
-  "tv_player_beta": "TV player (beta)"
+  "tv_player_beta": "TV player (beta)",
+  "tv_player_beta_subtitle": "On: dedicated TV player.  Off: original (desktop) player.",
+  "open_source_licenses": "Open source licenses",
+  "open_source_licenses_subtitle": "Every package the app ships with, and its license",
+  "open_source_licenses_intro": "Every package the app ships with, and the license text that covers it.",
+  "no_licenses_found": "No licenses found",
+  "lock_after": "Lock after",
+  "lock_immediately": "Immediately",
+  "lock_on_launch_only": "Only when the app starts",
+  "lock_after_minutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
+  "@lock_after_minutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "onboarding_language_body": "The rest of the app, and the questions after this one, will be in this language. You can change it later under More."
 }
