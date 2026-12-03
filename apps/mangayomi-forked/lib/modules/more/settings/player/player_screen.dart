@@ -34,6 +34,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final aniSkipTimeoutLength = ref.watch(aniSkipTimeoutLengthStateProvider);
     final useLibass = ref.watch(useLibassStateProvider);
     final subtitlesOnByDefault = ref.watch(subtitlesOnByDefaultProvider);
+    final rememberPlayerVolume = ref.watch(rememberPlayerVolumeProvider);
+    final rememberPlayerBrightness = ref.watch(rememberPlayerBrightnessProvider);
 
     final fullScreenPlayer = ref.watch(fullScreenPlayerStateProvider);
     final forceLandscapePlayer = ref.watch(forceLandscapePlayerStateProvider);
@@ -518,6 +520,29 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
               ),
               onChanged: (value) {
                 ref.read(forceLandscapePlayerStateProvider.notifier).set(value);
+              },
+            ),
+            SwitchListTile(
+              value: rememberPlayerVolume,
+              title: const Text('Remember volume'),
+              subtitle: Text(
+                'Starts each episode at the volume the last one ended on.',
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+              onChanged: (value) {
+                ref.read(rememberPlayerVolumeProvider.notifier).set(value);
+              },
+            ),
+            SwitchListTile(
+              value: rememberPlayerBrightness,
+              title: const Text('Remember brightness'),
+              subtitle: Text(
+                'Starts each episode at the brightness the player was left on. '
+                'The system brightness still comes back when it closes.',
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+              onChanged: (value) {
+                ref.read(rememberPlayerBrightnessProvider.notifier).set(value);
               },
             ),
           ],

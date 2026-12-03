@@ -962,6 +962,11 @@ const SettingsSchema = CollectionSchema(
 
       target: r'PersonalReaderMode',
     ),
+    r'playerBrightness': PropertySchema(
+      id: 238,
+      name: r'playerBrightness',
+      type: IsarType.double,
+    ),
     r'playerSubtitleSettings': PropertySchema(
       id: 170,
       name: r'playerSubtitleSettings',
@@ -978,6 +983,11 @@ const SettingsSchema = CollectionSchema(
       id: 233,
       name: r'playerVideoFit',
       type: IsarType.string,
+    ),
+    r'playerVolume': PropertySchema(
+      id: 237,
+      name: r'playerVolume',
+      type: IsarType.double,
     ),
     r'pureBlackDarkMode': PropertySchema(
       id: 171,
@@ -1013,6 +1023,16 @@ const SettingsSchema = CollectionSchema(
       id: 177,
       name: r'relativeTimesTamps',
       type: IsarType.long,
+    ),
+    r'rememberPlayerBrightness': PropertySchema(
+      id: 236,
+      name: r'rememberPlayerBrightness',
+      type: IsarType.bool,
+    ),
+    r'rememberPlayerVolume': PropertySchema(
+      id: 235,
+      name: r'rememberPlayerVolume',
+      type: IsarType.bool,
     ),
     r'rpcShowCoverImage': PropertySchema(
       id: 178,
@@ -2248,6 +2268,10 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeBool(offsets[235], object.rememberPlayerVolume);
+  writer.writeBool(offsets[236], object.rememberPlayerBrightness);
+  writer.writeDouble(offsets[237], object.playerVolume);
+  writer.writeDouble(offsets[238], object.playerBrightness);
   writer.writeBool(offsets[234], object.subtitlesOnByDefault);
   writer.writeString(offsets[233], object.playerVideoFit);
   writer.writeLong(offsets[232], object.audioDelayMs);
@@ -2624,6 +2648,10 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    rememberPlayerVolume: reader.readBoolOrNull(offsets[235]),
+    rememberPlayerBrightness: reader.readBoolOrNull(offsets[236]),
+    playerVolume: reader.readDoubleOrNull(offsets[237]),
+    playerBrightness: reader.readDoubleOrNull(offsets[238]),
     subtitlesOnByDefault: reader.readBoolOrNull(offsets[234]),
     playerVideoFit: reader.readStringOrNull(offsets[233]),
     audioDelayMs: reader.readLongOrNull(offsets[232]),
@@ -3333,6 +3361,14 @@ P _settingsDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 234:
       return (reader.readBoolOrNull(offset)) as P;
+    case 235:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 236:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 237:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 238:
+      return (reader.readDoubleOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

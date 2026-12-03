@@ -484,6 +484,18 @@ class Settings {
   /// The audio delay in milliseconds, kept from one episode to the next.
   int? audioDelayMs;
 
+  /// Start each episode at the last one's volume, and for the brightness set
+  /// with the player's gestures on a phone.
+  bool? rememberPlayerVolume;
+
+  bool? rememberPlayerBrightness;
+
+  /// What the last episode was left at, written only while the matching
+  /// Remember switch is on.
+  double? playerVolume;
+
+  double? playerBrightness;
+
   /// Queues the new chapters a library update finds, in these categories
   /// (none meaning every one). An excluded category wins over an included
   /// one.
@@ -726,6 +738,10 @@ class Settings {
     this.doublePageAuto = false,
     this.playerVideoFilters,
     this.audioDelayMs = 0,
+    this.rememberPlayerVolume = false,
+    this.rememberPlayerBrightness = false,
+    this.playerVolume,
+    this.playerBrightness,
     this.downloadNewChapters = false,
     this.downloadNewChaptersCategories,
     this.downloadNewChaptersExcludedCategories,
@@ -1093,6 +1109,10 @@ class Settings {
     doublePageAuto = json['doublePageAuto'];
     playerVideoFilters = (json['playerVideoFilters'] as List?)?.cast<int>();
     audioDelayMs = json['audioDelayMs'];
+    rememberPlayerVolume = json['rememberPlayerVolume'];
+    rememberPlayerBrightness = json['rememberPlayerBrightness'];
+    playerVolume = (json['playerVolume'] as num?)?.toDouble();
+    playerBrightness = (json['playerBrightness'] as num?)?.toDouble();
     downloadNewChapters = json['downloadNewChapters'];
     downloadNewChaptersCategories =
         (json['downloadNewChaptersCategories'] as List?)?.cast<int>();
@@ -1351,6 +1371,10 @@ class Settings {
     'doublePageAuto': doublePageAuto,
     'playerVideoFilters': playerVideoFilters,
     'audioDelayMs': audioDelayMs,
+    'rememberPlayerVolume': rememberPlayerVolume,
+    'rememberPlayerBrightness': rememberPlayerBrightness,
+    'playerVolume': playerVolume,
+    'playerBrightness': playerBrightness,
     'downloadNewChapters': downloadNewChapters,
     'downloadNewChaptersCategories': downloadNewChaptersCategories,
     'downloadNewChaptersExcludedCategories':
