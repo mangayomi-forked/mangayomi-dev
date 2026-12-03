@@ -182,6 +182,9 @@ flutter_launcher_icons:
   windows:
     generate: true
     image_path: "assets/app_icons/icon_fork.png"
+    # The largest Windows takes: the 48 px default blurred every size above it,
+    # and the installer needs one of at least 256.
+    icon_size: 256
   macos:
     generate: true
     image_path: "assets/app_icons/icon_fork.png"
@@ -192,6 +195,8 @@ inno_bundle:
   url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/
   support_url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/
   updates_url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/releases/
+  # The app's own icon: without it the installer showed inno_bundle's.
+  installer_icon: windows/runner/resources/app_icon.ico
   languages:
     - english
     - french
