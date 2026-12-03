@@ -4111,6 +4111,48 @@ abstract class AppLocalizations {
   /// **'Fit'**
   String get video_fit;
 
+  /// No description provided for @subtitles_on_by_default.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn subtitles on'**
+  String get subtitles_on_by_default;
+
+  /// No description provided for @subtitles_on_by_default_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Off starts an episode without subtitles until a track is picked.'**
+  String get subtitles_on_by_default_info;
+
+  /// No description provided for @remember_volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember volume'**
+  String get remember_volume;
+
+  /// No description provided for @remember_volume_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts each episode at the volume the last one ended on.'**
+  String get remember_volume_info;
+
+  /// No description provided for @remember_brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Remember brightness'**
+  String get remember_brightness;
+
+  /// No description provided for @remember_brightness_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts each episode at the brightness the player was left on. The system brightness still comes back when it closes.'**
+  String get remember_brightness_info;
+
+  /// No description provided for @audio_delay.
+  ///
+  /// In en, this message translates to:
+  /// **'Audio delay'**
+  String get audio_delay;
+
   /// No description provided for @calendar.
   ///
   /// In en, this message translates to:
@@ -4614,6 +4656,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saturation'**
   String get saturation;
+
+  /// No description provided for @gamma.
+  ///
+  /// In en, this message translates to:
+  /// **'Gamma'**
+  String get gamma;
+
+  /// No description provided for @hue.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get hue;
+
+  /// No description provided for @video_filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Video filters'**
+  String get video_filters;
 
   /// No description provided for @navigation_layout.
   ///
@@ -5328,6 +5388,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download from different sources at the same time. A single source still downloads one chapter at a time so it isn\'t overloaded. Turn off to download one at a time everywhere.'**
   String get allow_concurrent_downloads_subtitle;
+
+  /// No description provided for @download_new_chapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Download new chapters'**
+  String get download_new_chapters;
+
+  /// No description provided for @download_new_chapters_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Queues the chapters a library update finds, unread ones first.'**
+  String get download_new_chapters_info;
+
+  /// No description provided for @download_new_chapters_in_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Download them in these categories'**
+  String get download_new_chapters_in_categories;
+
+  /// No description provided for @download_new_chapters_not_in_categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Never download them in these categories'**
+  String get download_new_chapters_not_in_categories;
+
+  /// No description provided for @every_category.
+  ///
+  /// In en, this message translates to:
+  /// **'Every category'**
+  String get every_category;
+
+  /// No description provided for @none.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get none;
 
   /// No description provided for @download_delay.
   ///
@@ -6144,6 +6240,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Skip the scheduled update while on mobile data.'**
   String get auto_library_update_wifi_only_subtitle;
+
+  /// No description provided for @skip_in_library_updates.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip in library updates'**
+  String get skip_in_library_updates;
+
+  /// No description provided for @open_external_links_with.
+  ///
+  /// In en, this message translates to:
+  /// **'Open external links with'**
+  String get open_external_links_with;
+
+  /// No description provided for @system_default.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get system_default;
+
+  /// No description provided for @no_browsers_detected.
+  ///
+  /// In en, this message translates to:
+  /// **'No browsers detected'**
+  String get no_browsers_detected;
+
+  /// No description provided for @new_chapters_on_updates_icon.
+  ///
+  /// In en, this message translates to:
+  /// **'New chapters on the Updates icon'**
+  String get new_chapters_on_updates_icon;
+
+  /// No description provided for @new_chapters_on_updates_icon_info.
+  ///
+  /// In en, this message translates to:
+  /// **'Counts what was found since Updates was last opened.'**
+  String get new_chapters_on_updates_icon_info;
 
   /// No description provided for @padding.
   ///

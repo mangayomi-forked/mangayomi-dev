@@ -2234,6 +2234,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get video_fit => 'ملاءمة';
 
   @override
+  String get subtitles_on_by_default => 'Turn subtitles on';
+
+  @override
+  String get subtitles_on_by_default_info =>
+      'Off starts an episode without subtitles until a track is picked.';
+
+  @override
+  String get remember_volume => 'Remember volume';
+
+  @override
+  String get remember_volume_info =>
+      'Starts each episode at the volume the last one ended on.';
+
+  @override
+  String get remember_brightness => 'Remember brightness';
+
+  @override
+  String get remember_brightness_info =>
+      'Starts each episode at the brightness the player was left on. The system brightness still comes back when it closes.';
+
+  @override
+  String get audio_delay => 'Audio delay';
+
+  @override
   String get calendar => 'التقويم';
 
   @override
@@ -2541,6 +2565,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get saturation => 'التشبع';
+
+  @override
+  String get gamma => 'Gamma';
+
+  @override
+  String get hue => 'Hue';
+
+  @override
+  String get video_filters => 'Video filters';
 
   @override
   String get navigation_layout => 'تخطيط الملاحة';
@@ -2928,6 +2961,27 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get allow_concurrent_downloads_subtitle =>
       'قم بالتنزيل من مصادر مختلفة في نفس الوقت. يقوم مصدر واحد فقط بتنزيل فصل واحد في المرة حتى لا يتم الإرهاق. أطفئها للتنزيل واحدة تلو الأخرى في كل مكان.';
+
+  @override
+  String get download_new_chapters => 'Download new chapters';
+
+  @override
+  String get download_new_chapters_info =>
+      'Queues the chapters a library update finds, unread ones first.';
+
+  @override
+  String get download_new_chapters_in_categories =>
+      'Download them in these categories';
+
+  @override
+  String get download_new_chapters_not_in_categories =>
+      'Never download them in these categories';
+
+  @override
+  String get every_category => 'Every category';
+
+  @override
+  String get none => 'None';
 
   @override
   String get download_delay => 'تأخير التنزيل';
@@ -3435,6 +3489,25 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get auto_library_update_wifi_only_subtitle =>
       'تخطي التحديث المجدول أثناء استخدام بيانات الجوال.';
+
+  @override
+  String get skip_in_library_updates => 'Skip in library updates';
+
+  @override
+  String get open_external_links_with => 'Open external links with';
+
+  @override
+  String get system_default => 'System default';
+
+  @override
+  String get no_browsers_detected => 'No browsers detected';
+
+  @override
+  String get new_chapters_on_updates_icon => 'New chapters on the Updates icon';
+
+  @override
+  String get new_chapters_on_updates_icon_info =>
+      'Counts what was found since Updates was last opened.';
 
   @override
   String get padding => 'الهامش';
