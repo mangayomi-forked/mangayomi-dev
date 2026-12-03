@@ -332,29 +332,34 @@ jobs:
           # Copy built files
           cp -r build/linux/x64/release/bundle/* AppDir/usr/bin/
           cp -rL linux/packaging/icons/* AppDir/usr/share/icons
-          # AppImage fix: Create Symlink AppDir/usr/bin/lib/libmpv.so to AppDir/usr/lib/libmpv.so.2
-          if [ ! -e AppDir/usr/bin/lib/libmpv.so ]; then
-            mkdir -p AppDir/usr/lib
-            ln -s libmpv.so.2 AppDir/usr/lib/libmpv.so
-          fi
-          # libavif is dlopen()ed by the native image decoder, so linuxdeploy's
-          # link-time scan never bundles it and AVIF decoding fails on hosts
-          # without libavif. Copy it and its closure into the AppDir.
-          avif="$(ldconfig -p | awk '/libavif\.so\.16 /{print $NF; exit}')"
-          if [ -n "$avif" ]; then
-            copy_avif() {
-              local lib="$1" base
-              base="$(basename "$lib")"
-              [ -e "AppDir/usr/bin/lib/$base" ] && return 0
-              case "$base" in
-                libc.so*|libm.so*|libdl.so*|libpthread.so*|librt.so*|libresolv.so*|libgcc_s.so*|libstdc++.so*|ld-linux*) return 0 ;;
-              esac
-              cp -L "$lib" "AppDir/usr/bin/lib/$base"
-              while read -r dep; do
-                case "$dep" in /*) copy_avif "$dep" ;; esac
-              done < <(ldd "$lib" 2>/dev/null | awk '/=> \//{print $3}')
-            }
-            copy_avif "$avif"
+          # libmpv and libavif are dlopen()ed by their plugins, so linuxdeploy's
+          # link-time scan never sees them. Without the first an AppImage plays
+          # no video, without the second it decodes no AVIF, on a host that has
+          # neither installed.
+          copy_closure() {
+            local lib="$1" base
+            base="$(basename "$lib")"
+            [ -e "AppDir/usr/bin/lib/$base" ] && return 0
+            case "$base" in
+              libc.so*|libm.so*|libdl.so*|libpthread.so*|librt.so*|libresolv.so*|libgcc_s.so*|libstdc++.so*|ld-linux*) return 0 ;;
+            esac
+            cp -L "$lib" "AppDir/usr/bin/lib/$base"
+            while read -r dep; do
+              case "$dep" in /*) copy_closure "$dep" ;; esac
+            done < <(ldd "$lib" 2>/dev/null | awk '/=> \//{print $3}')
+          }
+          for soname in libmpv.so.2 libavif.so.16; do
+            found="$(ldconfig -p | awk -v n="$soname " 'index($0, n) {print $NF; exit}')"
+            if [ -n "$found" ]; then
+              copy_closure "$found"
+            fi
+          done
+          # The player asks for several sonames; point them at the bundled file.
+          if [ -e AppDir/usr/bin/lib/libmpv.so.2 ]; then
+            for alias in libmpv.so libmpv.so.1; do
+              [ -e "AppDir/usr/bin/lib/$alias" ] \
+                || ln -s libmpv.so.2 "AppDir/usr/bin/lib/$alias"
+            done
           fi
           # Scan AppDir/usr/bin/lib for existing libraries to exclude them from linuxdeploy packaging
           EXCLUDE_LIBS=$(find AppDir/usr/bin/lib -type f -name "*.so*" -exec basename {} \; | sort -u)
@@ -544,6 +549,22 @@ jobs:
             macOS builds are unsigned, and the iOS build is unsigned on purpose so
             a sideloading tool can sign it with your own Apple ID. Every platform
             installs without a store account or a paid certificate.
+
+            Before you install:
+
+            - The AppImage carries everything it needs. The `.deb` and `.rpm`
+              expect `mpv` from the system, which is how a distribution package is
+              built.
+            - The Linux `.deb` targets Ubuntu 24.04 and newer.
+            - Extensions in the Mihon format do not work: their Java runtime was
+              published by an account that no longer exists, so there is nothing
+              left to download. The iOS build also has no embedded runtime for
+              them.
+            - Windows and macOS will warn about an unknown developer on first
+              launch. On macOS allow it once in System Settings.
+
+            The app ships with no sources. Add a repository in Browse to install
+            extensions.
           # Unset on a tag run, where the tag already exists. On a manual run
           # this creates the tag at the commit that just built successfully.
           tag: ${{ needs.version.outputs.tag }}
