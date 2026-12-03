@@ -6636,6 +6636,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The rest of the app, and the questions after this one, will be in this language. You can change it later under More.'**
   String get onboarding_language_body;
+
+  /// No description provided for @local_tracking.
+  ///
+  /// In en, this message translates to:
+  /// **'Track on this device'**
+  String get local_tracking;
+
+  /// No description provided for @local_tracking_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep status, progress, score and dates for each series here, without an account. Nothing is sent anywhere. Turning it off keeps what it holds.'**
+  String get local_tracking_desc;
 }
 
 class _AppLocalizationsDelegate

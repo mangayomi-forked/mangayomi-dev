@@ -3760,4 +3760,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get onboarding_language_body =>
       'Le reste de l\'application, et les questions suivantes, seront dans cette langue. Vous pourrez la changer plus tard dans Plus.';
+
+  @override
+  String get local_tracking => 'Suivre sur cet appareil';
+
+  @override
+  String get local_tracking_desc =>
+      'Garde ici le statut, la progression, la note et les dates de chaque série, sans compte. Rien n\'est envoyé nulle part. Le désactiver conserve ce qu\'il contient.';
 }

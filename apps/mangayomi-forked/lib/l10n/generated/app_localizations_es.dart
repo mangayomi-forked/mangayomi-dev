@@ -3748,6 +3748,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get onboarding_language_body =>
       'The rest of the app, and the questions after this one, will be in this language. You can change it later under More.';
+
+  @override
+  String get local_tracking => 'Track on this device';
+
+  @override
+  String get local_tracking_desc =>
+      'Keep status, progress, score and dates for each series here, without an account. Nothing is sent anywhere. Turning it off keeps what it holds.';
 }
 
 /// The translations for Spanish Castilian, as used in Latin America and the Caribbean (`es_419`).

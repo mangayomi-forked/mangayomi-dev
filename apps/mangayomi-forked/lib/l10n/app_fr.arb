@@ -1465,5 +1465,7 @@
   "lock_immediately": "Immédiatement",
   "lock_on_launch_only": "Uniquement au démarrage de l'application",
   "lock_after_minutes": "{minutes, plural, =1{1 minute} other{{minutes} minutes}}",
-  "onboarding_language_body": "Le reste de l'application, et les questions suivantes, seront dans cette langue. Vous pourrez la changer plus tard dans Plus."
+  "onboarding_language_body": "Le reste de l'application, et les questions suivantes, seront dans cette langue. Vous pourrez la changer plus tard dans Plus.",
+  "local_tracking": "Suivre sur cet appareil",
+  "local_tracking_desc": "Garde ici le statut, la progression, la note et les dates de chaque série, sans compte. Rien n'est envoyé nulle part. Le désactiver conserve ce qu'il contient."
 }
