@@ -139,7 +139,10 @@ class _LibraryGridViewWidgetState extends State<LibraryGridViewWidget> {
                           right: 0,
                           child: Padding(
                             padding: const EdgeInsets.all(9),
-                            child: ContinueReaderButton(entry: entry),
+                            child: ContinueReaderButton(
+                              entry: entry,
+                              settings: widget.settings,
+                            ),
                           ),
                         ),
 

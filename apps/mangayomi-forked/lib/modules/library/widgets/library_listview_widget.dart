@@ -122,7 +122,10 @@ class LibraryListViewWidget extends StatelessWidget {
                             ],
                           ),
                           if (continueReaderBtn)
-                            ContinueReaderButton(entry: entry),
+                            ContinueReaderButton(
+                              entry: entry,
+                              settings: settings,
+                            ),
                         ],
                       ),
                     ),
