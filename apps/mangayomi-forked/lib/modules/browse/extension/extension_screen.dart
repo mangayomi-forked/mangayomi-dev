@@ -10,6 +10,7 @@ import 'package:mangayomi/services/fetch_item_sources.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi/utils/error_toast.dart';
 import 'package:mangayomi/utils/language.dart';
 import 'package:mangayomi/modules/browse/extension/widgets/extension_list_tile_widget.dart';
 import 'package:mangayomi/modules/widgets/extension_server_warning_banner.dart';
@@ -202,8 +203,18 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
                       : () async {
                           setState(() => isUpdating = true);
                           try {
+                            // One that fails doesn't stop the others, and says
+                            // so.
                             for (var source in updateEntries) {
-                              await _updateSource(source);
+                              try {
+                                await _updateSource(source);
+                              } catch (e, stack) {
+                                toastError(
+                                  e,
+                                  stack: stack,
+                                  source: 'extension update all',
+                                );
+                              }
                             }
                           } finally {
                             if (context.mounted) {

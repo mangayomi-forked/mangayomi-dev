@@ -8,6 +8,7 @@ import 'package:mangayomi/services/fetch_item_sources.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
 import 'package:mangayomi/utils/cached_network.dart';
+import 'package:mangayomi/utils/error_toast.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/utils/language.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
@@ -49,6 +50,8 @@ class _ExtensionListTileWidgetState
 
       ref.invalidate(provider);
       await ref.read(provider.future);
+    } catch (e, stack) {
+      toastError(e, stack: stack, source: 'extension install');
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
