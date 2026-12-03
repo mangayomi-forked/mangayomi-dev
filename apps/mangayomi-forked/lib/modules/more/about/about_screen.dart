@@ -100,6 +100,13 @@ class AboutScreen extends ConsumerWidget {
                         title: Text(l10n.check_for_update),
                       ),
                       ListTile(
+                        onTap: () => context.push('/openSourceLicenses'),
+                        title: const Text('Open source licenses'),
+                        subtitle: const Text(
+                          'Every package the app ships with, and its license',
+                        ),
+                      ),
+                      ListTile(
                         onTap: () => context.push('/errorReports'),
                         title: Text(l10n.error_reports),
                         subtitle: Text(l10n.error_reports_subtitle),

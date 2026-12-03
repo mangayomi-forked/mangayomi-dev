@@ -1,0 +1,94 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+
+/// Every package the app ships with, and the license texts that cover it.
+class _PackageLicenses {
+  const _PackageLicenses(this.name, this.texts);
+
+  final String name;
+  final List<String> texts;
+}
+
+/// Reads [LicenseRegistry], where each package registers its license, and
+/// groups the texts by package name.
+Future<List<_PackageLicenses>> _loadPackageLicenses() async {
+  final byPackage = <String, List<String>>{};
+  await for (final entry in LicenseRegistry.licenses) {
+    final text = entry.paragraphs
+        .map((p) => '${'  ' * math.max(p.indent, 0)}${p.text}')
+        .join('\n');
+    for (final package in entry.packages) {
+      final texts = byPackage.putIfAbsent(package, () => []);
+      if (!texts.contains(text)) texts.add(text);
+    }
+  }
+  final names = byPackage.keys.toList()
+    ..sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+  return [for (final name in names) _PackageLicenses(name, byPackage[name]!)];
+}
+
+class LicensesScreen extends StatelessWidget {
+  const LicensesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Open source licenses')),
+      body: FutureBuilder<List<_PackageLicenses>>(
+        future: _loadPackageLicenses(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final packages = snapshot.data ?? const <_PackageLicenses>[];
+          if (packages.isEmpty) {
+            return const Center(child: Text('No licenses found'));
+          }
+          return ListView(
+            children: [
+              const Padding(
+                padding: EdgeInsets.all(15),
+                child: Text(
+                  'Every package the app ships with, and the license text '
+                  'that covers it.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+              for (final package in packages)
+                ListTile(
+                  title: Text(package.name),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => _LicenseTextScreen(package: package),
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LicenseTextScreen extends StatelessWidget {
+  const _LicenseTextScreen({required this.package});
+
+  final _PackageLicenses package;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(package.name)),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: SelectableText(
+          package.texts.join('\n\n${'-' * 40}\n\n'),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ),
+    );
+  }
+}
