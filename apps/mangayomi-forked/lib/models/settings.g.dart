@@ -405,6 +405,21 @@ const SettingsSchema = CollectionSchema(
       name: r'downloadLocation',
       type: IsarType.string,
     ),
+    r'downloadNewChapters': PropertySchema(
+      id: 228,
+      name: r'downloadNewChapters',
+      type: IsarType.bool,
+    ),
+    r'downloadNewChaptersCategories': PropertySchema(
+      id: 229,
+      name: r'downloadNewChaptersCategories',
+      type: IsarType.longList,
+    ),
+    r'downloadNewChaptersExcludedCategories': PropertySchema(
+      id: 230,
+      name: r'downloadNewChaptersExcludedCategories',
+      type: IsarType.longList,
+    ),
     r'downloadOnlyOnWifi': PropertySchema(
       id: 72,
       name: r'downloadOnlyOnWifi',
@@ -1829,6 +1844,18 @@ int _settingsEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.downloadNewChaptersCategories;
+    if (value != null) {
+      bytesCount += 3 + value.length * 8;
+    }
+  }
+  {
+    final value = object.downloadNewChaptersExcludedCategories;
+    if (value != null) {
+      bytesCount += 3 + value.length * 8;
+    }
+  }
   return bytesCount;
 }
 
@@ -2181,6 +2208,12 @@ void _settingsSerialize(
   writer.writeLong(offsets[225], object.libraryLastCategoryIdAnime);
   writer.writeLong(offsets[226], object.libraryLastCategoryIdMangas);
   writer.writeLong(offsets[227], object.libraryLastCategoryIdNovel);
+  writer.writeBool(offsets[228], object.downloadNewChapters);
+  writer.writeLongList(offsets[229], object.downloadNewChaptersCategories);
+  writer.writeLongList(
+    offsets[230],
+    object.downloadNewChaptersExcludedCategories,
+  );
   writer.writeBool(offsets[223], object.showUpdatesBadge);
   writer.writeLong(offsets[224], object.updatesLastSeenAt);
   writer.writeBool(offsets[220], object.libraryUpdateSkipCompleted);
@@ -2546,6 +2579,9 @@ Settings _settingsDeserialize(
     libraryLastCategoryIdAnime: reader.readLongOrNull(offsets[225]),
     libraryLastCategoryIdMangas: reader.readLongOrNull(offsets[226]),
     libraryLastCategoryIdNovel: reader.readLongOrNull(offsets[227]),
+    downloadNewChapters: reader.readBoolOrNull(offsets[228]),
+    downloadNewChaptersCategories: reader.readLongList(offsets[229]),
+    downloadNewChaptersExcludedCategories: reader.readLongList(offsets[230]),
     showUpdatesBadge: reader.readBoolOrNull(offsets[223]),
     updatesLastSeenAt: reader.readLongOrNull(offsets[224]),
     libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[220]),
@@ -3228,6 +3264,12 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongOrNull(offset)) as P;
     case 227:
       return (reader.readLongOrNull(offset)) as P;
+    case 228:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 229:
+      return (reader.readLongList(offset)) as P;
+    case 230:
+      return (reader.readLongList(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

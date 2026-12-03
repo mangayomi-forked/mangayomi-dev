@@ -470,6 +470,15 @@ class Settings {
   bool? doublePageSingleFirstPage;
   bool? doublePageAuto;
 
+  /// Queues the new chapters a library update finds, in these categories
+  /// (none meaning every one). An excluded category wins over an included
+  /// one.
+  bool? downloadNewChapters;
+
+  List<int>? downloadNewChaptersCategories;
+
+  List<int>? downloadNewChaptersExcludedCategories;
+
   /// Leaves these entries out of a library update, whichever screen or
   /// schedule runs it.
   bool? libraryUpdateSkipCompleted;
@@ -698,6 +707,9 @@ class Settings {
     this.tvHomeGenreRows,
     this.doublePageSingleFirstPage = false,
     this.doublePageAuto = false,
+    this.downloadNewChapters = false,
+    this.downloadNewChaptersCategories,
+    this.downloadNewChaptersExcludedCategories,
     this.libraryUpdateSkipCompleted = false,
     this.libraryUpdateSkipUnread = false,
     this.libraryUpdateSkipNotStarted = false,
@@ -1057,6 +1069,11 @@ class Settings {
     tvHomeGenreRows = json['tvHomeGenreRows'];
     doublePageSingleFirstPage = json['doublePageSingleFirstPage'];
     doublePageAuto = json['doublePageAuto'];
+    downloadNewChapters = json['downloadNewChapters'];
+    downloadNewChaptersCategories =
+        (json['downloadNewChaptersCategories'] as List?)?.cast<int>();
+    downloadNewChaptersExcludedCategories =
+        (json['downloadNewChaptersExcludedCategories'] as List?)?.cast<int>();
     libraryUpdateSkipCompleted = json['libraryUpdateSkipCompleted'];
     libraryUpdateSkipUnread = json['libraryUpdateSkipUnread'];
     libraryUpdateSkipNotStarted = json['libraryUpdateSkipNotStarted'];
@@ -1305,6 +1322,10 @@ class Settings {
     'tvHomeGenreRows': tvHomeGenreRows,
     'doublePageSingleFirstPage': doublePageSingleFirstPage,
     'doublePageAuto': doublePageAuto,
+    'downloadNewChapters': downloadNewChapters,
+    'downloadNewChaptersCategories': downloadNewChaptersCategories,
+    'downloadNewChaptersExcludedCategories':
+        downloadNewChaptersExcludedCategories,
     'libraryUpdateSkipCompleted': libraryUpdateSkipCompleted,
     'libraryUpdateSkipUnread': libraryUpdateSkipUnread,
     'libraryUpdateSkipNotStarted': libraryUpdateSkipNotStarted,

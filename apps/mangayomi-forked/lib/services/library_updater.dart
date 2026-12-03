@@ -11,7 +11,9 @@ import 'package:mangayomi/utils/log/logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:mangayomi/models/manga.dart';
 import 'package:mangayomi/repositories/category_repository.dart';
+import 'package:mangayomi/modules/manga/download/providers/download_provider.dart';
 import 'package:mangayomi/repositories/chapter_repository.dart';
+import 'package:mangayomi/repositories/download_repository.dart';
 import 'package:mangayomi/repositories/manga_repository.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:mangayomi/services/library_update_rules.dart';
@@ -32,6 +34,17 @@ class LibraryUpdateState {
         running: running ?? this.running,
         cancelRequested: cancelRequested ?? this.cancelRequested,
       );
+}
+
+/// What a library update did.
+class LibraryUpdateResult {
+  const LibraryUpdateResult({this.failures = const [], this.queued = 0});
+
+  /// The entries that failed to update.
+  final List<UpdateError> failures;
+
+  /// New chapters added to the download queue.
+  final int queued;
 }
 
 class LibraryUpdateNotifier extends Notifier<LibraryUpdateState> {
@@ -60,7 +73,7 @@ final libraryUpdateProvider =
 ///
 /// Entries the update restrictions leave out are dropped first; with
 /// [wholeLibrary], so are those in a category set to skip updates.
-Future<List<UpdateError>> _runUpdate({
+Future<LibraryUpdateResult> _runUpdate({
   required WidgetRef ref,
   required List<Manga> mangaList,
   required String itemtype,
@@ -68,12 +81,33 @@ Future<List<UpdateError>> _runUpdate({
   void Function(int done, int failed, int total)? onProgress,
 }) async {
   mangaList = filterForUpdate(mangaList, wholeLibrary: wholeLibrary);
+  final settings = settingsRepository.current;
+  final downloadNew = settings.downloadNewChapters ?? false;
   final failures = <UpdateError>[];
+  var queued = 0;
   for (var i = 0; i < mangaList.length; i++) {
     // Stop early if the user pressed Stop.
     if (ref.read(libraryUpdateProvider).cancelRequested) break;
     final manga = mangaList[i];
     try {
+      // The chapters known before the update, to tell the new ones apart. An
+      // entry with none yet is new to the library: its whole list is "new",
+      // and downloading all of it is not what was asked.
+      final before =
+          downloadNew &&
+              downloadsNewChaptersOf(
+                manga,
+                included: settings.downloadNewChaptersCategories ?? const [],
+                excluded:
+                    settings.downloadNewChaptersExcludedCategories ?? const [],
+              )
+          ? {
+              for (final chapter in chapterRepository.getAllByMangaId(
+                manga.id,
+              ))
+                chapter.id,
+            }
+          : const <int?>{};
       await ref.read(
         updateMangaDetailProvider(
           mangaId: manga.id,
@@ -81,6 +115,7 @@ Future<List<UpdateError>> _runUpdate({
           showToast: false,
         ).future,
       );
+      if (before.isNotEmpty) queued += await _queueNewChapters(manga, before);
     } catch (e) {
       AppLogger.log("Failed to update $itemtype:", logLevel: LogLevel.error);
       AppLogger.log(e.toString(), logLevel: LogLevel.error);
@@ -94,7 +129,28 @@ Future<List<UpdateError>> _runUpdate({
     }
     onProgress?.call(i + 1, failures.length, mangaList.length);
   }
-  return failures;
+  if (queued > 0) {
+    // Started here so every caller gets it: the library button, the Updates
+    // tab and the scheduled refresh alike.
+    ref.invalidate(processDownloadsProvider());
+    ref.read(processDownloadsProvider());
+  }
+  return LibraryUpdateResult(failures: failures, queued: queued);
+}
+
+/// Queues the unread chapters of [manga] that are not in [before], oldest
+/// first, and returns how many were queued.
+Future<int> _queueNewChapters(Manga manga, Set<int?> before) async {
+  final fresh =
+      chapterRepository
+          .getAllByMangaId(manga.id)
+          .where((c) => !before.contains(c.id) && c.isRead != true)
+          .toList()
+        ..sort((a, b) => a.id!.compareTo(b.id!));
+  for (final chapter in fresh) {
+    await downloadRepository.enqueue(chapter);
+  }
+  return fresh.length;
 }
 
 Future<void> updateLibrary({
@@ -121,7 +177,7 @@ Future<void> updateLibrary({
     alignY: !context.isTablet ? 0.85 : 1,
     themeDark: isDark,
   );
-  final failures = await _runUpdate(
+  final result = await _runUpdate(
     ref: ref,
     mangaList: mangaList,
     itemtype: itemtype,
@@ -140,6 +196,7 @@ Future<void> updateLibrary({
       );
     },
   );
+  final failures = result.failures;
   final failed = failures.length;
   ref.read(libraryUpdateProvider.notifier).end();
   await Future.delayed(const Duration(seconds: 1));
@@ -261,12 +318,12 @@ Future<void> autoUpdateLibraryIfDue(WidgetRef ref) async {
     AppLogger.log(
       "Starting scheduled library update (${entries.length} entries)...",
     );
-    final failures = await _runUpdate(
+    final failures = (await _runUpdate(
       ref: ref,
       mangaList: entries,
       itemtype: "Library",
       wholeLibrary: true,
-    );
+    )).failures;
     ref.read(updateErrorsProvider.notifier).set(failures);
     AppLogger.log(
       "Scheduled library update finished, ${failures.length} of "

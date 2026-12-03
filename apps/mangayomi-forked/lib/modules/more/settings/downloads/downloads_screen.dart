@@ -4,7 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/l10n/generated/app_localizations.dart';
 import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
+import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi/modules/more/settings/downloads/providers/auto_download_provider.dart';
 import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi/repositories/category_repository.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/utils/local_directory_access.dart';
@@ -20,6 +23,93 @@ class DownloadsScreen extends ConsumerStatefulWidget {
 }
 
 class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
+  /// The categories to pick for automatic downloads, every media type
+  /// together, in the order the library shows them.
+  List<(int, String, String)> _downloadCategoryChoices() {
+    final l10n = l10nLocalizations(context)!;
+    final categories = categoryRepository.getAll()
+      ..sort((a, b) {
+        final byType = a.forItemType.index.compareTo(b.forItemType.index);
+        return byType != 0 ? byType : (a.pos ?? 0).compareTo(b.pos ?? 0);
+      });
+    return [
+      for (final c in categories)
+        (
+          c.id!,
+          c.name ?? '',
+          switch (c.forItemType) {
+            ItemType.manga => l10n.manga,
+            ItemType.anime => l10n.anime,
+            ItemType.novel => l10n.novel,
+          },
+        ),
+    ];
+  }
+
+  String _categoryNamesLabel(
+    List<(int, String, String)> choices,
+    List<int> picked,
+    String empty,
+  ) {
+    final names = [
+      for (final (id, name, _) in choices)
+        if (picked.contains(id)) name,
+    ];
+    return names.isEmpty ? empty : names.join(', ');
+  }
+
+  Future<List<int>?> _showDownloadCategoriesDialog({
+    required String title,
+    required List<(int, String, String)> choices,
+    required List<int> selected,
+  }) {
+    final picked = selected.toSet();
+    final l10n = l10nLocalizations(context)!;
+    return showDialog<List<int>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(title),
+          content: SizedBox(
+            width: context.width(0.8),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (id, name, type) in choices)
+                    CheckboxListTile(
+                      value: picked.contains(id),
+                      title: Text(name),
+                      subtitle: Text(
+                        type,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: context.secondaryColor,
+                        ),
+                      ),
+                      onChanged: (v) => setDialogState(
+                        () => v == true ? picked.add(id) : picked.remove(id),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, picked.toList()),
+              child: Text(l10n.ok),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final saveAsCBZArchiveState = ref.watch(saveAsCBZArchiveStateProvider);
@@ -34,6 +124,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     final downloadDelaySeconds = ref.watch(downloadDelaySecondsStateProvider);
     final localFolders = ref.watch(localFoldersStateProvider);
     final downloadLocation = ref.watch(downloadLocationStateProvider);
+    final downloadNew = ref.watch(downloadNewChaptersProvider);
+    final downloadNewIn = ref.watch(downloadNewChaptersCategoriesProvider);
+    final downloadNewNotIn = ref.watch(
+      downloadNewChaptersExcludedCategoriesProvider,
+    );
+    final downloadChoices = _downloadCategoryChoices();
     final l10n = l10nLocalizations(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n!.downloads)),
@@ -64,6 +160,60 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                     .set(value);
               },
             ),
+            SwitchListTile(
+              value: downloadNew,
+              title: const Text('Download new chapters'),
+              subtitle: const Text(
+                'Queues the chapters a library update finds, unread ones first.',
+              ),
+              onChanged: (value) {
+                ref.read(downloadNewChaptersProvider.notifier).set(value);
+              },
+            ),
+            if (downloadNew && downloadChoices.isNotEmpty) ...[
+              ListTile(
+                title: const Text('Download them in these categories'),
+                subtitle: Text(
+                  _categoryNamesLabel(
+                    downloadChoices,
+                    downloadNewIn,
+                    'Every category',
+                  ),
+                  style: TextStyle(fontSize: 11, color: context.secondaryColor),
+                ),
+                onTap: () async {
+                  final picked = await _showDownloadCategoriesDialog(
+                    title: 'Download them in these categories',
+                    choices: downloadChoices,
+                    selected: downloadNewIn,
+                  );
+                  if (picked == null) return;
+                  ref
+                      .read(downloadNewChaptersCategoriesProvider.notifier)
+                      .set(picked);
+                },
+              ),
+              ListTile(
+                title: const Text('Never download them in these categories'),
+                subtitle: Text(
+                  _categoryNamesLabel(downloadChoices, downloadNewNotIn, 'None'),
+                  style: TextStyle(fontSize: 11, color: context.secondaryColor),
+                ),
+                onTap: () async {
+                  final picked = await _showDownloadCategoriesDialog(
+                    title: 'Never download them in these categories',
+                    choices: downloadChoices,
+                    selected: downloadNewNotIn,
+                  );
+                  if (picked == null) return;
+                  ref
+                      .read(
+                        downloadNewChaptersExcludedCategoriesProvider.notifier,
+                      )
+                      .set(picked);
+                },
+              ),
+            ],
             SwitchListTile(
               value: allowConcurrentDownloads,
               title: Text(l10n.allow_concurrent_downloads),
