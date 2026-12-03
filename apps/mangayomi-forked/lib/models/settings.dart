@@ -339,6 +339,14 @@ class Settings {
   /// on this device and out of sync.
   int? updatesLastSeenAt;
 
+  /// The category tab each library was last left on, by category id, so the
+  /// library reopens there. Null is the first tab (Default when there is
+  /// one). App state rather than a preference: kept on this device and out
+  /// of sync.
+  int? libraryLastCategoryIdMangas;
+  int? libraryLastCategoryIdAnime;
+  int? libraryLastCategoryIdNovel;
+
   bool? enableDiscordRpc;
 
   bool? hideDiscordRpcInIncognito;
@@ -617,6 +625,9 @@ class Settings {
     this.useFloatingNavigationBar = false,
     this.showUpdatesBadge = true,
     this.updatesLastSeenAt,
+    this.libraryLastCategoryIdMangas,
+    this.libraryLastCategoryIdAnime,
+    this.libraryLastCategoryIdNovel,
     this.enableDiscordRpc = true,
     this.hideDiscordRpcInIncognito = true,
     this.rpcShowReadingWatchingProgress = true,
@@ -962,6 +973,9 @@ class Settings {
     useFloatingNavigationBar = json['useFloatingNavigationBar'] ?? false;
     showUpdatesBadge = json['showUpdatesBadge'] ?? true;
     updatesLastSeenAt = json['updatesLastSeenAt'];
+    libraryLastCategoryIdMangas = json['libraryLastCategoryIdMangas'];
+    libraryLastCategoryIdAnime = json['libraryLastCategoryIdAnime'];
+    libraryLastCategoryIdNovel = json['libraryLastCategoryIdNovel'];
     enableDiscordRpc = json['enableDiscordRpc'];
     hideDiscordRpcInIncognito = json['hideDiscordRpcInIncognito'];
     rpcShowReadingWatchingProgress = json['rpcShowReadingWatchingProgress'];
@@ -1217,6 +1231,9 @@ class Settings {
     'useFloatingNavigationBar': useFloatingNavigationBar,
     'showUpdatesBadge': showUpdatesBadge,
     'updatesLastSeenAt': updatesLastSeenAt,
+    'libraryLastCategoryIdMangas': libraryLastCategoryIdMangas,
+    'libraryLastCategoryIdAnime': libraryLastCategoryIdAnime,
+    'libraryLastCategoryIdNovel': libraryLastCategoryIdNovel,
     'enableDiscordRpc': enableDiscordRpc,
     'hideDiscordRpcInIncognito': hideDiscordRpcInIncognito,
     'rpcShowReadingWatchingProgress': rpcShowReadingWatchingProgress,
