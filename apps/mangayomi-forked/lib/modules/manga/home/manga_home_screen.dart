@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mangayomi/eval/model/filter.dart';
 import 'package:mangayomi/eval/model/m_manga.dart';
 import 'package:mangayomi/eval/model/m_pages.dart';
 import 'package:mangayomi/models/manga.dart';
@@ -10,6 +11,7 @@ import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/models/source.dart';
 import 'package:mangayomi/repositories/manga_repository.dart';
 import 'package:mangayomi/modules/library/providers/library_state_provider.dart';
+import 'package:mangayomi/modules/manga/home/providers/genre_request_provider.dart';
 import 'package:mangayomi/modules/manga/home/providers/state_provider.dart';
 import 'package:mangayomi/modules/manga/home/widget/filter_widget.dart';
 import 'package:mangayomi/modules/widgets/listview_widget.dart';
@@ -127,6 +129,12 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
   @override
   void initState() {
     super.initState();
+    _openOnGenre(ref.read(mangaHomeGenreProvider));
+    if (ref.read(mangaHomeGenreProvider) != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) ref.read(mangaHomeGenreProvider.notifier).clear();
+      });
+    }
     _scrollController.addListener(_onScroll);
     _mangaStreamSub = mangaRepository
         .watchBySourceAndLang(source.name, source.lang)
@@ -273,6 +281,20 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
       _query = query;
       _page = 1;
     });
+  }
+
+  /// Opens on [genre]: picked in the source's filters when it has one by that
+  /// name, searched for as text otherwise.
+  void _openOnGenre(String? genre) {
+    if (genre == null) return;
+    _selectedIndex = 2;
+    if (_pickGenreFilter(filters, genre)) {
+      _isFiltering = true;
+    } else {
+      _isSearch = true;
+      _query = genre;
+      _textEditingController.text = genre;
+    }
   }
 
   late final _textEditingController = TextEditingController(text: widget.query);
@@ -1024,4 +1046,36 @@ class _MangaHomeImageCardListTileState
       libraryManga: widget.libraryManga,
     );
   }
+}
+
+/// Picks [genre] in [filters], in a group of checkboxes or tri-states or among
+/// the options of a list, ignoring case. Says whether a filter has that name.
+bool _pickGenreFilter(List<dynamic> filters, String genre) {
+  final name = genre.trim().toLowerCase();
+  if (name.isEmpty) return false;
+  bool isGenre(String filterName) => filterName.trim().toLowerCase() == name;
+
+  for (final filter in filters) {
+    if (filter is GroupFilter) {
+      for (final entry in filter.state) {
+        if (entry is CheckBoxFilter && isGenre(entry.name)) {
+          entry.state = true;
+          return true;
+        }
+        if (entry is TriStateFilter && isGenre(entry.name)) {
+          entry.state = 1;
+          return true;
+        }
+      }
+    } else if (filter is SelectFilter) {
+      final index = filter.values.indexWhere(
+        (option) => option is SelectFilterOption && isGenre(option.name),
+      );
+      if (index != -1) {
+        filter.state = index;
+        return true;
+      }
+    }
+  }
+  return false;
 }

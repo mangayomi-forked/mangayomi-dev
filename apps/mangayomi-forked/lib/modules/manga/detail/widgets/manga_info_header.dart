@@ -9,6 +9,8 @@ import 'package:mangayomi/models/track.dart';
 import 'package:mangayomi/models/track_preference.dart';
 import 'package:mangayomi/modules/library/library_screen.dart';
 import 'package:mangayomi/modules/library/providers/local_archive.dart';
+import 'package:mangayomi/modules/manga/detail/providers/state_providers.dart';
+import 'package:mangayomi/modules/manga/home/providers/genre_request_provider.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/manga_cover_viewer.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/readmore.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/split_chapters_dialog.dart';
@@ -282,8 +284,8 @@ class _MangaInfoHeaderState extends ConsumerState<MangaInfoHeader> {
   }
 
   void _selectGenre(int index, int value, AppLocalizations l10n) {
+    final genre = widget.manga.genre![index];
     if (value == 0) {
-      final genre = widget.manga.genre![index];
       switch (widget.manga.itemType) {
         case ItemType.manga:
           context.pushReplacement('/MangaLibrary', extra: genre);
@@ -307,7 +309,11 @@ class _MangaInfoHeaderState extends ConsumerState<MangaInfoHeader> {
       botToast(l10n.source_not_added);
       return;
     }
-    context.pushReplacement('/mangaHome', extra: (source, false));
+    // This page stays under the next one, whose bars the selection would take.
+    ref.read(isLongPressedStateProvider.notifier).update(false);
+    ref.read(chaptersListStateProvider.notifier).clear();
+    ref.read(mangaHomeGenreProvider.notifier).request(genre);
+    context.push('/mangaHome', extra: (source, false));
   }
 
   Widget _coverCard() {
