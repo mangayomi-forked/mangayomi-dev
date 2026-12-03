@@ -1500,7 +1500,7 @@
   },
   "onboarding_language_body": "The rest of the app, and the questions after this one, will be in this language. You can change it later under More.",
   "local_tracking": "Track on this device",
-  "local_tracking_desc": "Keep status, progress, score and dates for each series here, without an account. Nothing is sent anywhere. Turning it off keeps what it holds."
+  "local_tracking_desc": "Keep status, progress, score and dates for each series here, without an account. Nothing is sent anywhere. Turning it off keeps what it holds.",
   "update_from_repo": "From {repo}",
   "@update_from_repo": {
     "placeholders": {
@@ -1526,5 +1526,8 @@
         "type": "String"
       }
     }
-  }
+  },
+  "update_all_foreign": "Some updates come from another repository",
+  "update_all_foreign_msg": "Once updated, these extensions take their updates from the new repository. Only include them if you trust it.",
+  "update_all_skip_foreign": "Only from their own repository"
 }

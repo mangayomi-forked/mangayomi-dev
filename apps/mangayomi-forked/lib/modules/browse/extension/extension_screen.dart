@@ -6,6 +6,8 @@ import 'package:mangayomi/modules/widgets/custom_sliver_grouped_list_view.dart';
 import 'package:mangayomi/models/manga.dart';
 import 'package:mangayomi/models/source.dart';
 import 'package:mangayomi/modules/browse/extension/providers/extensions_provider.dart';
+import 'package:mangayomi/modules/browse/extension/widgets/foreign_updates_dialog.dart';
+import 'package:mangayomi/services/extension_update.dart';
 import 'package:mangayomi/services/fetch_item_sources.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
@@ -56,6 +58,40 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
     );
     ref.invalidate(provider);
     return ref.read(provider.future);
+  }
+
+  /// Updates [entries], asking first, once for all of them, about those
+  /// whose update comes from another repository. One that fails doesn't stop
+  /// the others, and says so.
+  Future<void> _updateAll(
+    List<Source> entries,
+    void Function(VoidCallback) setRowState,
+  ) async {
+    final foreign = entries.where(isForeignUpdate).toList();
+    var toUpdate = entries;
+    if (foreign.isNotEmpty) {
+      final choice = await showForeignUpdatesDialog(
+        context,
+        foreign: foreign,
+        hasOthers: foreign.length < entries.length,
+      );
+      if (choice == null || !mounted) return;
+      if (choice == ForeignUpdatesChoice.skipThem) {
+        toUpdate = entries.where((s) => !isForeignUpdate(s)).toList();
+      }
+    }
+    setRowState(() => isUpdating = true);
+    try {
+      for (final source in toUpdate) {
+        try {
+          await _updateSource(source);
+        } catch (e, stack) {
+          toastError(e, stack: stack, source: 'extension update all');
+        }
+      }
+    } finally {
+      if (mounted) setRowState(() => isUpdating = false);
+    }
   }
 
   @override
@@ -200,28 +236,7 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
                 ElevatedButton(
                   onPressed: isUpdating
                       ? null
-                      : () async {
-                          setState(() => isUpdating = true);
-                          try {
-                            // One that fails doesn't stop the others, and says
-                            // so.
-                            for (var source in updateEntries) {
-                              try {
-                                await _updateSource(source);
-                              } catch (e, stack) {
-                                toastError(
-                                  e,
-                                  stack: stack,
-                                  source: 'extension update all',
-                                );
-                              }
-                            }
-                          } finally {
-                            if (context.mounted) {
-                              setState(() => isUpdating = false);
-                            }
-                          }
-                        },
+                      : () => _updateAll(updateEntries, setState),
                   child: isUpdating
                       ? const SizedBox(
                           width: 16,
