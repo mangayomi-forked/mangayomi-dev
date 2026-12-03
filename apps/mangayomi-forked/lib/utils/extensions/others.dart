@@ -107,7 +107,7 @@ extension UChapDataPreloadExtensions on UChapDataPreload {
       return tempFile.path;
     }
     if (isLocale == true && directory != null && index != null) {
-      return findDownloadedPageFile(directory!, index!)?.path;
+      return (await findDownloadedPageFileAsync(directory!, index!))?.path;
     }
     if (pageUrl != null) {
       final cachedImage = await _getCachedImageFile(pageUrl!.url);
