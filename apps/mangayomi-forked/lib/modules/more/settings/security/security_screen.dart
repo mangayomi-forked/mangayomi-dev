@@ -1,7 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/app_lock_delay_provider.dart';
+import 'package:mangayomi/modules/more/settings/security/providers/hide_notification_content_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/utils/app_lock.dart';
@@ -146,6 +149,24 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                   ),
                 ),
                 onTap: () => _chooseDelay(appLockDelay),
+              ),
+
+            if (Platform.isAndroid)
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                value: ref.watch(hideNotificationContentStateProvider),
+                title: const Text('Hide notification content'),
+                subtitle: Text(
+                  'Keeps series and chapter names out of the background '
+                  'download and update notification.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+                onChanged: (value) => ref
+                    .read(hideNotificationContentStateProvider.notifier)
+                    .set(value),
               ),
 
             const Divider(),

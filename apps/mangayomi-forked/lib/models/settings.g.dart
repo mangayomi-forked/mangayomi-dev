@@ -1326,6 +1326,11 @@ const SettingsSchema = CollectionSchema(
       name: r'keyboardShortcuts',
       type: IsarType.stringList,
     ),
+    r'hideNotificationContent': PropertySchema(
+      id: 252,
+      name: r'hideNotificationContent',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2356,6 +2361,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[249], object.warnMissingChapters);
   writer.writeBool(offsets[250], object.splitTallImages);
   writer.writeStringList(offsets[251], object.keyboardShortcuts);
+  writer.writeBool(offsets[252], object.hideNotificationContent);
 }
 
 Settings _settingsDeserialize(
@@ -2743,6 +2749,7 @@ Settings _settingsDeserialize(
     warnMissingChapters: reader.readBoolOrNull(offsets[249]),
     splitTallImages: reader.readBoolOrNull(offsets[250]),
     keyboardShortcuts: reader.readStringList(offsets[251]),
+    hideNotificationContent: reader.readBoolOrNull(offsets[252]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3464,6 +3471,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readBoolOrNull(offset)) as P;
     case 251:
       return (reader.readStringList(offset)) as P;
+    case 252:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
