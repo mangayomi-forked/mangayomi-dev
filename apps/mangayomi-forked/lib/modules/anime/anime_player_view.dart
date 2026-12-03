@@ -50,6 +50,7 @@ import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_audio_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_decoder_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
+import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
@@ -285,6 +286,10 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   late final audioChannel = ref.read(audioChannelStateProvider);
   late final volumeBoostCap = ref.read(volumeBoostCapStateProvider);
   late final audioDelayMs = ref.read(audioDelayStateProvider);
+  late final bool _rememberVolume = ref.read(rememberPlayerVolumeProvider);
+  late final double? rememberedVolume = _rememberVolume
+      ? settingsRepository.current.playerVolume
+      : null;
   late final Player _player = Player(
     configuration: PlayerConfiguration(
       libass: useLibass,
@@ -299,6 +304,10 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         "volume-max": "${volumeBoostCap + 100}",
         if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
         ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
+        // A desktop's volume is the player's own; a phone's is the system's,
+        // which its controls restore.
+        if (isDesktop && rememberedVolume != null)
+          "volume": "${rememberedVolume!.round()}",
         if (audioChannel != AudioChannel.reverseStereo)
           "audio-channels": audioChannel.mpvName,
         if (audioChannel == AudioChannel.reverseStereo)
@@ -1649,6 +1658,10 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     _subSettingsSub?.close();
     WidgetsBinding.instance.removeObserver(this);
     _setCurrentPosition(true, saveWatchTime: true);
+    if (isDesktop && _rememberVolume) {
+      final volume = _player.state.volume;
+      settingsRepository.update((s) => s.playerVolume = volume);
+    }
     final playerCleanup = disposePlaybackSession(
       listenerCancellations: [
         _completed.cancel(),

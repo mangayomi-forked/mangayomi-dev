@@ -11,7 +11,9 @@ import 'package:mangayomi/modules/anime/widgets/indicator_builder.dart';
 import 'package:mangayomi/modules/anime/widgets/mobile_player_controls_layout.dart';
 import 'package:mangayomi/modules/anime/widgets/subtitle_view.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
+import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
+import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:mangayomi/modules/anime/widgets/play_or_pause_button.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:volume_controller/volume_controller.dart';
@@ -73,6 +75,14 @@ class _MobileControllerWidgetState
   final ValueNotifier<bool> _brightnessIndicator = ValueNotifier(false);
   StreamSubscription<double>? _brightnessSubscription;
   Timer? _brightnessTimer;
+
+  // Read once in initState, so the episode's own volume and brightness can be
+  // saved when it closes without touching providers then.
+  bool _rememberVolume = false;
+  bool _rememberBrightness = false;
+  /// Whether this episode's brightness was set by the player's gesture: only
+  /// that one is worth keeping for the next.
+  bool _brightnessTouched = false;
 
   final ValueNotifier<double> _volumeValue = ValueNotifier(0.0);
   final ValueNotifier<bool> _volumeIndicator = ValueNotifier(false);
@@ -203,6 +213,7 @@ class _MobileControllerWidgetState
     _timer?.cancel();
     _volumeTimer?.cancel();
     _brightnessTimer?.cancel();
+    _rememberVolumeAndBrightness();
     _volumeValue.dispose();
     _volumeIndicator.dispose();
     _brightnessValue.dispose();
@@ -338,6 +349,8 @@ class _MobileControllerWidgetState
   @override
   void initState() {
     super.initState();
+    _rememberVolume = ref.read(rememberPlayerVolumeProvider);
+    _rememberBrightness = ref.read(rememberPlayerBrightnessProvider);
     widget.revealControls.addListener(_onRevealRequest);
     widget.isLocked?.addListener(_onLockChanged);
     _volumeController = VolumeController.instance;
@@ -345,6 +358,12 @@ class _MobileControllerWidgetState
     Future.microtask(() async {
       try {
         _volumeController.showSystemUI = false;
+        final remembered = _rememberVolume
+            ? settingsRepository.current.playerVolume
+            : null;
+        if (remembered != null) {
+          _volumeController.setVolume(remembered.clamp(0.0, 1.0));
+        }
         _volumeValue.value = await _volumeController.getVolume();
         _volumeController.addListener((value) {
           if (mounted && !_volumeInterceptEventStream) {
@@ -356,6 +375,15 @@ class _MobileControllerWidgetState
 
     Future.microtask(() async {
       try {
+        final remembered = _rememberBrightness
+            ? settingsRepository.current.playerBrightness
+            : null;
+        if (remembered != null) {
+          _brightnessTouched = true;
+          await ScreenBrightness.instance.setApplicationScreenBrightness(
+            remembered.clamp(0.0, 1.0),
+          );
+        }
         _brightnessValue.value = await ScreenBrightness.instance.application;
         _brightnessSubscription = ScreenBrightness
             .instance
@@ -385,7 +413,22 @@ class _MobileControllerWidgetState
     });
   }
 
+  /// Keeps the volume and brightness this episode ended with, for the next
+  /// one, when asked to.
+  void _rememberVolumeAndBrightness() {
+    final volume = _rememberVolume ? _volumeValue.value : null;
+    final brightness = _brightnessTouched && _rememberBrightness
+        ? _brightnessValue.value
+        : null;
+    if (volume == null && brightness == null) return;
+    settingsRepository.update((s) {
+      if (volume != null) s.playerVolume = volume;
+      if (brightness != null) s.playerBrightness = brightness;
+    });
+  }
+
   Future<void> setBrightness(double value) async {
+    _brightnessTouched = true;
     // package:screen_brightness
     try {
       await ScreenBrightness.instance.setApplicationScreenBrightness(value);
