@@ -9,8 +9,11 @@ class LogsState extends _$LogsState {
     return settingsRepository.current.enableLogs ?? false;
   }
 
-  void set(bool value) {
+  /// Persists the switch, and only answers once it is saved: the writer is
+  /// started from the value the user chose, and the next launch has to read
+  /// the same value back or logging silently stops after a restart.
+  Future<void> set(bool value) async {
     state = value;
-    settingsRepository.update((s) => s.enableLogs = value);
+    await settingsRepository.update((s) => s.enableLogs = value);
   }
 }

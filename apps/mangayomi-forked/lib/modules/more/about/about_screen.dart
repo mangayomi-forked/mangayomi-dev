@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:bot_toast/bot_toast.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mangayomi/eval/model/m_bridge.dart';
@@ -13,11 +13,9 @@ import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/crash_report.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
 import 'package:mangayomi/utils/constant.dart';
 import 'package:mangayomi/utils/log/logger.dart';
 import 'package:mangayomi/utils/share.dart';
-import 'package:path/path.dart' as path;
 import 'package:share_plus/share_plus.dart';
 import 'package:mangayomi/services/external_browser.dart';
 
@@ -55,7 +53,7 @@ class AboutScreen extends ConsumerWidget {
                         onTap: () {},
                         title: Text(l10n.version),
                         subtitle: Text(
-                          l10n.beta_version(data.version),
+                          l10n.beta_version(data),
                           style: const TextStyle(fontSize: 12),
                         ),
                       ),
@@ -118,31 +116,56 @@ class AboutScreen extends ConsumerWidget {
                         title: Text(l10n.logs_on),
                         value: enableLogs,
                         onChanged: (value) async {
-                          ref.read(logsStateProvider.notifier).set(value);
-                          if (value) {
-                            await AppLogger.init();
-                          } else {
-                            await AppLogger.dispose();
+                          try {
+                            await ref
+                                .read(logsStateProvider.notifier)
+                                .set(value);
+                          } finally {
+                            // Even if saving the switch failed, this session
+                            // still gets its file.
+                            if (value) {
+                              await AppLogger.init(enabled: true);
+                            } else {
+                              await AppLogger.dispose();
+                            }
                           }
+                        },
+                      ),
+                      // Where the log is, so it can be found without the share
+                      // sheet. Shown whether or not the switch is on.
+                      FutureBuilder<String?>(
+                        future: AppLogger.location(),
+                        builder: (context, snapshot) {
+                          final location = snapshot.data;
+                          if (location == null) return const SizedBox.shrink();
+                          return ListTile(
+                            dense: true,
+                            leading: const Icon(
+                              Icons.description_outlined,
+                              size: 18,
+                            ),
+                            title: Text(
+                              location,
+                              style: const TextStyle(fontSize: 12),
+                            ),
+                          );
                         },
                       ),
                       if (enableLogs)
                         ListTile(
                           onTap: () async {
-                            final storage = StorageProvider();
-                            final directory = await storage
-                                .getDefaultDirectory();
-                            final file = File(
-                              path.join(directory!.path, 'logs.txt'),
-                            );
-                            if (await file.exists()) {
+                            final filePath = AppLogger.filePath;
+                            final file = filePath == null
+                                ? null
+                                : File(filePath);
+                            if (file != null && await file.exists()) {
                               if (context.mounted) {
                                 final box =
                                     context.findRenderObject() as RenderBox?;
                                 await shareOrCopy(
                                   ShareParams(
                                     files: [XFile(file.path)],
-                                    text: "log.txt",
+                                    text: "logs.txt",
                                     sharePositionOrigin:
                                         box!.localToGlobal(Offset.zero) &
                                         box.size,
