@@ -30,11 +30,10 @@ class MoreScreenState extends ConsumerState<MoreScreen> {
             SizedBox(height: AppBar().preferredSize.height),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 40),
+              // The fork icon is a filled mark, not a stencil: tinting it would
+              // draw a solid block, so it is shown as it is.
               child: Image.asset(
                 appIconAssets[2],
-                color: Theme.of(context).brightness == Brightness.light
-                    ? Colors.black
-                    : Colors.white,
                 fit: BoxFit.cover,
                 height: 100,
               ),
