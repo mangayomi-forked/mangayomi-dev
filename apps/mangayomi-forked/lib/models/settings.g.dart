@@ -118,6 +118,11 @@ const SettingsSchema = CollectionSchema(
       type: IsarType.byte,
       enumMap: _SettingsaudioChannelsEnumValueMap,
     ),
+    r'audioDelayMs': PropertySchema(
+      id: 232,
+      name: r'audioDelayMs',
+      type: IsarType.long,
+    ),
     r'audioPreferredLanguages': PropertySchema(
       id: 19,
       name: r'audioPreferredLanguages',
@@ -2227,6 +2232,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeLong(offsets[232], object.audioDelayMs);
   writer.writeLongList(offsets[231], object.playerVideoFilters);
   writer.writeLong(offsets[225], object.libraryLastCategoryIdAnime);
   writer.writeLong(offsets[226], object.libraryLastCategoryIdMangas);
@@ -2600,6 +2606,7 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    audioDelayMs: reader.readLongOrNull(offsets[232]),
     playerVideoFilters: reader.readLongList(offsets[231]),
     libraryLastCategoryIdAnime: reader.readLongOrNull(offsets[225]),
     libraryLastCategoryIdMangas: reader.readLongOrNull(offsets[226]),
@@ -3298,6 +3305,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongList(offset)) as P;
     case 231:
       return (reader.readLongList(offset)) as P;
+    case 232:
+      return (reader.readLongOrNull(offset)) as P;
     case 239:
       return (reader.readStringOrNull(offset)) as P;
     default:

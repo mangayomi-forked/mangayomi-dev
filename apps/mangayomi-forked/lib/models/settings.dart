@@ -474,6 +474,9 @@ class Settings {
   /// VideoFilter.values order, kept from one episode to the next.
   List<int>? playerVideoFilters;
 
+  /// The audio delay in milliseconds, kept from one episode to the next.
+  int? audioDelayMs;
+
   /// Queues the new chapters a library update finds, in these categories
   /// (none meaning every one). An excluded category wins over an included
   /// one.
@@ -713,6 +716,7 @@ class Settings {
     this.doublePageSingleFirstPage = false,
     this.doublePageAuto = false,
     this.playerVideoFilters,
+    this.audioDelayMs = 0,
     this.downloadNewChapters = false,
     this.downloadNewChaptersCategories,
     this.downloadNewChaptersExcludedCategories,
@@ -1077,6 +1081,7 @@ class Settings {
     doublePageSingleFirstPage = json['doublePageSingleFirstPage'];
     doublePageAuto = json['doublePageAuto'];
     playerVideoFilters = (json['playerVideoFilters'] as List?)?.cast<int>();
+    audioDelayMs = json['audioDelayMs'];
     downloadNewChapters = json['downloadNewChapters'];
     downloadNewChaptersCategories =
         (json['downloadNewChaptersCategories'] as List?)?.cast<int>();
@@ -1332,6 +1337,7 @@ class Settings {
     'doublePageSingleFirstPage': doublePageSingleFirstPage,
     'doublePageAuto': doublePageAuto,
     'playerVideoFilters': playerVideoFilters,
+    'audioDelayMs': audioDelayMs,
     'downloadNewChapters': downloadNewChapters,
     'downloadNewChaptersCategories': downloadNewChaptersCategories,
     'downloadNewChaptersExcludedCategories':

@@ -5,6 +5,7 @@ import 'package:mangayomi/l10n/generated/app_localizations.dart';
 import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/modules/more/settings/player/custom_button_screen.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_audio_state_provider.dart';
+import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -18,6 +19,50 @@ class PlayerAudioScreen extends ConsumerStatefulWidget {
 }
 
 class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
+  /// Shifts the audio against the picture, from -5 to +5 seconds, in 100ms
+  /// steps. Kept for the next episodes.
+  void _showAudioDelayDialog(int current) {
+    var value = current;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Audio delay'),
+          content: SizedBox(
+            width: context.width(0.8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(value == 0 ? 'Off' : '$value ms'),
+                Slider.adaptive(
+                  min: -5000,
+                  max: 5000,
+                  divisions: 100,
+                  value: value.toDouble(),
+                  onChanged: (v) =>
+                      setDialogState(() => value = (v / 100).round() * 100),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => setDialogState(() => value = 0),
+              child: Text(context.l10n.reset),
+            ),
+            TextButton(
+              onPressed: () {
+                ref.read(audioDelayMsSettingProvider.notifier).set(value);
+                Navigator.pop(dialogContext);
+              },
+              child: Text(context.l10n.ok),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final audioPreferredLang = ref.watch(audioPreferredLangStateProvider);
@@ -26,6 +71,7 @@ class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
     );
     final audioChannel = ref.watch(audioChannelStateProvider);
     final volumeBoostCap = ref.watch(volumeBoostCapStateProvider);
+    final audioDelayMs = ref.watch(audioDelayMsSettingProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.video_audio)),
@@ -38,6 +84,14 @@ class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
               title: Text(context.l10n.audio_preferred_languages),
               subtitle: Text(
                 audioPreferredLang,
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+            ),
+            ListTile(
+              onTap: () => _showAudioDelayDialog(audioDelayMs),
+              title: const Text('Audio delay'),
+              subtitle: Text(
+                audioDelayMs == 0 ? 'Off' : '$audioDelayMs ms',
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),
