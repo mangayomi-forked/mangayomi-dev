@@ -38,6 +38,18 @@ class SettingsRepository {
     });
   });
 
+  /// Writes device state (when a screen was last seen, which category a
+  /// library was left on) that is not a preference: saved without touching
+  /// updatedAt, so it stays out of sync and out of backup diffs.
+  Future<void> updateLocalState(void Function(Settings s) mutate) =>
+      dbWriteQueue.run(() {
+        isar.writeTxnSync(() {
+          final s = currentOrNull ?? Settings();
+          mutate(s);
+          isar.settings.putSync(s);
+        });
+      });
+
   // For callers that already hold the Settings instance to mutate (e.g. a family
   // provider's cached param) rather than wanting a freshly-fetched one.
   Future<void> save(Settings s) => dbWriteQueue.run(() {

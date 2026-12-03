@@ -8,6 +8,7 @@ import 'package:mangayomi/modules/more/providers/algorithm_weights_state_provide
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/general_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/library_update_restrictions_provider.dart';
+import 'package:mangayomi/modules/updates/providers/updates_last_seen_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/doh_provider_notifier.dart';
 import 'package:mangayomi/services/http/doh/doh_custom_store.dart';
@@ -61,6 +62,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     final showNavDoubleTapTooltip = ref.watch(
       showNavDoubleTapTooltipStateProvider,
     );
+    final showUpdatesBadge = ref.watch(showUpdatesBadgeProvider);
     final autoUpdateInterval = ref.watch(
       autoLibraryUpdateIntervalStateProvider,
     );
@@ -526,6 +528,15 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               onChanged: (value) => ref
                   .read(showNavDoubleTapTooltipStateProvider.notifier)
                   .set(value),
+            ),
+            SwitchListTile(
+              value: showUpdatesBadge,
+              title: const Text('New chapters on the Updates icon'),
+              subtitle: const Text(
+                'Counts what was found since Updates was last opened.',
+              ),
+              onChanged: (value) =>
+                  ref.read(showUpdatesBadgeProvider.notifier).set(value),
             ),
             SwitchListTile(
               value: enableDiscordRpc,

@@ -7,6 +7,7 @@ import 'package:mangayomi/repositories/update_repository.dart';
 import 'package:mangayomi/models/chapter.dart';
 import 'package:mangayomi/models/update.dart';
 import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi/modules/updates/providers/updates_last_seen_provider.dart';
 import 'package:mangayomi/modules/updates/widgets/update_chapter_list_tile_widget.dart';
 import 'package:mangayomi/modules/updates/update_errors_screen.dart';
 import 'package:mangayomi/services/update_errors_provider.dart';
@@ -27,6 +28,14 @@ class UpdatesScreen extends ConsumerStatefulWidget {
 
 class _UpdatesScreenState extends BaseLibraryTabScreenState<UpdatesScreen> {
   bool _isLoading = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opening Updates clears the navigation badge, as in Mihon: what was found
+    // up to now stops being "new".
+    ref.read(updatesLastSeenProvider.notifier).markSeen();
+  }
 
   @override
   String get title => l10nLocalizations(context)!.updates;

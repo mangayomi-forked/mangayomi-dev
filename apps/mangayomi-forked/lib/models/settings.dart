@@ -330,6 +330,15 @@ class Settings {
   /// False by default so existing installs keep the standard attached bar.
   bool? useFloatingNavigationBar;
 
+  /// Shows how many chapters were found since Updates was last opened as a
+  /// badge on its navigation icon. On by default.
+  bool? showUpdatesBadge;
+
+  /// When Updates was last opened, as epoch milliseconds. The badge counts the
+  /// unread updates found after it. App state rather than a preference: kept
+  /// on this device and out of sync.
+  int? updatesLastSeenAt;
+
   bool? enableDiscordRpc;
 
   bool? hideDiscordRpcInIncognito;
@@ -606,6 +615,8 @@ class Settings {
     this.mergeLibraryNavMobile = false,
     this.showNavDoubleTapTooltip = true,
     this.useFloatingNavigationBar = false,
+    this.showUpdatesBadge = true,
+    this.updatesLastSeenAt,
     this.enableDiscordRpc = true,
     this.hideDiscordRpcInIncognito = true,
     this.rpcShowReadingWatchingProgress = true,
@@ -949,6 +960,8 @@ class Settings {
     mergeLibraryNavMobile = json['mergeLibraryNavMobile'];
     showNavDoubleTapTooltip = json['showNavDoubleTapTooltip'];
     useFloatingNavigationBar = json['useFloatingNavigationBar'] ?? false;
+    showUpdatesBadge = json['showUpdatesBadge'] ?? true;
+    updatesLastSeenAt = json['updatesLastSeenAt'];
     enableDiscordRpc = json['enableDiscordRpc'];
     hideDiscordRpcInIncognito = json['hideDiscordRpcInIncognito'];
     rpcShowReadingWatchingProgress = json['rpcShowReadingWatchingProgress'];
@@ -1202,6 +1215,8 @@ class Settings {
     'mergeLibraryNavMobile': mergeLibraryNavMobile,
     'showNavDoubleTapTooltip': showNavDoubleTapTooltip,
     'useFloatingNavigationBar': useFloatingNavigationBar,
+    'showUpdatesBadge': showUpdatesBadge,
+    'updatesLastSeenAt': updatesLastSeenAt,
     'enableDiscordRpc': enableDiscordRpc,
     'hideDiscordRpcInIncognito': hideDiscordRpcInIncognito,
     'rpcShowReadingWatchingProgress': rpcShowReadingWatchingProgress,

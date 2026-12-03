@@ -1032,6 +1032,11 @@ const SettingsSchema = CollectionSchema(
       name: r'showSourceBadge',
       type: IsarType.bool,
     ),
+    r'showUpdatesBadge': PropertySchema(
+      id: 223,
+      name: r'showUpdatesBadge',
+      type: IsarType.bool,
+    ),
     r'sortChapterList': PropertySchema(
       id: 190,
       name: r'sortChapterList',
@@ -1135,6 +1140,11 @@ const SettingsSchema = CollectionSchema(
     r'updatedAt': PropertySchema(
       id: 208,
       name: r'updatedAt',
+      type: IsarType.long,
+    ),
+    r'updatesLastSeenAt': PropertySchema(
+      id: 224,
+      name: r'updatesLastSeenAt',
       type: IsarType.long,
     ),
     r'useFloatingNavigationBar': PropertySchema(
@@ -2153,6 +2163,8 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeBool(offsets[223], object.showUpdatesBadge);
+  writer.writeLong(offsets[224], object.updatesLastSeenAt);
   writer.writeBool(offsets[220], object.libraryUpdateSkipCompleted);
   writer.writeBool(offsets[221], object.libraryUpdateSkipNotStarted);
   writer.writeBool(offsets[222], object.libraryUpdateSkipUnread);
@@ -2513,6 +2525,8 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    showUpdatesBadge: reader.readBoolOrNull(offsets[223]),
+    updatesLastSeenAt: reader.readLongOrNull(offsets[224]),
     libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[220]),
     libraryUpdateSkipNotStarted: reader.readBoolOrNull(offsets[221]),
     libraryUpdateSkipUnread: reader.readBoolOrNull(offsets[222]),
@@ -3183,6 +3197,10 @@ P _settingsDeserializeProp<P>(
       return (reader.readBoolOrNull(offset)) as P;
     case 222:
       return (reader.readBoolOrNull(offset)) as P;
+    case 223:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 224:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
