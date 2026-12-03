@@ -264,12 +264,13 @@ class _SourceRepositoriesState extends ConsumerState<SourceRepositories> {
   /// don't linger as placeholders with a dead install button. Installed
   /// sources (non-empty [Source.sourceCode]) are kept so users don't lose them.
   Future<void> _removeOrphanSources(Repo removedRepo) async {
-    final repoUrl = removedRepo.jsonUrl;
-    if (repoUrl == null) return;
+    if (removedRepo.jsonUrl == null) return;
     final orphanIds = sourceRepository
         .getByItemType(widget.itemType)
         .where(
-          (s) => s.repo?.jsonUrl == repoUrl && (s.sourceCode?.isEmpty ?? true),
+          (s) =>
+              isSameRepo(s.repo, removedRepo) &&
+              (s.sourceCode?.isEmpty ?? true),
         )
         .map((s) => s.id!)
         .toList();

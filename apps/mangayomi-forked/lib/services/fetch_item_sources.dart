@@ -61,15 +61,18 @@ Future<void> fetchItemSourcesList(
     }
 
     final repos = ref.watch(extensionsRepoStateProvider(itemType));
+    final offeredIds = <int>{};
     for (Repo repo in repos) {
       try {
-        await fetchSourcesList(
-          repo: repo,
-          refresh: reFresh,
-          id: id,
-          androidProxyServer: ref.watch(androidProxyServerStateProvider),
-          autoUpdateExtensions: ref.watch(autoUpdateExtensionsStateProvider),
-          itemType: itemType,
+        offeredIds.addAll(
+          await fetchSourcesList(
+            repo: repo,
+            refresh: reFresh,
+            id: id,
+            androidProxyServer: ref.watch(androidProxyServerStateProvider),
+            autoUpdateExtensions: ref.watch(autoUpdateExtensionsStateProvider),
+            itemType: itemType,
+          ),
         );
       } catch (e, st) {
         // The user just sees no sources for the repo.
@@ -79,5 +82,10 @@ Future<void> fetchItemSourcesList(
         );
       }
     }
+    await removeListingsOfRemovedRepos(
+      repos: repos,
+      offeredIds: offeredIds,
+      itemType: itemType,
+    );
   }
 }

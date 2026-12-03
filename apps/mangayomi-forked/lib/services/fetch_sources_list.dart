@@ -14,7 +14,10 @@ import 'package:mangayomi/services/extension_store_service.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:mangayomi/utils/log/logger.dart';
 
-Future<bool> fetchSourcesList({
+/// Reads one repository and records what it offers. Returns the ids of the
+/// extensions it lists, so a caller that reads every repository can tell
+/// which listings nothing offers any more.
+Future<Set<int>> fetchSourcesList({
   int? id,
   required bool refresh,
   required String androidProxyServer,
@@ -24,7 +27,7 @@ Future<bool> fetchSourcesList({
 }) async {
   final http = MClient.init(reqcopyWith: {'useDartHttpClient': true});
   final url = repo?.jsonUrl;
-  if (url == null) return false;
+  if (url == null) return const {};
 
   if (repo != null &&
       (repo.name == null ||
@@ -160,6 +163,50 @@ Future<bool> fetchSourcesList({
     }
     return true;
   }
+
+  checkIfSourceIsObsolete(sourceList, repo!, itemType);
+  return sourceList.map((s) => s.id).whereType<int>().toSet();
+}
+
+/// Whether [a] and [b] are the same repository, by the index they are read
+/// from, spelled as the list of repositories tells them apart. A repository
+/// without one is nobody's.
+bool isSameRepo(Repo? a, Repo? b) {
+  final key = _indexKey(a);
+  return key.isNotEmpty && key == _indexKey(b);
+}
+
+String _indexKey(Repo? repo) {
+  final url = (repo?.jsonUrl ?? '').trim().toLowerCase();
+  return url.endsWith('/') ? url.substring(0, url.length - 1) : url;
+}
+
+/// Removes the extensions offered by repositories no longer in [repos] and
+/// never installed: a download button for an extension nothing offers any
+/// more.
+///
+/// Removing a repository from its screen drops its listings, but a
+/// repository removed otherwise (a restored backup, a sync, a version
+/// before that) or whose address was written slightly differently left
+/// them in the extensions list for good, and refreshing never took them
+/// out. [offeredIds] are the extensions the repositories just read list: a
+/// listing one of them still offers is kept, whatever repository it was
+/// first recorded with. Installed extensions are always kept.
+Future<void> removeListingsOfRemovedRepos({
+  required List<Repo> repos,
+  required Set<int> offeredIds,
+  required ItemType itemType,
+}) async {
+  final orphans = (await sourceRepository.getNonLocalByItemType(itemType))
+      .where(
+        (s) =>
+            !(s.isAdded ?? false) &&
+            !offeredIds.contains(s.id) &&
+            !repos.any((r) => isSameRepo(r, s.repo)),
+      )
+      .map((s) => s.id!)
+      .toList();
+  if (orphans.isNotEmpty) await sourceRepository.deleteAll(orphans);
 }
 
 Future<void> updateSource(
