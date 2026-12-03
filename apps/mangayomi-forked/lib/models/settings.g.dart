@@ -1277,6 +1277,11 @@ const SettingsSchema = CollectionSchema(
       name: r'externalBrowser',
       type: IsarType.string,
     ),
+    r'appLockDelayMinutes': PropertySchema(
+      id: 240,
+      name: r'appLockDelayMinutes',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2291,6 +2296,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[221], object.libraryUpdateSkipNotStarted);
   writer.writeBool(offsets[222], object.libraryUpdateSkipUnread);
   writer.writeString(offsets[239], object.externalBrowser);
+  writer.writeLong(offsets[240], object.appLockDelayMinutes);
 }
 
 Settings _settingsDeserialize(
@@ -2668,6 +2674,7 @@ Settings _settingsDeserialize(
     libraryUpdateSkipNotStarted: reader.readBoolOrNull(offsets[221]),
     libraryUpdateSkipUnread: reader.readBoolOrNull(offsets[222]),
     externalBrowser: reader.readStringOrNull(offsets[239]),
+    appLockDelayMinutes: reader.readLongOrNull(offsets[240]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3369,6 +3376,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readDoubleOrNull(offset)) as P;
     case 238:
       return (reader.readDoubleOrNull(offset)) as P;
+    case 240:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

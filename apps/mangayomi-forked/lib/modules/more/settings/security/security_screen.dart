@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:mangayomi/modules/more/settings/security/providers/app_lock_delay_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/utils/app_lock.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 
 class SecurityScreen extends ConsumerStatefulWidget {
@@ -50,9 +52,47 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     }
   }
 
+  /// Lock delays offered, in the words of the settings screen. Plain English
+  /// for now: these want their own keys in lib/l10n, which is generated.
+  String _delayLabel(int minutes) => switch (minutes) {
+    appLockOnLaunchOnly => 'Only when the app starts',
+    0 => 'Immediately',
+    _ => '$minutes minutes',
+  };
+
+  Future<void> _chooseDelay(int current) async {
+    final chosen = await showDialog<int>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Lock after'),
+        content: RadioGroup<int>(
+          groupValue: current,
+          onChanged: (value) => Navigator.pop(context, value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final minutes in appLockDelays)
+                RadioListTile<int>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: minutes,
+                  title: Text(_delayLabel(minutes)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || chosen == current) return;
+    // Loosening the lock asks, as turning it off does.
+    if (!await _authenticate() || !mounted) return;
+    ref.read(appLockDelayStateProvider.notifier).set(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final appLockEnabled = ref.watch(appLockEnabledStateProvider);
+    final appLockDelay = ref.watch(appLockDelayStateProvider);
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.security)),
@@ -94,6 +134,20 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                     }
                   : null,
             ),
+
+            if (appLockEnabled)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Lock after'),
+                subtitle: Text(
+                  _delayLabel(appLockDelay),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+                onTap: () => _chooseDelay(appLockDelay),
+              ),
 
             const Divider(),
 

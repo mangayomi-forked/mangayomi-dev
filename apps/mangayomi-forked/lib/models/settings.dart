@@ -397,6 +397,10 @@ class Settings {
 
   bool? appLockEnabled;
 
+  /// How long the app may be away before it locks, in minutes; 0 locks as it
+  /// leaves, [appLockOnLaunchOnly] only when it starts.
+  int? appLockDelayMinutes;
+
   int? libraryFilterMangasCompletedType;
 
   int? libraryFilterAnimeCompletedType;
@@ -686,6 +690,7 @@ class Settings {
     this.downloadLocalFolderName,
     this.askDownloadDestination = true,
     this.appLockEnabled = false,
+    this.appLockDelayMinutes = 0,
     this.libraryFilterMangasCompletedType = 0,
     this.libraryFilterAnimeCompletedType = 0,
     this.libraryFilterNovelCompletedType = 0,
@@ -1057,6 +1062,7 @@ class Settings {
     downloadLocalFolderName = json['downloadLocalFolderName'];
     askDownloadDestination = json['askDownloadDestination'];
     appLockEnabled = json['appLockEnabled'];
+    appLockDelayMinutes = json['appLockDelayMinutes'];
     libraryFilterMangasCompletedType = json['libraryFilterMangasCompletedType'];
     libraryFilterAnimeCompletedType = json['libraryFilterAnimeCompletedType'];
     libraryFilterNovelCompletedType = json['libraryFilterNovelCompletedType'];
@@ -1319,6 +1325,7 @@ class Settings {
     'downloadLocalFolderName': downloadLocalFolderName,
     'askDownloadDestination': askDownloadDestination,
     'appLockEnabled': appLockEnabled,
+    'appLockDelayMinutes': appLockDelayMinutes,
     'libraryFilterMangasCompletedType': libraryFilterMangasCompletedType,
     'libraryFilterAnimeCompletedType': libraryFilterAnimeCompletedType,
     'libraryFilterNovelCompletedType': libraryFilterNovelCompletedType,
