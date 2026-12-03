@@ -13,8 +13,8 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   go_router: ^18.0.1
-  flutter_riverpod: ^3.1.0
-  riverpod_annotation: ^4.0.0
+  flutter_riverpod: 3.1.0
+  riverpod_annotation: 4.0.0
   html: 0.15.6
   collection: ^1.19.1
   font_awesome_flutter: ^11.0.0
@@ -31,9 +31,9 @@ dependencies:
   permission_handler: ^12.0.1
   flutter_inappwebview:
     git:
-      url: https://github.com/kodjodevf/flutter_inappwebview.git
+      url: https://github.com/mangayomi-forked/flutter_inappwebview.git
       path: flutter_inappwebview
-      ref: master
+      ref: d4921f953ef75bdc21de6aed498a3badab696aa6
   draggable_menu: ^4.4.1
   isar_community: ^3.3.2
   isar_community_flutter_libs: ^3.3.2
@@ -50,15 +50,15 @@ dependencies:
   encrypt: ^5.0.3
   media_kit:
     git:
-      url: https://github.com/kodjodevf/media-kit.git
+      url: https://github.com/mangayomi-forked/media-kit.git
       path: media_kit
   media_kit_video:
     git:
-      url: https://github.com/kodjodevf/media-kit.git
+      url: https://github.com/mangayomi-forked/media-kit.git
       path: media_kit_video
   media_kit_libs_video:
     git:
-      url: https://github.com/kodjodevf/media-kit.git
+      url: https://github.com/mangayomi-forked/media-kit.git
       path: libs/universal/media_kit_libs_video
   crypto: ^3.0.7
   cupertino_icons: ^1.0.9
@@ -69,8 +69,8 @@ dependencies:
   js_packer: ^0.0.6
   flutter_qjs:
     git:
-      url: https://github.com/kodjodevf/flutter_qjs.git
-      ref: main
+      url: https://github.com/mangayomi-forked/flutter_qjs.git
+      ref: b64d2e3a8b2bf3b32ab4c3acef34a11636d5b87f
   http: ^1.6.0
   re_editor: ^0.10.0
   re_highlight: ^0.0.3
@@ -84,9 +84,9 @@ dependencies:
   freezed_annotation: ^3.0.0
   desktop_webview_window:
     git:
-      url: https://github.com/kodjodevf/desktop_webview_window.git
+      url: https://github.com/mangayomi-forked/desktop_webview_window.git
       path: packages/desktop_webview_window
-      ref: main
+      ref: 81653aaaa923da75d943513c67f693ccbabeba09
   screen_brightness: ^2.1.1
   flutter_html: ^3.0.0
   convert: ^3.1.2
@@ -101,14 +101,14 @@ dependencies:
   d4rt: ^0.2.4
   flutter_discord_rpc_fork:
     git:
-      url: https://github.com/kodjodevf/flutter-discord-rpc.git
-      ref: update_frb
+      url: https://github.com/mangayomi-forked/flutter-discord-rpc.git
+      ref: 6b9771302cfa2893bb02fc5da8f3a3fd6b8444dc
   table_calendar: ^3.2.0
   local_auth: ^3.0.1
   wakelock_plus: ^1.7.0
   m_extension_server:
     git:
-      url: https://github.com/kodjodevf/m_extension_server.git
+      url: https://github.com/mangayomi-forked/m_extension_server.git
   flutter_tts: ^4.2.5
   code_assets: ^2.0.0
   hooks: ^2.2.0
@@ -123,31 +123,32 @@ dependency_overrides:
   flutter_web_auth_2:
     git:
       url: https://github.com/ThexXTURBOXx/flutter_web_auth_2.git
-      ref: 3.x-without-v1
+      ref: 48682f19576001e50104a602d891343850adb67f
       path: flutter_web_auth_2
   package_info_plus:
     git:
-      url: https://github.com/kodjodevf/plus_plugins.git
+      url: https://github.com/mangayomi-forked/plus_plugins.git
       path: packages/package_info_plus/package_info_plus
-      ref: main
+      ref: 9a4db3e93f55dbf0713d3ca23f43985873d15f3a
   device_info_plus:
     git:
-      url: https://github.com/kodjodevf/plus_plugins.git
+      url: https://github.com/mangayomi-forked/plus_plugins.git
       path: packages/device_info_plus/device_info_plus
-      ref: main
+      ref: 9a4db3e93f55dbf0713d3ca23f43985873d15f3a
 
+# The two code generators cannot resolve against this Flutter's test_api: the
+# lock the project shipped was made one SDK patch earlier. Every generated file
+# is committed, so the app builds and analyzes without them. Regenerating code
+# needs that older SDK, which is a separate task.
 dev_dependencies:
   flutter_test:
     sdk: flutter
   build_runner: ^2.4.11
-  riverpod_generator: ^4.0.0
+  # riverpod_generator
   flutter_launcher_icons: ^0.14.3
-  isar_community_generator:
-    git:
-      url: https://github.com/kodjodevf/isar-community-generator.git
-      ref: v3
+  # isar_community_generator
   flutter_lints: ^6.0.0
-  freezed: ^3.0.0
+  freezed: ^4.0.3
   inno_bundle: ^0.9.0
   protoc_plugin: ^23.0.0
   # hive_generator:
@@ -188,9 +189,9 @@ inno_bundle:
   id: 6CB26FFA-E72B-42C3-91E8-594940031CA2
   publisher: mangayomi-forked
   name: Mangayomi Forked
-  url: https://github.com/kodjodevf/mangayomi/
-  support_url: https://github.com/kodjodevf/mangayomi/
-  updates_url: https://github.com/kodjodevf/mangayomi/releases/
+  url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/
+  support_url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/
+  updates_url: https://github.com/mangayomi-forked/mangayomi-forked-legacy/releases/
   languages:
     - english
     - french
