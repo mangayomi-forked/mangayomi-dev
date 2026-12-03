@@ -3652,8 +3652,58 @@ class AppLocalizationsHi extends AppLocalizations {
   String get anime_only_beta => 'Anime only (beta)';
 
   @override
+  String get anime_only_browse_subtitle =>
+      'Hide manga & novel across the app. Turn off to show everything.';
+
+  @override
+  String get anime_only_nav_subtitle =>
+      'Hide the manga & novel libraries (on by default on TV)';
+
+  @override
   String get tv_home_beta => 'TV home (beta)';
 
   @override
   String get tv_player_beta => 'TV player (beta)';
+
+  @override
+  String get tv_player_beta_subtitle =>
+      'On: dedicated TV player.  Off: original (desktop) player.';
+
+  @override
+  String get open_source_licenses => 'Open source licenses';
+
+  @override
+  String get open_source_licenses_subtitle =>
+      'Every package the app ships with, and its license';
+
+  @override
+  String get open_source_licenses_intro =>
+      'Every package the app ships with, and the license text that covers it.';
+
+  @override
+  String get no_licenses_found => 'No licenses found';
+
+  @override
+  String get lock_after => 'Lock after';
+
+  @override
+  String get lock_immediately => 'Immediately';
+
+  @override
+  String get lock_on_launch_only => 'Only when the app starts';
+
+  @override
+  String lock_after_minutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboarding_language_body =>
+      'The rest of the app, and the questions after this one, will be in this language. You can change it later under More.';
 }

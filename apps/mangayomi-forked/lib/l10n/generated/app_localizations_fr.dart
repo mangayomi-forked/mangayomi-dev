@@ -3706,8 +3706,58 @@ class AppLocalizationsFr extends AppLocalizations {
   String get anime_only_beta => 'Anime uniquement (bêta)';
 
   @override
+  String get anime_only_browse_subtitle =>
+      'Masque mangas et romans dans toute l\'application. Désactivez pour tout afficher.';
+
+  @override
+  String get anime_only_nav_subtitle =>
+      'Masque les bibliothèques mangas et romans (activé par défaut sur TV)';
+
+  @override
   String get tv_home_beta => 'Accueil TV (bêta)';
 
   @override
   String get tv_player_beta => 'Lecteur TV (bêta)';
+
+  @override
+  String get tv_player_beta_subtitle =>
+      'Activé : lecteur TV dédié.  Désactivé : lecteur d\'origine (bureau).';
+
+  @override
+  String get open_source_licenses => 'Licences open source';
+
+  @override
+  String get open_source_licenses_subtitle =>
+      'Tous les paquets livrés avec l\'application, et leur licence';
+
+  @override
+  String get open_source_licenses_intro =>
+      'Tous les paquets livrés avec l\'application, et le texte de licence qui les couvre.';
+
+  @override
+  String get no_licenses_found => 'Aucune licence trouvée';
+
+  @override
+  String get lock_after => 'Verrouiller après';
+
+  @override
+  String get lock_immediately => 'Immédiatement';
+
+  @override
+  String get lock_on_launch_only => 'Uniquement au démarrage de l\'application';
+
+  @override
+  String lock_after_minutes(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: '$minutes minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get onboarding_language_body =>
+      'Le reste de l\'application, et les questions suivantes, seront dans cette langue. Vous pourrez la changer plus tard dans Plus.';
 }

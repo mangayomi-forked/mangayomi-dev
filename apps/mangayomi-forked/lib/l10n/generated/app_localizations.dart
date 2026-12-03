@@ -6553,6 +6553,18 @@ abstract class AppLocalizations {
   /// **'Anime only (beta)'**
   String get anime_only_beta;
 
+  /// No description provided for @anime_only_browse_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide manga & novel across the app. Turn off to show everything.'**
+  String get anime_only_browse_subtitle;
+
+  /// No description provided for @anime_only_nav_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the manga & novel libraries (on by default on TV)'**
+  String get anime_only_nav_subtitle;
+
   /// No description provided for @tv_home_beta.
   ///
   /// In en, this message translates to:
@@ -6564,6 +6576,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'TV player (beta)'**
   String get tv_player_beta;
+
+  /// No description provided for @tv_player_beta_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On: dedicated TV player.  Off: original (desktop) player.'**
+  String get tv_player_beta_subtitle;
+
+  /// No description provided for @open_source_licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get open_source_licenses;
+
+  /// No description provided for @open_source_licenses_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Every package the app ships with, and its license'**
+  String get open_source_licenses_subtitle;
+
+  /// No description provided for @open_source_licenses_intro.
+  ///
+  /// In en, this message translates to:
+  /// **'Every package the app ships with, and the license text that covers it.'**
+  String get open_source_licenses_intro;
+
+  /// No description provided for @no_licenses_found.
+  ///
+  /// In en, this message translates to:
+  /// **'No licenses found'**
+  String get no_licenses_found;
+
+  /// No description provided for @lock_after.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock after'**
+  String get lock_after;
+
+  /// No description provided for @lock_immediately.
+  ///
+  /// In en, this message translates to:
+  /// **'Immediately'**
+  String get lock_immediately;
+
+  /// No description provided for @lock_on_launch_only.
+  ///
+  /// In en, this message translates to:
+  /// **'Only when the app starts'**
+  String get lock_on_launch_only;
+
+  /// No description provided for @lock_after_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
+  String lock_after_minutes(int minutes);
+
+  /// No description provided for @onboarding_language_body.
+  ///
+  /// In en, this message translates to:
+  /// **'The rest of the app, and the questions after this one, will be in this language. You can change it later under More.'**
+  String get onboarding_language_body;
 }
 
 class _AppLocalizationsDelegate
