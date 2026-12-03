@@ -727,6 +727,21 @@ const SettingsSchema = CollectionSchema(
       name: r'libraryShowNumbersOfItems',
       type: IsarType.bool,
     ),
+    r'libraryUpdateSkipCompleted': PropertySchema(
+      id: 220,
+      name: r'libraryUpdateSkipCompleted',
+      type: IsarType.bool,
+    ),
+    r'libraryUpdateSkipNotStarted': PropertySchema(
+      id: 221,
+      name: r'libraryUpdateSkipNotStarted',
+      type: IsarType.bool,
+    ),
+    r'libraryUpdateSkipUnread': PropertySchema(
+      id: 222,
+      name: r'libraryUpdateSkipUnread',
+      type: IsarType.bool,
+    ),
     r'localFolders': PropertySchema(
       id: 136,
       name: r'localFolders',
@@ -2138,6 +2153,9 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeBool(offsets[220], object.libraryUpdateSkipCompleted);
+  writer.writeBool(offsets[221], object.libraryUpdateSkipNotStarted);
+  writer.writeBool(offsets[222], object.libraryUpdateSkipUnread);
 }
 
 Settings _settingsDeserialize(
@@ -2495,6 +2513,9 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[220]),
+    libraryUpdateSkipNotStarted: reader.readBoolOrNull(offsets[221]),
+    libraryUpdateSkipUnread: reader.readBoolOrNull(offsets[222]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3156,6 +3177,12 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongOrNull(offset)) as P;
     case 219:
       return (reader.readLongOrNull(offset)) as P;
+    case 220:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 221:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 222:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

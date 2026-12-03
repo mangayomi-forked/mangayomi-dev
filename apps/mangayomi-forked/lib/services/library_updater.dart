@@ -10,8 +10,11 @@ import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/utils/log/logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi/repositories/category_repository.dart';
+import 'package:mangayomi/repositories/chapter_repository.dart';
 import 'package:mangayomi/repositories/manga_repository.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi/services/library_update_rules.dart';
 import 'package:mangayomi/services/update_errors_provider.dart';
 
 /// Tracks whether a library update is running and lets the UI request its
@@ -54,12 +57,17 @@ final libraryUpdateProvider =
 /// Returns the entries that failed. Honours the Stop button: the caller has
 /// already marked the run as started, and this checks for a cancellation
 /// between entries.
+///
+/// Entries the update restrictions leave out are dropped first; with
+/// [wholeLibrary], so are those in a category set to skip updates.
 Future<List<UpdateError>> _runUpdate({
   required WidgetRef ref,
   required List<Manga> mangaList,
   required String itemtype,
+  bool wholeLibrary = false,
   void Function(int done, int failed, int total)? onProgress,
 }) async {
+  mangaList = filterForUpdate(mangaList, wholeLibrary: wholeLibrary);
   final failures = <UpdateError>[];
   for (var i = 0; i < mangaList.length; i++) {
     // Stop early if the user pressed Stop.
@@ -94,6 +102,7 @@ Future<void> updateLibrary({
   required BuildContext context,
   required List<Manga> mangaList,
   required ItemType itemType,
+  bool wholeLibrary = false,
 }) async {
   final itemtype = itemType.name[0].toUpperCase() + itemType.name.substring(1);
   AppLogger.log("Starting $itemtype library update...");
@@ -116,6 +125,7 @@ Future<void> updateLibrary({
     ref: ref,
     mangaList: mangaList,
     itemtype: itemtype,
+    wholeLibrary: wholeLibrary,
     onProgress: (done, failed, total) {
       if (!context.mounted) return;
       botToast(
@@ -255,6 +265,7 @@ Future<void> autoUpdateLibraryIfDue(WidgetRef ref) async {
       ref: ref,
       mangaList: entries,
       itemtype: "Library",
+      wholeLibrary: true,
     );
     ref.read(updateErrorsProvider.notifier).set(failures);
     AppLogger.log(
@@ -264,4 +275,27 @@ Future<void> autoUpdateLibraryIfDue(WidgetRef ref) async {
   } finally {
     ref.read(libraryUpdateProvider.notifier).end();
   }
+}
+
+/// [mangaList] without the entries the update restrictions leave out; with
+/// [wholeLibrary], also without those in a category set to skip updates.
+List<Manga> filterForUpdate(
+  List<Manga> mangaList, {
+  bool wholeLibrary = false,
+}) {
+  final rules = LibraryUpdateRules.fromSettings(
+    settingsRepository.current,
+    skippedCategoryIds: wholeLibrary
+        ? {
+            for (final category in categoryRepository.getAll())
+              if (category.shouldUpdate == false) category.id!,
+          }
+        : const {},
+  );
+  if (rules.isEmpty) return mangaList;
+  return [
+    for (final manga in mangaList)
+      if (rules.allows(manga, chapterRepository.getAllByMangaId(manga.id)))
+        manga,
+  ];
 }

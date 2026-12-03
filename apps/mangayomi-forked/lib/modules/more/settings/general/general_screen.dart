@@ -7,6 +7,7 @@ import 'package:mangayomi/models/settings.dart';
 import 'package:mangayomi/modules/more/providers/algorithm_weights_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/general_state_provider.dart';
+import 'package:mangayomi/modules/more/settings/general/providers/library_update_restrictions_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/modules/more/settings/general/providers/doh_provider_notifier.dart';
 import 'package:mangayomi/services/http/doh/doh_custom_store.dart';
@@ -101,6 +102,14 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
                     .read(autoLibraryUpdateWifiOnlyStateProvider.notifier)
                     .set(value),
               ),
+            ListTile(
+              onTap: () => _showUpdateRestrictionsDialog(context, ref),
+              title: const Text('Skip in library updates'),
+              subtitle: Text(
+                _updateRestrictionsLabel(context),
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+            ),
             ExpansionTile(
               title: Text(l10n.dns_over_https),
               initiallyExpanded: doHState.enabled,
@@ -578,6 +587,78 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
       168 => l10n.auto_library_update_weekly,
       _ => l10n.auto_library_update_never,
     };
+  }
+
+  String _updateRestrictionsLabel(BuildContext context) {
+    final l10n = l10nLocalizations(context)!;
+    final picked = ref.watch(libraryUpdateRestrictionsProvider);
+    final labels = [
+      if (picked.completed) l10n.completed,
+      if (picked.unread) l10n.unread,
+      if (picked.notStarted) l10n.not_started,
+    ];
+    return labels.isEmpty ? 'None' : labels.join(', ');
+  }
+
+  /// The three restrictions library updates honour, picked together.
+  Future<void> _showUpdateRestrictionsDialog(
+    BuildContext context,
+    WidgetRef ref,
+  ) async {
+    final l10n = l10nLocalizations(context)!;
+    var value = ref.read(libraryUpdateRestrictionsProvider);
+    LibraryUpdateRestrictions update(
+      bool? completed,
+      bool? unread,
+      bool? notStarted,
+    ) => LibraryUpdateRestrictions(
+      completed: completed ?? value.completed,
+      unread: unread ?? value.unread,
+      notStarted: notStarted ?? value.notStarted,
+    );
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Skip in library updates'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CheckboxListTile(
+                value: value.completed,
+                title: Text(l10n.completed),
+                onChanged: (v) =>
+                    setDialogState(() => value = update(v, null, null)),
+              ),
+              CheckboxListTile(
+                value: value.unread,
+                title: Text(l10n.unread),
+                onChanged: (v) =>
+                    setDialogState(() => value = update(null, v, null)),
+              ),
+              CheckboxListTile(
+                value: value.notStarted,
+                title: Text(l10n.not_started),
+                onChanged: (v) =>
+                    setDialogState(() => value = update(null, null, v)),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.ok),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) return;
+    ref.read(libraryUpdateRestrictionsProvider.notifier).set(value);
   }
 
   void _showAutoLibraryUpdateDialog(
