@@ -101,10 +101,13 @@ mixin ReaderMemoryManagement {
   }
 
   /// Disposes the preload manager and clears all cached data.
-  Future<void> disposePreloadManager() async {
+  ///
+  /// [ownChapter]'s pages release their decoded pixels; the preloaded
+  /// chapters' pages keep theirs for the reader replacing this one.
+  Future<void> disposePreloadManager({Chapter? ownChapter}) async {
     if (!_isPreloadManagerInitialized) return;
 
-    await _preloadManager.dispose();
+    await _preloadManager.dispose(ownChapter: ownChapter);
     _isPreloadManagerInitialized = false;
 
     if (kDebugMode) {

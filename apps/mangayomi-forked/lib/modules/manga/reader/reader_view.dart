@@ -231,7 +231,7 @@ class _MangaChapterPageGalleryState
       controller.dispose();
     }
     _pageControllers.clear();
-    disposePreloadManager();
+    disposePreloadManager(ownChapter: chapter);
     _readerController.keepAliveLink?.close();
     WakelockPlus.disable();
     super.dispose();

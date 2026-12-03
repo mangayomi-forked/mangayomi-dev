@@ -404,9 +404,18 @@ class ChapterPreloadManager {
   }
 
   /// Disposes of all resources.
-  Future<void> dispose() async {
+  ///
+  /// Only [ownChapter]'s pages release their decoded pixels. The preloaded
+  /// chapters' pages are shared with the reader replacing this one on a
+  /// chapter switch, so dropping them here would make it decode them again;
+  /// the decoded image budget releases them when memory runs short.
+  Future<void> dispose({Chapter? ownChapter}) async {
+    final ownId = ownChapter == null ? null : _getChapterIdentifier(ownChapter);
     // Clear pages
     for (final page in _pages) {
+      if (ownId != null && _getChapterIdentifier(page.chapter) != ownId) {
+        continue;
+      }
       page.decodedImage?.dispose();
       page.decodedImage = null;
       page.resolvedFilePath = null;
