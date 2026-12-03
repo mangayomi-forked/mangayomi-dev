@@ -1805,7 +1805,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
           valueBuilder: (context) => ValueListenableBuilder<int?>(
             valueListenable: _currentChapterMark,
             builder: (context, i, _) => Text(
-              i != null ? _chapterMarks.value[i].$1 : '',
+              chapterMarkAt(i)?.$1 ?? '',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -2206,13 +2206,20 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
   int get _chaptersSectionIndex => 4;
   int get _speedSectionIndex => _chapterMarks.value.isNotEmpty ? 5 : 4;
 
+  /// The mark at [index], or null when the marks no longer have one there:
+  /// the next video's list can be empty or shorter while the index stays.
+  (String, int)? chapterMarkAt(int? index) {
+    final marks = _chapterMarks.value;
+    if (index == null || index < 0 || index >= marks.length) return null;
+    return marks[index];
+  }
+
   Widget _chapterMarkWidget({bool iconOnly = false}) {
     return ValueListenableBuilder(
       valueListenable: _currentChapterMark,
       builder: (context, value, child) {
-        if (value == null) return const SizedBox.shrink();
-
-        final chapter = _chapterMarks.value[value];
+        final chapter = chapterMarkAt(value);
+        if (chapter == null) return const SizedBox.shrink();
         final label =
             "${chapter.$1} - ${Duration(milliseconds: chapter.$2).label()}";
         void onPressed() =>
