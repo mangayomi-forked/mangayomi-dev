@@ -8,18 +8,20 @@ void main() {
     expect(toMpvColor(0, 0, 0, 0), '#00000000');
   });
 
-  test('unset settings fall back to the default style', () {
-    // A row saved before these fields existed reads every one back as null.
+  test('unset settings fall back to mpv\'s default style', () {
+    // A row saved before these fields existed reads every one back as null,
+    // and with the ASS override off the player leaves the look to mpv.
     final style = mpvSubtitleStyle(PlayerSubtitleSettings.fromJson({}));
 
     expect(style, {
-      'sub-font-size': '45',
-      'sub-bold': 'yes',
+      'sub-font-size': '55',
+      'sub-bold': 'no',
       'sub-italic': 'no',
       'sub-color': '#FFFFFFFF',
       'sub-border-color': '#FF000000',
       'sub-back-color': '#00000000',
-      'sub-ass-override': 'scale',
+      'sub-ass-override': 'yes',
+      'sub-ass-justify': 'no',
     });
   });
 
@@ -37,6 +39,6 @@ void main() {
 
     expect(options, containsPair('sub-border-size', '3'));
     expect(options, containsPair('sub-pos', '100'));
-    expect(options, containsPair('sub-font-size', '45'));
+    expect(options, containsPair('sub-font-size', '55'));
   });
 }
