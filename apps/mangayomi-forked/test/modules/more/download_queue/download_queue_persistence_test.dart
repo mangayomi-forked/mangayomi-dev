@@ -13,6 +13,7 @@ import 'package:mangayomi/models/source.dart';
 import 'package:mangayomi/modules/manga/download/providers/download_provider.dart';
 import 'package:mangayomi/repositories/db_write_queue.dart';
 import 'package:mangayomi/repositories/download_repository.dart';
+import 'package:mangayomi/services/download_manager/download_queue_order.dart';
 
 void main() {
   late Directory databaseDirectory;
@@ -115,5 +116,23 @@ void main() {
     await downloadRepository.enqueue(chapter);
     expect(downloadRepository.getById(1)?.isDownload, true);
     expect(downloadRepository.getById(1)?.succeeded, 100);
+  });
+
+  test('moves a download or a whole series to the top or the bottom', () {
+    // Series A: 1, 3, 5. Series B: 2, 4.
+    final ids = [1, 2, 3, 4, 5];
+    bool seriesA(int id) => id.isOdd;
+    expect(DownloadQueueOrder.move(ids, (id) => id == 4, toTop: true), [
+      4, 1, 2, 3, 5, //
+    ]);
+    expect(DownloadQueueOrder.move(ids, (id) => id == 1, toTop: false), [
+      2, 3, 4, 5, 1, //
+    ]);
+    expect(DownloadQueueOrder.move(ids, seriesA, toTop: true), [
+      1, 3, 5, 2, 4, //
+    ]);
+    expect(DownloadQueueOrder.move(ids, seriesA, toTop: false), [
+      2, 4, 1, 3, 5, //
+    ]);
   });
 }
