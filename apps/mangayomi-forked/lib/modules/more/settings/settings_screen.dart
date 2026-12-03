@@ -32,22 +32,22 @@ class SettingsScreen extends StatelessWidget {
               icon: Icons.color_lens_rounded,
               onTap: () => context.push('/appearance'),
             ),
-            // Reader is manga/novel-only — hide it on the anime-only layout.
+            // The readers and the player follow the libraries shown: one that
+            // is hidden takes its settings with it. The anime-only TV layout
+            // drops the readers and keeps the player (#1069).
             Consumer(
               builder: (context, ref, _) {
-                if (ref.watch(animeOnlyTvModeProvider)) {
-                  return const SizedBox.shrink();
-                }
+                final animeOnly = ref.watch(animeOnlyTvModeProvider);
                 final hiddenItems = ref.read(hideItemsStateProvider);
                 return Column(
                   children: [
-                    if (!hiddenItems.contains("/MangaLibrary"))
+                    if (!animeOnly && !hiddenItems.contains("/MangaLibrary"))
                       ListTileWidget(
                         title: l10n.reader,
                         icon: Icons.chrome_reader_mode_rounded,
                         onTap: () => context.push('/readerMode'),
                       ),
-                    if (!hiddenItems.contains("/NovelLibrary"))
+                    if (!animeOnly && !hiddenItems.contains("/NovelLibrary"))
                       ListTileWidget(
                         title: '${l10n.novel} ${l10n.reader}',
                         icon: Icons.menu_book_rounded,
