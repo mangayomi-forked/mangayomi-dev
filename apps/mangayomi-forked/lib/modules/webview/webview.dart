@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:desktop_webview_window/desktop_webview_window.dart';
@@ -108,7 +109,32 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
       ua = null;
     }
     if (Platform.isLinux) {
-      _desktopWebview = await WebviewWindow.create();
+      // The plugin's own title bar is a second Flutter engine, and tearing it
+      // down when the window closes crashes the app, so it is turned off here
+      // and the in-app toolbar above drives the window instead. Opened as a
+      // child of this window and centred on it, so size it to cover the area
+      // below the toolbar.
+      final size = MediaQuery.sizeOf(context);
+      _desktopWebview = await WebviewWindow.create(
+        configuration: CreateConfiguration(
+          title: widget.title,
+          titleBarHeight: 0,
+          windowWidth: (size.width - 64).round(),
+          windowHeight: (size.height - 180).round(),
+        ),
+      );
+      final navigating = _desktopWebview!.isNavigating;
+      navigating.addListener(() {
+        if (mounted) setState(() => _progress = navigating.value ? 0 : 1);
+      });
+      _desktopWebview!.setOnHistoryChangedCallback((canGoBack, canGoForward) {
+        if (mounted) {
+          setState(() {
+            _canGoback = canGoBack;
+            _canGoForward = canGoForward;
+          });
+        }
+      });
 
       _cookieTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
         try {
@@ -121,7 +147,19 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
           final cookie = cookieList
               .map((e) => "${e.name}=${e.value}")
               .join(";");
-          await MClient.setCookie(_url, ua, null, cookie: cookie);
+          // Cookies are stored for the URL the source will fetch, not for
+          // wherever the window has navigated to since.
+          await MClient.setCookie(widget.url, ua, null, cookie: cookie);
+          // location.href is the main frame's URL; the plugin's URL requests
+          // also include iframes (ads, captchas). Results come back
+          // JSON-encoded on Linux, quotes included.
+          final href = await _desktopWebview!.evaluateJavaScript(
+            "location.href",
+          );
+          final url = href == null ? null : jsonDecode(href) as String;
+          if (mounted && url != null && url != 'about:blank' && url != _url) {
+            setState(() => _url = url);
+          }
         } catch (_) {}
       });
       _desktopWebview!
@@ -336,7 +374,10 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
                 ),
               ),
               _progress < 1.0
-                  ? LinearProgressIndicator(value: _progress)
+                  // The Linux webview only says whether it is loading.
+                  ? LinearProgressIndicator(
+                      value: Platform.isLinux ? null : _progress,
+                    )
                   : Container(),
               if (isNotWebviewWindow)
                 Expanded(
