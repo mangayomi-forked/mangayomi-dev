@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
+import 'package:mangayomi/l10n/app_delegates.dart';
 import 'package:mangayomi/l10n/generated/app_localizations.dart';
 import 'package:mangayomi/main.dart' as app;
 import 'package:mangayomi/models/manga.dart';
@@ -72,7 +73,7 @@ void main() {
           ).overrideWith((ref) async {}),
         ],
         child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: ExtensionScreen(query: '', itemType: itemType),
@@ -80,7 +81,10 @@ void main() {
         ),
       ),
     );
-    await tester.pumpAndSettle();
+    // A row carries a cover image, whose loading spinner never finishes in a
+    // test, so the tree never settles. Pump a bounded number of frames instead.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
   }
 
   testWidgets('lists what the repository offers', (tester) async {
