@@ -74,7 +74,9 @@ import 'package:share_plus/share_plus.dart';
 import 'package:mangayomi/modules/anime/utils/always_on_top.dart';
 import 'package:mangayomi/modules/anime/utils/mpv_subtitle_options.dart';
 import 'package:mangayomi/modules/anime/utils/player_labels.dart';
+import 'package:mangayomi/modules/anime/utils/video_filters.dart';
 import 'package:mangayomi/modules/anime/widgets/player_shortcut_pills.dart';
+import 'package:mangayomi/modules/anime/widgets/video_filters_section.dart';
 import 'package:mangayomi/modules/widgets/image_actions_sheet.dart';
 
 class AnimePlayerView extends riv.ConsumerStatefulWidget {
@@ -293,6 +295,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
         if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
         "volume-max": "${volumeBoostCap + 100}",
+        ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
         if (audioChannel != AudioChannel.reverseStereo)
           "audio-channels": audioChannel.mpvName,
         if (audioChannel == AudioChannel.reverseStereo)
@@ -1820,6 +1823,14 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
           builder: (context, v, _) => Text('${v}x'),
         ),
         contentBuilder: (context) => _speedSectionWidget(context),
+      ),
+      SettingsEntry(
+        label: 'Video filters',
+        icon: Icons.tune,
+        contentBuilder: (context) => VideoFiltersSection(
+          onApply: (filter, value) => (_player.platform as NativePlayer)
+              .setProperty(filter.mpvProperty, '$value'),
+        ),
       ),
       SettingsEntry(
         label: context.l10n.video_fit,

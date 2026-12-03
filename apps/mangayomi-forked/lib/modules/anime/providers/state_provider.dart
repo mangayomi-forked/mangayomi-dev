@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/models/settings.dart';
+import 'package:mangayomi/modules/anime/utils/video_filters.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'state_provider.g.dart';
@@ -136,3 +137,24 @@ final overrideAssSubtitlesStateProvider = Provider<bool>((ref) {
   return ref.watch(subtitleSettingsStateProvider).overrideAssSubtitles ?? false;
 });
 
+/// The player's picture adjustments, kept from one episode to the next.
+final videoFiltersStateProvider =
+    NotifierProvider<VideoFiltersNotifier, Map<VideoFilter, int>>(
+      VideoFiltersNotifier.new,
+    );
+
+class VideoFiltersNotifier extends Notifier<Map<VideoFilter, int>> {
+  static final _none = {for (final filter in VideoFilter.values) filter: 0};
+
+  @override
+  Map<VideoFilter, int> build() => _none;
+
+  void set(VideoFilter filter, int value) {
+    state = {
+      ...state,
+      filter: value.clamp(VideoFilter.min, VideoFilter.max),
+    };
+  }
+
+  void reset() => state = _none;
+}
