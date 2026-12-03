@@ -158,9 +158,12 @@ final audioDelayStateProvider = NotifierProvider<AudioDelayNotifier, int>(
 
 class AudioDelayNotifier extends Notifier<int> {
   @override
-  int build() => 0;
+  int build() => settingsRepository.current.audioDelayMs ?? 0;
 
-  void set(int value) => state = value;
+  void set(int value) {
+    state = value;
+    settingsRepository.update((s) => s.audioDelayMs = value);
+  }
 }
 
 /// The player's picture adjustments, kept from one episode to the next.
