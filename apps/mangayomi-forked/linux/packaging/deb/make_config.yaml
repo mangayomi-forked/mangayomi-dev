@@ -1,4 +1,4 @@
-display_name: Mangayomi
+display_name: Mangayomi Forked
 
 package_name: mangayomi
 
@@ -22,10 +22,10 @@ dependencies:
 essential: false
 
 postinstall_scripts:
-  - echo "Installed Mangayomi successfully"
+  - echo "Installed Mangayomi Forked successfully"
   
 postuninstall_scripts:
-  - echo "Uninstalled Mangayomi successfully"
+  - echo "Uninstalled Mangayomi Forked successfully"
 icon: assets/app_icons/icon-red.png
 
 keywords:

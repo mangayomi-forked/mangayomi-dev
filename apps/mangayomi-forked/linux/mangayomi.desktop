@@ -1,6 +1,6 @@
 [Desktop Entry]
 Type=Application
-Name=Mangayomi
+Name=Mangayomi Forked
 Icon=mangayomi
 Exec=/usr/bin/mangayomi
 Categories=AudioVideo;
