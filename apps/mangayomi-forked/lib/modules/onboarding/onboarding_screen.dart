@@ -17,6 +17,7 @@ import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_pr
 import 'package:mangayomi/modules/onboarding/providers/onboarding_state_provider.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi/modules/widgets/tv_pill.dart';
+import 'package:mangayomi/utils/error_toast.dart';
 import 'package:mangayomi/utils/local_directory_access.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/providers/storage_provider.dart';
@@ -113,7 +114,11 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
       ? {ItemType.anime}
       : {...ItemType.values};
   bool _mergeLibraries = false;
-  ItemType _repoType = ItemType.manga;
+
+  /// The library the repository is filed under: the first one read. A
+  /// television skips the library step that used to set it, and left it on
+  /// manga, so an anime repository added there went missing.
+  late ItemType _repoType = _chosen.first;
 
   bool _adding = false;
   String? _error;
@@ -488,9 +493,11 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
         _addedFor = _repoType;
         _controller.clear();
       });
-    } catch (e) {
+    } catch (e, stack) {
       // Whatever went wrong, the user's move is the same: check the address
-      // or the connection. A raw exception under a text field is noise.
+      // or the connection. A raw exception under a text field is noise, but
+      // it is recorded.
+      recordError(e, stack: stack, source: 'onboarding repository');
       setState(() => _error = l10n.onboarding_repo_failed);
     } finally {
       if (mounted) setState(() => _adding = false);
