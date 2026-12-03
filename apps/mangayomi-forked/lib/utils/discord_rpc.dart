@@ -26,15 +26,11 @@ class DiscordRPC {
 
   /// Instance of the current RPC activity
   final RpcActivity activity = RpcActivity(
-    assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi"),
+    assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
     buttons: [
       const RPCButton(
-        label: "Get Mangayomi",
-        url: "https://github.com/kodjodevf/mangayomi",
-      ),
-      const RPCButton(
-        label: "Join us",
-        url: "https://discord.com/invite/EjfBuYahsP",
+        label: "Get Mangayomi Forked",
+        url: "https://github.com/mangayomi-forked/mangayomi-forked-legacy",
       ),
     ],
     details: "Idle",
@@ -78,7 +74,7 @@ class DiscordRPC {
     await updateActivity(
       details: "Idle",
       state: "-----",
-      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi"),
+      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
     );
   }
 
@@ -118,13 +114,13 @@ class DiscordRPC {
               smallImage: "app-icon",
               smallText: "Mangayomi",
             )
-          : const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi"),
+          : const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
     );
   }
 
   Future<void> showLargeImage() async {
     await updateActivity(
-      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi"),
+      assets: const RPCAssets(largeImage: "app-icon", largeText: "Mangayomi Forked"),
     );
   }
 
