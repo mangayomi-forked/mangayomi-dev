@@ -47,10 +47,12 @@ class TrackListile extends ConsumerWidget {
                     ref.read(tracksProvider(syncId: id).notifier).logout(),
               )
             : onTap,
-        title: Text(
-          text ?? trackInfos(id).$2,
-          style: TextStyle(fontSize: text != null ? 13 : null),
-        ),
+        // The tracker is always named: with only its logo to tell them apart,
+        // a series' sheet listed the same "Add tracking" once per tracker.
+        title: Text(trackInfos(id).$2),
+        subtitle: text != null
+            ? Text(text!, style: const TextStyle(fontSize: 13))
+            : null,
       ),
     );
   }
