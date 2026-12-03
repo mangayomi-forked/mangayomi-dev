@@ -1015,6 +1015,24 @@ class _MangaChapterPageGalleryState
     setState(() {
       preloadManager.splitPage(index, page1, page2);
     });
+
+    // The page before the one read may be built, and so split, ahead of time:
+    // move on so the page being read stays in view.
+    final current = _currentIndex;
+    if (current != null &&
+        !_isDoublePageActive &&
+        !_cachedReaderMode.isContinuous &&
+        index < current) {
+      final target = current + 1;
+      _currentIndex = target;
+      _currentPageViewIndex.value = target;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || _currentIndex != target) return;
+        if (_extendedController.hasClients) {
+          _extendedController.jumpToPage(target);
+        }
+      });
+    }
   }
 
   void _handlePageNavigation({required bool forward}) {
@@ -1385,8 +1403,11 @@ class _MangaChapterPageGalleryState
     }
   }
 
-  /// Warms Flutter's [ImageCache] and pre-resolves each page’s
-  /// local/archive file path in reading order before the widget tree renders.
+  /// Brings the next pages' files to the disk cache, in reading order, and
+  /// notes each page's file path before the widget tree renders.
+  ///
+  /// Nothing is decoded here: a page decodes once its widget is built, which
+  /// the paged view does for the page on either side of the one read.
   ///
   /// Instead of letting [ScrollablePositionedList] trigger many
   /// simultaneous network requests in arbitrary server-response order,

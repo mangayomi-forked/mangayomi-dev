@@ -171,6 +171,9 @@ class ReaderPageContent extends ConsumerWidget {
               controller: extendedController,
               scrollDirection: scrollDirection,
               reverse: isReverseHorizontal,
+              // Builds the spread on either side too, so it decodes while this
+              // one is read, as single pages do below.
+              allowImplicitScrolling: true,
               physics: isCurrentPageZoomed
                   ? const NeverScrollableScrollPhysics()
                   : const ClampingScrollPhysics(),
@@ -229,6 +232,11 @@ class ReaderPageContent extends ConsumerWidget {
               controller: extendedController,
               scrollDirection: scrollDirection,
               reverse: isReverseHorizontal,
+              // Builds the page on either side too. A page decodes once it is
+              // built, and the prefetch only brings its file to disk: built
+              // only as it slid into view, every page showed its loading
+              // ring, prefetched or not.
+              allowImplicitScrolling: true,
               physics: isCurrentPageZoomed
                   ? const NeverScrollableScrollPhysics()
                   : const ClampingScrollPhysics(),
