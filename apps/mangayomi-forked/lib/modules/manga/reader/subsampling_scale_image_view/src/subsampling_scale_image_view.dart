@@ -15,6 +15,7 @@ import 'package:mangayomi/utils/downloaded_page_file.dart';
 
 import 'coordinate_transformer.dart';
 import 'page_pan_forwarding.dart';
+import 'row_pan.dart';
 import 'ffi_image_decoder.dart';
 import 'subsampling_image_painter.dart';
 import 'tiling_engine.dart';
@@ -227,6 +228,57 @@ class SubsamplingScaleImageViewController extends ChangeNotifier {
     animateScaleAndCenter(
       s._scale,
       targetCenter,
+      duration: const Duration(milliseconds: 250),
+    );
+  }
+
+  /// Checks if the image can be panned up.
+  bool canPanUp() {
+    final s = _state;
+    if (s == null || !s._isInitialized) return false;
+    return -s._vTranslate.dy > 1.0;
+  }
+
+  /// Checks if the image can be panned down.
+  bool canPanDown() {
+    final s = _state;
+    final shown = _shownSize();
+    if (s == null || shown == null) return false;
+    return shown.height + s._vTranslate.dy - s._viewSize.height > 1.0;
+  }
+
+  /// The image's size on screen, as the view shows it (rotation applied).
+  ui.Size? _shownSize() {
+    final s = _state;
+    if (s == null || !s._isInitialized) return null;
+    final transformer = CoordinateTransformer(
+      scale: s._scale,
+      vTranslate: s._vTranslate,
+      rotation: s.widget.rotation,
+      sWidth: s._sWidth,
+      sHeight: s._sHeight,
+    );
+    return ui.Size(
+      transformer.effectiveSWidth * s._scale,
+      transformer.effectiveSHeight * s._scale,
+    );
+  }
+
+  /// Pans to the next row of the page, or the row above ([rowPanTarget]),
+  /// so a page taller than the screen is read row by row.
+  void panToRow({required bool down, required bool rightToLeft}) {
+    final s = _state;
+    final shown = _shownSize();
+    if (s == null || shown == null) return;
+    animateScaleAndTranslation(
+      s._scale,
+      rowPanTarget(
+        translation: s._vTranslate,
+        shown: shown,
+        view: s._viewSize,
+        down: down,
+        rightToLeft: rightToLeft,
+      ),
       duration: const Duration(milliseconds: 250),
     );
   }

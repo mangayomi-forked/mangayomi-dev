@@ -1083,6 +1083,15 @@ class _MangaChapterPageGalleryState
           }
         }
       }
+      // At the end of a row, the row below (or above) before the page turns,
+      // so the part of a tall page under the screen is not skipped.
+      if (forward ? controller.canPanDown() : controller.canPanUp()) {
+        controller.panToRow(
+          down: forward,
+          rightToLeft: _isReverseHorizontal,
+        );
+        return;
+      }
     }
 
     if (forward) {
