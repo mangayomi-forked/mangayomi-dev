@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:archive/archive_io.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/backup_encryption_password_dialog.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
@@ -45,7 +46,11 @@ Future<Map<String, dynamic>> decodeMangayomiBackup(
       // bytes - it doesn't verify/decrypt content (and so won't throw on a
       // wrong password) until the content is actually read, hence forcing
       // that access here rather than after returning.
-      final bytes = archive.files.first.content as List<int>;
+      final jsonFile = archive.files.where((f) => f.isFile).firstOrNull;
+      if (jsonFile == null) {
+        throw const FormatException('Empty backup archive');
+      }
+      final bytes = jsonFile.content as List<int>;
       final backup = jsonDecode(utf8.decode(bytes)) as Map<String, dynamic>;
 
       final embeddedPassword = backup['backupEncryptionPassword'] as String?;
