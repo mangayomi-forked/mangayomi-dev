@@ -974,6 +974,11 @@ const SettingsSchema = CollectionSchema(
       name: r'playerVideoFilters',
       type: IsarType.longList,
     ),
+    r'playerVideoFit': PropertySchema(
+      id: 233,
+      name: r'playerVideoFit',
+      type: IsarType.string,
+    ),
     r'pureBlackDarkMode': PropertySchema(
       id: 171,
       name: r'pureBlackDarkMode',
@@ -1883,6 +1888,12 @@ int _settingsEstimateSize(
       bytesCount += 3 + value.length * 8;
     }
   }
+  {
+    final value = object.playerVideoFit;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   return bytesCount;
 }
 
@@ -2232,6 +2243,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[217], object.webtoonDoubleTapZoomEnabled);
   writer.writeLong(offsets[218], object.webtoonSidePadding);
   writer.writeLong(offsets[219], object.zoomStartPosition);
+  writer.writeString(offsets[233], object.playerVideoFit);
   writer.writeLong(offsets[232], object.audioDelayMs);
   writer.writeLongList(offsets[231], object.playerVideoFilters);
   writer.writeLong(offsets[225], object.libraryLastCategoryIdAnime);
@@ -2606,6 +2618,7 @@ Settings _settingsDeserialize(
     webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[217]),
     webtoonSidePadding: reader.readLongOrNull(offsets[218]),
     zoomStartPosition: reader.readLongOrNull(offsets[219]),
+    playerVideoFit: reader.readStringOrNull(offsets[233]),
     audioDelayMs: reader.readLongOrNull(offsets[232]),
     playerVideoFilters: reader.readLongList(offsets[231]),
     libraryLastCategoryIdAnime: reader.readLongOrNull(offsets[225]),
@@ -3307,6 +3320,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readLongList(offset)) as P;
     case 232:
       return (reader.readLongOrNull(offset)) as P;
+    case 233:
+      return (reader.readStringOrNull(offset)) as P;
     case 239:
       return (reader.readStringOrNull(offset)) as P;
     default:
