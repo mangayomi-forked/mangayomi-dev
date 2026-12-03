@@ -44,6 +44,13 @@ Future<void> doBackUp(
       compressionLevel: compressionLevel,
     );
     if (context != null && context.mounted) {
+      // The share button outlives the dialog this context belongs to, so
+      // everything it needs is read before the dialog closes.
+      final l10n = context.l10n;
+      final box = context.findRenderObject() as RenderBox?;
+      final origin = box == null
+          ? null
+          : box.localToGlobal(Offset.zero) & box.size;
       Navigator.pop(context);
       BotToast.showNotification(
         animationDuration: const Duration(milliseconds: 200),
@@ -63,19 +70,16 @@ Future<void> doBackUp(
           alignment: Alignment.topLeft,
           child: ElevatedButton(
             onPressed: () {
-              final RenderBox? box = context.findRenderObject() as RenderBox?;
               shareOrCopy(
                 ShareParams(
                   files: [XFile(zipPath)],
                   subject: p.basename(zipPath),
-                  title: context.l10n.share_backup_file,
-                  sharePositionOrigin: box == null
-                      ? null
-                      : box.localToGlobal(Offset.zero) & box.size,
+                  title: l10n.share_backup_file,
+                  sharePositionOrigin: origin,
                 ),
               );
             },
-            child: Text(context.l10n.share),
+            child: Text(l10n.share),
           ),
         ),
         enableSlideOff: true,
