@@ -4,6 +4,7 @@ import 'package:mangayomi/modules/main_view/providers/tv_mode_provider.dart';
 import 'package:mangayomi/modules/more/settings/appearance/appearance_screen.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/utils/platform_utils.dart';
 
 class CustomNavigationSettings extends ConsumerStatefulWidget {
   const CustomNavigationSettings({super.key});
@@ -30,16 +31,17 @@ class _CustomNavigationSettingsState
             padding: const EdgeInsets.symmetric(vertical: 10),
             child: Column(
               children: [
-                SwitchListTile(
-                  value: ref.watch(animeOnlyTvModeProvider),
-                  title: Text(context.l10n.anime_only_tv_layout),
-                  subtitle: const Text(
-                    'Hide the manga & novel libraries (on by default on TV)',
+                if (isTv)
+                  SwitchListTile(
+                    value: ref.watch(animeOnlyTvModeProvider),
+                    title: Text(context.l10n.anime_only_tv_layout),
+                    subtitle: const Text(
+                      'Hide the manga & novel libraries (on by default on TV)',
+                    ),
+                    onChanged: (value) {
+                      ref.read(animeOnlyTvModeProvider.notifier).set(value);
+                    },
                   ),
-                  onChanged: (value) {
-                    ref.read(animeOnlyTvModeProvider.notifier).set(value);
-                  },
-                ),
                 SwitchListTile(
                   value: mergeLibraryNavMobile,
                   title: Text(context.l10n.merge_library_nav_mobile),
