@@ -7,6 +7,7 @@ import 'package:mangayomi/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/transition_view_vertical.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi/modules/manga/reader/utils/reader_motion.dart';
+import 'package:mangayomi/modules/manga/reader/utils/webtoon_scroll_physics.dart';
 import 'package:mangayomi/modules/manga/reader/utils/reader_page_index_math.dart';
 import 'package:mangayomi/models/settings.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -382,6 +383,8 @@ class _ImageViewWebtoonState extends ConsumerState<ImageViewWebtoon>
   }
 
   void _handleScaleEnd(ScaleEndDetails details) {
+    // A one-finger pan, not the end of a pinch or a double-tap-drag zoom.
+    final wasPanning = _previousPointerCount == 1 && !_isQuickScaling;
     _isQuickScaling = false;
 
     // 1. Rebound spring if zoomed out below 1.0
@@ -417,6 +420,20 @@ class _ImageViewWebtoonState extends ConsumerState<ImageViewWebtoon>
             Offset(targetDx, targetDy),
             duration: ReaderMotion.flingDuration,
           );
+        }
+
+        // The drag scrolled the strip once the page met its edge; the
+        // fling carries on the same way instead of stopping there.
+        if (wasPanning) {
+          final isVertical = widget.scrollDirection == Axis.vertical;
+          final stripVelocity = stripFlingVelocity(
+            offset: isVertical ? _offset.dy : _offset.dx,
+            maxOffset: isVertical ? maxDy : maxDx,
+            velocity: isVertical ? velocity.dy : velocity.dx,
+          );
+          if (stripVelocity != 0) {
+            glideStrip(widget.scrollController, stripVelocity);
+          }
         }
       }
     }
