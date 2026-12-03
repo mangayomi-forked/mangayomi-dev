@@ -12,6 +12,7 @@ import 'package:mangayomi/utils/platform_utils.dart';
 import 'package:mangayomi/modules/manga/reader/subsampling_scale_image_view/subsampling_scale_image_view.dart'
     as ssiv;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter/material.dart';
@@ -411,6 +412,10 @@ class _MangaChapterPageGalleryState
   bool _showNavigationOverlay = false;
   bool _isCurrentPageZoomed = false;
   final Map<int, PhotoViewController> _doublePageControllers = {};
+  /// The scale a double spread had before the wheel zoomed it, so zooming
+  /// back out stops there.
+  final Map<int, double> _doublePageBaseScale = {};
+  int _lastWheelTurn = 0;
   late final _panAnimator = DoublePagePanAnimator(this);
   static const _zoomNav = DoublePageZoomNavigation();
 
@@ -649,6 +654,7 @@ class _MangaChapterPageGalleryState
       onFullScreen: () => _setFullScreen(),
       onNextChapter: () => _goToChapter(true),
       onPreviousChapter: () => _goToChapter(false),
+      onPointerSignal: _onPointerSignal,
     ).wrapWithKeyboardListener(
       isReverseHorizontal: _isReverseHorizontal,
       focusNode: _keyboardFocusNode,
@@ -956,6 +962,71 @@ class _MangaChapterPageGalleryState
         ),
       ),
     );
+  }
+
+  /// The mouse wheel: with Ctrl (or ⌘) held it zooms, up to zoom in as in
+  /// a browser; over a zoomed page it moves the page; otherwise it turns the
+  /// page.
+  void _onPointerSignal(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    final keys = HardwareKeyboard.instance;
+    if (keys.isControlPressed || keys.isMetaPressed) {
+      final dy = event.scrollDelta.dy;
+      if (dy != 0) _zoomBy(dy < 0 ? 1.2 : 1 / 1.2);
+      return;
+    }
+    if (_isCurrentPageZoomed) {
+      _scrollZoomedPage(event.scrollDelta);
+      return;
+    }
+    final delta = event.scrollDelta.dy.abs() >= event.scrollDelta.dx.abs()
+        ? event.scrollDelta.dy
+        : event.scrollDelta.dx;
+    if (delta == 0) return;
+    final now = DateTime.now().microsecondsSinceEpoch;
+    if (now - _lastWheelTurn < 200000) return;
+    _lastWheelTurn = now;
+    _handlePageNavigation(forward: delta > 0);
+  }
+
+  /// Zooms the page on show by [factor] about its centre: the single page
+  /// through its image view, a double spread through its photo view.
+  void _zoomBy(double factor) {
+    final index = _currentIndex ?? 0;
+    final spread = _doublePageControllers[index];
+    if (_isDoublePageActive && spread != null) {
+      final current = spread.scale ?? 1.0;
+      final base = _doublePageBaseScale[index] ??= current;
+      final next = (current * factor).clamp(base, base * 8);
+      if (next <= base * 1.01) {
+        _doublePageBaseScale.remove(index);
+        spread.reset();
+      } else {
+        spread.scale = next;
+      }
+      return;
+    }
+    final page = _pageControllers[_pageViewToActualIndex(index)];
+    if (page == null || !page.isReady) return;
+    final next = (page.scale * factor).clamp(page.minScale, page.minScale * 8);
+    page.animateScaleAndCenter(
+      next,
+      page.center ?? Offset(page.sWidth / 2, page.sHeight / 2),
+    );
+  }
+
+  /// Moves the zoomed page on show by a wheel's [delta]: the single page
+  /// through its image view, a double spread through its photo view.
+  void _scrollZoomedPage(Offset delta) {
+    final curIdx = _currentIndex;
+    if (curIdx == null) return;
+    final spread = _doublePageControllers[curIdx];
+    if (spread != null) {
+      spread.position = spread.position - delta;
+      return;
+    }
+    final page = _pageControllers[_pageViewToActualIndex(curIdx)];
+    if (page != null && page.isReady) page.panBy(delta);
   }
 
   void _splitWidePage(int index, double width, double height) {

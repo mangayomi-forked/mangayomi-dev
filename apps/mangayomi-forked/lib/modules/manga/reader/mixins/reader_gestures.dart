@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -9,6 +10,7 @@ class ReaderKeyboardHandler {
   final VoidCallback? onNextPage;
   final VoidCallback? onNextChapter;
   final VoidCallback? onPreviousChapter;
+  final void Function(PointerSignalEvent)? onPointerSignal;
 
   const ReaderKeyboardHandler({
     this.onEscape,
@@ -17,6 +19,7 @@ class ReaderKeyboardHandler {
     this.onNextPage,
     this.onNextChapter,
     this.onPreviousChapter,
+    this.onPointerSignal,
   });
 
   /// Handles a key event and returns true if it was handled.
@@ -84,7 +87,9 @@ class ReaderKeyboardHandler {
       focusNode: focusNode ?? FocusNode(),
       onKeyEvent: (event) =>
           handleKeyEvent(event, isReverseHorizontal: isReverseHorizontal),
-      child: child,
+      child: onPointerSignal == null
+          ? child
+          : Listener(onPointerSignal: onPointerSignal, child: child),
     );
   }
 }

@@ -232,6 +232,14 @@ class SubsamplingScaleImageViewController extends ChangeNotifier {
     );
   }
 
+  /// Moves the image by [delta] on screen, as a mouse wheel scrolls it;
+  /// kept within the image's edges.
+  void panBy(ui.Offset delta) {
+    final s = _state;
+    if (s == null || !s._isInitialized) return;
+    s._setScaleAndTranslation(s._scale, s._vTranslate - delta);
+  }
+
   /// Checks if the image can be panned up.
   bool canPanUp() {
     final s = _state;
