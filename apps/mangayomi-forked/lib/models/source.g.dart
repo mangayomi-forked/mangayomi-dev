@@ -120,6 +120,13 @@ const SourceSchema = CollectionSchema(
       name: r'typeSource',
       type: IsarType.string,
     ),
+    r'updateRepo': PropertySchema(
+      id: 34,
+      name: r'updateRepo',
+      type: IsarType.object,
+
+      target: r'Repo',
+    ),
     r'updatedAt': PropertySchema(
       id: 31,
       name: r'updatedAt',
@@ -303,6 +310,13 @@ int _sourceEstimateSize(
     }
   }
   {
+    final value = object.updateRepo;
+    if (value != null) {
+      bytesCount +=
+          3 + RepoSchema.estimateSize(value, allOffsets[Repo]!, allOffsets);
+    }
+  }
+  {
     final value = object.version;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -359,6 +373,12 @@ void _sourceSerialize(
   writer.writeString(offsets[28], object.sourceCodeUrl);
   writer.writeBool(offsets[29], object.supportLatest);
   writer.writeString(offsets[30], object.typeSource);
+  writer.writeObject<Repo>(
+    offsets[34],
+    allOffsets,
+    RepoSchema.serialize,
+    object.updateRepo,
+  );
   writer.writeLong(offsets[31], object.updatedAt);
   writer.writeString(offsets[32], object.version);
   writer.writeString(offsets[33], object.versionLast);
@@ -410,6 +430,11 @@ Source _sourceDeserialize(
     updatedAt: reader.readLongOrNull(offsets[31]),
     version: reader.readStringOrNull(offsets[32]),
     versionLast: reader.readStringOrNull(offsets[33]),
+    updateRepo: reader.readObjectOrNull<Repo>(
+      offsets[34],
+      RepoSchema.deserialize,
+      allOffsets,
+    ),
   );
   object.sourceCodeLanguage =
       _SourcesourceCodeLanguageValueEnumMap[reader.readByteOrNull(
@@ -505,6 +530,12 @@ P _sourceDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 33:
       return (reader.readStringOrNull(offset)) as P;
+    case 34:
+      return (reader.readObjectOrNull<Repo>(
+        offset,
+        RepoSchema.deserialize,
+        allOffsets,
+      )) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
@@ -4089,6 +4120,22 @@ extension SourceQueryFilter on QueryBuilder<Source, Source, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Source, Source, QAfterFilterCondition> updateRepoIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNull(property: r'updateRepo'),
+      );
+    });
+  }
+
+  QueryBuilder<Source, Source, QAfterFilterCondition> updateRepoIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(
+        const FilterCondition.isNotNull(property: r'updateRepo'),
+      );
+    });
+  }
+
   QueryBuilder<Source, Source, QAfterFilterCondition> updatedAtIsNull() {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(
@@ -4495,6 +4542,14 @@ extension SourceQueryObject on QueryBuilder<Source, Source, QFilterCondition> {
   ) {
     return QueryBuilder.apply(this, (query) {
       return query.object(q, r'repo');
+    });
+  }
+
+  QueryBuilder<Source, Source, QAfterFilterCondition> updateRepo(
+    FilterQuery<Repo> q,
+  ) {
+    return QueryBuilder.apply(this, (query) {
+      return query.object(q, r'updateRepo');
     });
   }
 }
@@ -5748,6 +5803,12 @@ extension SourceQueryProperty on QueryBuilder<Source, Source, QQueryProperty> {
   QueryBuilder<Source, String?, QQueryOperations> typeSourceProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'typeSource');
+    });
+  }
+
+  QueryBuilder<Source, Repo?, QQueryOperations> updateRepoProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'updateRepo');
     });
   }
 
