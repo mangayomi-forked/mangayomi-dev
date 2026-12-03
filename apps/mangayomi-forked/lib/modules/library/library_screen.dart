@@ -311,6 +311,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   showNumbersOfItems: showNumbersOfItems,
                   numberOfItems: numberOfItemsList.length,
                   entries: man,
+                  libraryEntries: man,
                   isCategory: false,
                   categoryId: null,
                   settings: settings,
@@ -402,6 +403,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           showNumbersOfItems: showNumbersOfItems,
           numberOfItems: numberOfItems,
           entries: man,
+          libraryEntries: man,
           isCategory: true,
           categoryId: withoutCategory.isNotEmpty && _tabIndex == 0
               ? null
