@@ -59,6 +59,13 @@ class SettingsScreen extends StatelessWidget {
                         icon: Icons.play_circle_outline_outlined,
                         onTap: () => context.push('/playerOverview'),
                       ),
+                    // Where a keyboard can be found, its keys.
+                    if (isDesktop)
+                      ListTileWidget(
+                        title: 'Keyboard shortcuts',
+                        icon: Icons.keyboard_rounded,
+                        onTap: () => context.push('/keyboardShortcuts'),
+                      ),
                   ],
                 );
               },

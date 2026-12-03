@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:mangayomi/modules/more/settings/keyboard_shortcuts/key_bindings.dart';
 import 'package:mangayomi/repositories/settings_repository.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
@@ -651,6 +652,7 @@ class _MangaChapterPageGalleryState
     });
 
     return ReaderKeyboardHandler(
+      bindings: ref.watch(keyBindingsStateProvider),
       onPreviousPage: () {
         if (_isCurrentPageZoomed &&
             _doublePageControllers[_currentIndex] != null) {
@@ -671,6 +673,10 @@ class _MangaChapterPageGalleryState
       onFullScreen: () => _setFullScreen(),
       onNextChapter: () => _goToChapter(true),
       onPreviousChapter: () => _goToChapter(false),
+      onToggleUI: _isViewFunction,
+      onZoomIn: () => _zoomBy(1.2),
+      onZoomOut: () => _zoomBy(1 / 1.2),
+      onZoomReset: _resetZoom,
       onPointerSignal: _onPointerSignal,
     ).wrapWithKeyboardListener(
       isReverseHorizontal: _isReverseHorizontal,
@@ -1029,6 +1035,23 @@ class _MangaChapterPageGalleryState
     final next = (page.scale * factor).clamp(page.minScale, page.minScale * 8);
     page.animateScaleAndCenter(
       next,
+      page.center ?? Offset(page.sWidth / 2, page.sHeight / 2),
+    );
+  }
+
+  /// Returns the page on show to its unzoomed scale.
+  void _resetZoom() {
+    final index = _currentIndex ?? 0;
+    final spread = _doublePageControllers[index];
+    if (_isDoublePageActive && spread != null) {
+      _doublePageBaseScale.remove(index);
+      spread.reset();
+      return;
+    }
+    final page = _pageControllers[_pageViewToActualIndex(index)];
+    if (page == null || !page.isReady) return;
+    page.animateScaleAndCenter(
+      page.minScale,
       page.center ?? Offset(page.sWidth / 2, page.sHeight / 2),
     );
   }

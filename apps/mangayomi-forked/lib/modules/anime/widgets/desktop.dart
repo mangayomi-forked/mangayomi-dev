@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/modules/anime/widgets/seek_indicator_text.dart';
+import 'package:mangayomi/modules/more/settings/keyboard_shortcuts/key_bindings.dart';
 import 'package:mangayomi/modules/anime/providers/anime_player_controller_provider.dart';
 import 'package:mangayomi/modules/anime/utils/player_focus.dart';
 import 'package:mangayomi/modules/anime/widgets/custom_seekbar.dart';
@@ -261,6 +262,48 @@ class _DesktopControllerWidgetState
 
   @override
   Widget build(BuildContext context) {
+    final player = widget.videoController.player;
+    void seekBy(int seconds) => player.seek(
+      player.state.position + Duration(seconds: seconds),
+    );
+    void nextEpisode() {
+      if (widget.streamController.hasNextEpisode) {
+        pushReplacementMangaReaderView(
+          context: context,
+          chapter: widget.streamController.getNextEpisode(),
+        );
+      }
+    }
+
+    void previousEpisode() {
+      if (widget.streamController.hasPreviousEpisode) {
+        pushReplacementMangaReaderView(
+          context: context,
+          chapter: widget.streamController.getPrevEpisode(),
+        );
+      }
+    }
+
+    // The keyboard keys are the user's bindings; the media keys, the frame
+    // steps and the shader keys stay fixed.
+    final actions = <PlayerShortcut, VoidCallback>{
+      PlayerShortcut.playPause: player.playOrPause,
+      PlayerShortcut.seekBackShort: () => seekBy(-5),
+      PlayerShortcut.seekForwardShort: () => seekBy(5),
+      PlayerShortcut.seekBackLong: () => seekBy(-10),
+      PlayerShortcut.seekForwardLong: () => seekBy(10),
+      PlayerShortcut.skipIntro: () => seekBy(widget.defaultSkipIntroLength),
+      PlayerShortcut.volumeUp: () => _changeVolume(5.0),
+      PlayerShortcut.volumeDown: () => _changeVolume(-5.0),
+      PlayerShortcut.mute: _toggleMute,
+      PlayerShortcut.previousEpisode: previousEpisode,
+      PlayerShortcut.nextEpisode: nextEpisode,
+      PlayerShortcut.fullScreen: () =>
+          _changeFullScreen(ref, widget.desktopFullScreenPlayer),
+      PlayerShortcut.exitFullScreen: () =>
+          _changeFullScreen(ref, widget.desktopFullScreenPlayer, value: false),
+    };
+    final bindings = ref.watch(keyBindingsStateProvider);
     return CallbackShortcuts(
       bindings: {
         // Default key-board shortcuts.
@@ -271,88 +314,11 @@ class _DesktopControllerWidgetState
             widget.videoController.player.pause(),
         const SingleActivator(LogicalKeyboardKey.mediaPlayPause): () =>
             widget.videoController.player.playOrPause(),
-        const SingleActivator(LogicalKeyboardKey.mediaTrackNext): () {
-          if (widget.streamController.hasNextEpisode) {
-            pushReplacementMangaReaderView(
-              context: context,
-              chapter: widget.streamController.getNextEpisode(),
-            );
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.keyN): () {
-          if (widget.streamController.hasNextEpisode) {
-            pushReplacementMangaReaderView(
-              context: context,
-              chapter: widget.streamController.getNextEpisode(),
-            );
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious): () {
-          if (widget.streamController.hasPreviousEpisode) {
-            pushReplacementMangaReaderView(
-              context: context,
-              chapter: widget.streamController.getPrevEpisode(),
-            );
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.keyP): () {
-          if (widget.streamController.hasPreviousEpisode) {
-            pushReplacementMangaReaderView(
-              context: context,
-              chapter: widget.streamController.getPrevEpisode(),
-            );
-          }
-        },
-        const SingleActivator(LogicalKeyboardKey.keyM): () => _toggleMute(),
-        const SingleActivator(LogicalKeyboardKey.space): () =>
-            widget.videoController.player.playOrPause(),
-        const SingleActivator(LogicalKeyboardKey.keyJ): () {
-          final rate =
-              widget.videoController.player.state.position -
-              const Duration(seconds: 10);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.keyL): () {
-          final rate =
-              widget.videoController.player.state.position +
-              const Duration(seconds: 10);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.enter): () {
-          final rate =
-              widget.videoController.player.state.position +
-              Duration(seconds: widget.defaultSkipIntroLength);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.keyS): () {
-          final rate =
-              widget.videoController.player.state.position +
-              Duration(seconds: widget.defaultSkipIntroLength);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
-          final rate =
-              widget.videoController.player.state.position -
-              const Duration(seconds: 5);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.arrowRight): () {
-          final rate =
-              widget.videoController.player.state.position +
-              const Duration(seconds: 5);
-          widget.videoController.player.seek(rate);
-        },
-        const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
-            _changeVolume(5.0),
-        const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
-            _changeVolume(-5.0),
-        const SingleActivator(LogicalKeyboardKey.keyF): () async {
-          await _changeFullScreen(ref, widget.desktopFullScreenPlayer);
-        },
-        const SingleActivator(LogicalKeyboardKey.escape): () async {
-          final desktopFullScreenPlayer = widget.desktopFullScreenPlayer;
-          await _changeFullScreen(ref, desktopFullScreenPlayer, value: false);
-        },
+        const SingleActivator(LogicalKeyboardKey.mediaTrackNext): nextEpisode,
+        const SingleActivator(LogicalKeyboardKey.mediaTrackPrevious):
+            previousEpisode,
+        for (final MapEntry(key: shortcut, value: action) in actions.entries)
+          for (final combo in bindings[shortcut]!) combo.activator: action,
         const SingleActivator(LogicalKeyboardKey.digit0, control: true): () {
           (widget.videoController.player.platform as NativePlayer).command([
             "script-message",

@@ -28,6 +28,7 @@ import 'package:mangayomi/modules/anime/utils/audio_track_label.dart';
 import 'package:mangayomi/modules/anime/utils/playback_media.dart';
 import 'package:mangayomi/modules/anime/utils/video_prefs.dart';
 import 'package:mangayomi/modules/anime/providers/state_provider.dart';
+import 'package:mangayomi/modules/more/settings/keyboard_shortcuts/key_bindings.dart';
 import 'package:mangayomi/modules/anime/utils/player_lifecycle.dart';
 import 'package:mangayomi/modules/anime/widgets/aniskip_countdown_btn.dart';
 import 'package:mangayomi/modules/anime/widgets/tv_player_controls.dart';
@@ -3104,11 +3105,16 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
       _player.seek(_player.state.position + Duration(seconds: seconds));
     }
 
+    final bindings = ref.watch(keyBindingsStateProvider);
+    final actions = <PlayerShortcut, VoidCallback>{
+      PlayerShortcut.playPause: _player.playOrPause,
+      PlayerShortcut.seekBackLong: () => seekBy(-10),
+      PlayerShortcut.seekForwardLong: () => seekBy(10),
+    };
     return CallbackShortcuts(
       bindings: <ShortcutActivator, VoidCallback>{
-        const SingleActivator(LogicalKeyboardKey.space): () {
-          _player.playOrPause();
-        },
+        for (final MapEntry(key: shortcut, value: action) in actions.entries)
+          for (final combo in bindings[shortcut]!) combo.activator: action,
         const SingleActivator(LogicalKeyboardKey.mediaPlayPause): () {
           _player.playOrPause();
         },
@@ -3118,11 +3124,10 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         const SingleActivator(LogicalKeyboardKey.mediaPause): () {
           _player.pause();
         },
-        // Seek via J/L and the dedicated media keys only. Arrow keys are left
-        // unbound so they keep driving d-pad focus traversal on Android TV
-        // (and arrow-key focus movement with a keyboard) instead of seeking.
-        const SingleActivator(LogicalKeyboardKey.keyJ): () => seekBy(-10),
-        const SingleActivator(LogicalKeyboardKey.keyL): () => seekBy(10),
+        // Seek via J/L (or the keys they were rebound to) and the dedicated
+        // media keys only. Arrow keys are left unbound so they keep driving
+        // d-pad focus traversal on Android TV (and arrow-key focus movement
+        // with a keyboard) instead of seeking.
         const SingleActivator(LogicalKeyboardKey.mediaRewind): () =>
             seekBy(-10),
         const SingleActivator(LogicalKeyboardKey.mediaFastForward): () =>
