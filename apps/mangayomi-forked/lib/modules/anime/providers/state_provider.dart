@@ -146,9 +146,19 @@ final playerVideoFitStateProvider =
 
 class PlayerVideoFitNotifier extends Notifier<BoxFit> {
   @override
-  BoxFit build() => BoxFit.contain;
+  BoxFit build() {
+    final stored = settingsRepository.current.playerVideoFit;
+    return BoxFit.values.firstWhere(
+      (fit) => fit.name == stored,
+      orElse: () => BoxFit.contain,
+    );
+  }
 
-  void set(BoxFit value) => state = value;
+  void set(BoxFit value) {
+    if (value == state) return;
+    state = value;
+    settingsRepository.update((s) => s.playerVideoFit = value.name);
+  }
 }
 
 /// The audio delay in milliseconds, kept from one episode to the next.
