@@ -1321,6 +1321,7 @@ const SettingsSchema = CollectionSchema(
       id: 250,
       name: r'splitTallImages',
       type: IsarType.bool,
+    ),
     r'keyboardShortcuts': PropertySchema(
       id: 251,
       name: r'keyboardShortcuts',
