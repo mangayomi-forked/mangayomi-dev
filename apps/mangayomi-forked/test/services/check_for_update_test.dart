@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi/utils/app_version.dart';
 
 void main() {
   group('compareVersions Tests', () {
@@ -67,6 +68,22 @@ void main() {
     test('handles whitespace gracefully', () {
       expect(compareVersions(' 0.9.1 ', '0.9.1'), equals(0));
       expect(compareVersions(' v0.9.1 ', ' 0.10.0 '), equals(-1));
+    });
+  });
+
+  group('the version the app reports about itself', () {
+    test('matches a release tag naming the same version', () {
+      expect(compareVersions(appVersion, 'v$appVersion'), equals(0));
+      expect(
+        compareVersions('$appVersion+$appBuildNumber', appVersion),
+        equals(0),
+      );
+    });
+
+    test('a pre-release suffix still sorts below its own release', () {
+      final core = appVersion.split('-').first;
+      expect(compareVersions(appVersion, core), lessThanOrEqualTo(0));
+      expect(compareVersions(appVersion, '0.0.1'), greaterThan(0));
     });
   });
 }

@@ -41,7 +41,8 @@ void main() {
       directory: databaseDirectory.path,
       name: 'extensions_${databaseDirectory.path.hashCode}',
     );
-    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()));
+    // The app reads its settings row by id.
+    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()..id = 227));
   });
 
   tearDown(() async {

@@ -588,19 +588,18 @@ void main() {
     );
 
     test('opens the repository form with the fields already filled', () {
-      final url = buildIssueUrl(report, appVersion: '0.8.8', device: 'Pixel 5');
+      final url = buildIssueUrl(report, appVersion: '0.8.8');
 
       expect(url.host, 'github.com');
       expect(url.path, '/mangayomi-forked/mangayomi-forked-legacy/issues/new');
       expect(url.queryParameters['template'], 'report_issue.yml');
       expect(url.queryParameters['mangayomi-version'], '0.8.8');
-      expect(url.queryParameters['device'], 'Pixel 5');
       expect(url.queryParameters['title'], contains('RangeError'));
       expect(url.queryParameters['title'], contains('/browse'));
     });
 
     test('says what happened and what the app thinks caused it', () {
-      final url = buildIssueUrl(report, appVersion: '0.8.8', device: 'Pixel 5');
+      final url = buildIssueUrl(report, appVersion: '0.8.8');
 
       expect(url.queryParameters['reproduce-steps'], contains('/browse'));
       expect(url.queryParameters['actual-behavior'], contains('RangeError'));
@@ -609,7 +608,7 @@ void main() {
     });
 
     test('is a link, so nothing is sent by building it', () {
-      final url = buildIssueUrl(report, appVersion: '0.8.8', device: 'Pixel 5');
+      final url = buildIssueUrl(report, appVersion: '0.8.8');
       expect(url.scheme, 'https');
       // Everything travels as query parameters on a page the reader lands on
       // and can read before submitting.
@@ -629,11 +628,11 @@ void main() {
       );
 
       expect(
-        () => buildIssueUrl(external, appVersion: '1', device: 'x'),
+        () => buildIssueUrl(external, appVersion: '1'),
         throwsArgumentError,
       );
       expect(
-        () => buildIssueUrl(extension, appVersion: '1', device: 'x'),
+        () => buildIssueUrl(extension, appVersion: '1'),
         throwsArgumentError,
       );
     });
@@ -648,7 +647,7 @@ void main() {
           stack: List.filled(500, '#0 a very long frame indeed').join('\n'),
         );
 
-        final url = buildIssueUrl(huge, appVersion: '1', device: 'x');
+        final url = buildIssueUrl(huge, appVersion: '1');
 
         expect(url.queryParameters['other-details']!.length, lessThan(2600));
         expect(url.queryParameters['other-details'], contains('truncated'));
@@ -670,7 +669,6 @@ void main() {
       final url = buildIssueUrl(
         huge,
         appVersion: '1',
-        device: 'desktop',
         logs: logs,
       );
 

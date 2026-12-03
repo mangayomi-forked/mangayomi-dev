@@ -37,7 +37,8 @@ void main() {
       'mangayomi-sources-',
     );
     await openDb(SourceSchema);
-    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()));
+    // The app reads its settings row by id.
+    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()..id = 227));
   });
 
   tearDown(() async {

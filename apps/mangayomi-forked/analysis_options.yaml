@@ -11,6 +11,10 @@ analyzer:
   errors:
     unintended_html_in_doc_comment: ignore
   exclude:
+    # gen-l10n output. Flutter 3.50's generator template still emits the
+    # deprecated flutter_localizations delegates, so its own output cannot be
+    # lint-clean. The app builds its delegate list itself; see main.dart.
+    - lib/l10n/generated/**
     # Vendored flutter_rust_bridge build tool — a separate package with its own
     # dependencies that aren't resolved in the app's analysis context, so it
     # reports false errors. It's build-time only, not app code.
