@@ -40,6 +40,7 @@ import 'package:mangayomi/services/chapter_cache.dart';
 import 'package:mangayomi/services/get_chapter_pages.dart';
 import 'package:mangayomi/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi/modules/manga/reader/utils/double_page_zoom_pan.dart';
+import 'package:mangayomi/modules/manga/reader/utils/reader_motion.dart';
 import 'package:mangayomi/modules/manga/reader/utils/reader_page_index_math.dart';
 import 'package:mangayomi/modules/widgets/custom_extended_image_provider.dart';
 import 'package:mangayomi/modules/manga/reader/providers/reader_controller_provider.dart';
@@ -1027,19 +1028,27 @@ class _MangaChapterPageGalleryState
       final isHorizontal = readerMode.isHorizontalContinuous;
       final viewportSize = MediaQuery.sizeOf(context);
       final dimension = isHorizontal ? viewportSize.width : viewportSize.height;
-      final offset = dimension * 0.60 * (forward ? 1 : -1);
-      final duration = animatePageTransitions
-          ? const Duration(milliseconds: 160)
-          : const Duration(milliseconds: 10);
+      // Three quarters of the screen, so the last lines read stay in sight,
+      // scrolled as a list scrolls: 300 ms from rest plus 300 ms a screen,
+      // landing softly.
+      final offset = dimension * 0.75 * (forward ? 1 : -1);
       if (_continuousScrollController.hasClients) {
-        final target = (_continuousScrollController.offset + offset).clamp(
+        final from = _continuousScrollController.offset;
+        final target = (from + offset).clamp(
           _continuousScrollController.position.minScrollExtent,
           _continuousScrollController.position.maxScrollExtent,
         );
+        if (!animatePageTransitions) {
+          _continuousScrollController.jumpTo(target);
+          return;
+        }
         _continuousScrollController.animateTo(
           target,
-          duration: duration,
-          curve: Curves.easeInOut,
+          duration: ReaderMotion.scroll(
+            distance: target - from,
+            extent: dimension,
+          ),
+          curve: ReaderMotion.quinticOut,
         );
       }
       return;
