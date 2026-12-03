@@ -86,6 +86,28 @@ class DetailAppBar extends ConsumerWidget implements PreferredSizeWidget {
                   },
                   icon: const Icon(Icons.select_all),
                 ),
+                // Selects everything between the first and the last chapter
+                // already picked.
+                IconButton(
+                  onPressed: () {
+                    final start = chapters.indexWhere(
+                      (chapter) => chapterList.contains(chapter),
+                    );
+                    final end = chapters.lastIndexWhere(
+                      (chapter) => chapterList.contains(chapter),
+                    );
+                    if (start < 0 || end <= start) return;
+                    for (var i = start + 1; i < end; i++) {
+                      final chapter = chapters[i];
+                      if (!chapterList.contains(chapter)) {
+                        ref
+                            .read(chaptersListStateProvider.notifier)
+                            .selectAll(chapter);
+                      }
+                    }
+                  },
+                  icon: const Icon(Icons.expand),
+                ),
                 IconButton(
                   onPressed: () {
                     if (chapters.length == chapterList.length) {
