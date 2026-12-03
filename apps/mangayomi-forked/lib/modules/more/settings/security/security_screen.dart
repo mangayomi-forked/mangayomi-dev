@@ -52,19 +52,18 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     }
   }
 
-  /// Lock delays offered, in the words of the settings screen. Plain English
-  /// for now: these want their own keys in lib/l10n, which is generated.
+  /// Lock delays offered, in the words of the settings screen.
   String _delayLabel(int minutes) => switch (minutes) {
-    appLockOnLaunchOnly => 'Only when the app starts',
-    0 => 'Immediately',
-    _ => '$minutes minutes',
+    appLockOnLaunchOnly => l10n.lock_on_launch_only,
+    0 => l10n.lock_immediately,
+    _ => l10n.lock_after_minutes(minutes),
   };
 
   Future<void> _chooseDelay(int current) async {
     final chosen = await showDialog<int>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Lock after'),
+        title: Text(l10n.lock_after),
         content: RadioGroup<int>(
           groupValue: current,
           onChanged: (value) => Navigator.pop(context, value),
@@ -138,7 +137,7 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
             if (appLockEnabled)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Lock after'),
+                title: Text(l10n.lock_after),
                 subtitle: Text(
                   _delayLabel(appLockDelay),
                   style: TextStyle(

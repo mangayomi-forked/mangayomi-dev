@@ -71,7 +71,7 @@ class _ManageTrackersScreenState extends State<ManageTrackersScreen> {
                     padding: const EdgeInsets.only(top: 10),
                     child: Text(
                       trackerPref.syncId == -1
-                          ? 'Local'
+                          ? context.l10n.local
                           : trackInfos(trackerPref.syncId!).$2,
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,

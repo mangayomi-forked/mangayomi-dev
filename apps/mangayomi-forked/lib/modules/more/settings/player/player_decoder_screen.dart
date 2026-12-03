@@ -138,7 +138,7 @@ class _PlayerDecoderScreenState extends ConsumerState<PlayerDecoderScreen> {
             ListTile(
               onTap: () {
                 final values = [
-                  (DebandingType.none, "None"),
+                  (DebandingType.none, context.l10n.none),
                   (DebandingType.cpu, "CPU"),
                   (DebandingType.gpu, "GPU"),
                 ];

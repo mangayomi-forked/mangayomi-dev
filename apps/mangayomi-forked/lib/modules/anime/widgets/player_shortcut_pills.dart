@@ -94,7 +94,9 @@ class PlayerShortcutPills extends StatelessWidget {
 
             return PlayerPillButton(
               icon: Icons.subtitles_outlined,
-              label: !isSubOff && shortLabel.isNotEmpty ? shortLabel : 'Off',
+              label: !isSubOff && shortLabel.isNotEmpty
+                  ? shortLabel
+                  : context.l10n.off,
               showLabel: !iconOnly,
               tooltip: context.l10n.video_subtitle,
               isCompact: isMobile,
@@ -155,7 +157,7 @@ class PlayerShortcutPills extends StatelessWidget {
             valueListenable: fit,
             builder: (context, fit, _) => PlayerPillButton(
               icon: Icons.fit_screen_outlined,
-              label: fitShortLabel(fit),
+              label: fitShortLabel(fit, none: context.l10n.none),
               showLabel: !iconOnly,
               tooltip: context.l10n.scale_type_fit_screen,
               isCompact: isMobile,
@@ -207,5 +209,5 @@ class PlayerShortcutPills extends StatelessWidget {
   );
 
   String _shortTrackName(String rawName) =>
-      rawName.isNotEmpty && rawName != 'None' ? shortTrackLabel(rawName) : '';
+      rawName.isEmpty ? '' : shortTrackLabel(rawName);
 }

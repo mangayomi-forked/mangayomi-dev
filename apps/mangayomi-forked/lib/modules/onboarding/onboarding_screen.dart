@@ -702,10 +702,7 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
   };
 
   String _body(AppLocalizations l10n) => switch (_step) {
-    // Plain English: lib/l10n is generated and has no key for this one yet.
-    _Step.language =>
-      'The rest of the app, and the questions after this one, will be in this '
-          'language. You can change it later under More.',
+    _Step.language => l10n.onboarding_language_body,
     _Step.libraries => l10n.onboarding_libraries_body,
     _Step.navigation => l10n.onboarding_nav_body,
     _Step.repository => l10n.onboarding_body,

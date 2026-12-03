@@ -20,7 +20,7 @@ void main() {
 
   test('every fit has a label', () {
     for (final fit in BoxFit.values) {
-      expect(fitShortLabel(fit), isNotEmpty);
+      expect(fitShortLabel(fit, none: 'None'), isNotEmpty);
     }
   });
 }

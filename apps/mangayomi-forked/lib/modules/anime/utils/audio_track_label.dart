@@ -44,7 +44,8 @@ const _iso6393LanguageNames = {
 };
 
 String audioTrackLabel(AudioTrack? track) {
-  if (track == null || track.id == 'no') return 'None';
+  // Off (or no track) has no name of its own; the UI labels that row itself.
+  if (track == null || track.id == 'no') return '';
   if (track.id == 'auto') return '';
 
   final language = _languageName(track.language);
@@ -82,7 +83,7 @@ String audioTrackLabel(AudioTrack? track) {
 }
 
 String subtitleTrackLabel(SubtitleTrack? track) {
-  if (track == null || track.id == 'no') return 'None';
+  if (track == null || track.id == 'no') return '';
   if (track.id == 'auto') return '';
 
   final language = _languageName(track.language);

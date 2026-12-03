@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:mangayomi/providers/l10n_providers.dart';
 
 /// Every package the app ships with, and the license texts that cover it.
 class _PackageLicenses {
@@ -35,7 +36,7 @@ class LicensesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Open source licenses')),
+      appBar: AppBar(title: Text(context.l10n.open_source_licenses)),
       body: FutureBuilder<List<_PackageLicenses>>(
         future: _loadPackageLicenses(),
         builder: (context, snapshot) {
@@ -44,15 +45,14 @@ class LicensesScreen extends StatelessWidget {
           }
           final packages = snapshot.data ?? const <_PackageLicenses>[];
           if (packages.isEmpty) {
-            return const Center(child: Text('No licenses found'));
+            return Center(child: Text(context.l10n.no_licenses_found));
           }
           return ListView(
             children: [
-              const Padding(
+              Padding(
                 padding: EdgeInsets.all(15),
                 child: Text(
-                  'Every package the app ships with, and the license text '
-                  'that covers it.',
+                  context.l10n.open_source_licenses_intro,
                   style: TextStyle(fontSize: 12),
                 ),
               ),

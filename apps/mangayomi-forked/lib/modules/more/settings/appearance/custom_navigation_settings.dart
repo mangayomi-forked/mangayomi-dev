@@ -35,9 +35,7 @@ class _CustomNavigationSettingsState
                   SwitchListTile(
                     value: ref.watch(animeOnlyTvModeProvider),
                     title: Text(context.l10n.anime_only_tv_layout),
-                    subtitle: const Text(
-                      'Hide the manga & novel libraries (on by default on TV)',
-                    ),
+                    subtitle: Text(context.l10n.anime_only_nav_subtitle),
                     onChanged: (value) {
                       ref.read(animeOnlyTvModeProvider.notifier).set(value);
                     },

@@ -49,7 +49,7 @@ class _TrackingDetailState extends State<TrackingDetail>
           backgroundColor: Colors.transparent,
           title: Text(
             widget.trackerPref.syncId == -1
-                ? 'Local'
+                ? l10n.local
                 : trackInfos(widget.trackerPref.syncId!).$2,
           ),
           bottom: TabBar(

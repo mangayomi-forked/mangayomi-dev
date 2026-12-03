@@ -101,9 +101,9 @@ class AboutScreen extends ConsumerWidget {
                       ),
                       ListTile(
                         onTap: () => context.push('/openSourceLicenses'),
-                        title: const Text('Open source licenses'),
-                        subtitle: const Text(
-                          'Every package the app ships with, and its license',
+                        title: Text(context.l10n.open_source_licenses),
+                        subtitle: Text(
+                          context.l10n.open_source_licenses_subtitle,
                         ),
                       ),
                       ListTile(

@@ -1811,7 +1811,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
               );
             }
             final rawLabel = audioTrackLabel(effective);
-            final label = (rawLabel.isNotEmpty && rawLabel != 'None')
+            final label = rawLabel.isNotEmpty
                 ? rawLabel
                 : (effective.title ??
                       effective.language ??
@@ -1835,7 +1835,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
           builder: (context, snapshot) {
             final effective = _effectiveSubtitleTrack;
             final rawLabel = subtitleTrackLabel(effective);
-            final label = (rawLabel.isNotEmpty && rawLabel != 'None')
+            final label = rawLabel.isNotEmpty
                 ? rawLabel
                 : (effective?.title ??
                       effective?.language ??
@@ -1897,7 +1897,8 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         icon: Icons.fit_screen_outlined,
         valueBuilder: (context) => ValueListenableBuilder<BoxFit>(
           valueListenable: _fit,
-          builder: (context, fit, _) => Text(fitShortLabel(fit)),
+          builder: (context, fit, _) =>
+              Text(fitShortLabel(fit, none: context.l10n.none)),
         ),
         contentBuilder: (context) => _fitSectionWidget(context),
       ),
@@ -2028,7 +2029,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
   Widget _fitSectionWidget(BuildContext context) {
     return FitSectionWidget(
       fit: _fit,
-      fitLabel: fitShortLabel,
+      fitLabel: (fit) => fitShortLabel(fit, none: context.l10n.none),
       onSelect: (fit) {
         _fit.value = fit;
         _key.currentState?.update(fit: fit);

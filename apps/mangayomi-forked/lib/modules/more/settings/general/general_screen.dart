@@ -133,8 +133,8 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
                   subtitle: Text(
                     doHState.providerId == DoHProviders.customId
                         ? (DohCustomStore.url.trim().isEmpty
-                              ? 'Custom'
-                              : 'Custom · ${DohCustomStore.url.trim()}')
+                              ? l10n.custom
+                              : '${l10n.custom} · ${DohCustomStore.url.trim()}')
                         : (DoHProviders.byId[doHState.providerId ?? 0]?.name ??
                               DoHProviders.cloudflare.name),
                     style: TextStyle(
@@ -859,8 +859,8 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               trimmed.startsWith('http://') ||
               trimmed.startsWith('https://');
           return AlertDialog(
-            title: const Text(
-              'Cloudflare bypass proxy',
+            title: Text(
+              context.l10n.cloudflare_bypass_proxy,
               style: TextStyle(fontSize: 24),
             ),
             content: SizedBox(

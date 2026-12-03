@@ -69,7 +69,7 @@ List<VideoPrefs> buildUniqueSubtitleOptions({
   videoSubtitle = videoSubtitle
       .map((e) {
         final label = subtitleTrackLabel(e.subtitle);
-        e.title = (label.isNotEmpty && label != 'None')
+        e.title = label.isNotEmpty
             ? label
             : (e.subtitle?.title ??
                   e.subtitle?.language ??
@@ -131,7 +131,7 @@ List<VideoPrefs> buildUniqueAudioOptions({
   videoAudio = videoAudio
       .map((e) {
         final label = audioTrackLabel(e.audio);
-        e.title = (label.isNotEmpty && label != 'None')
+        e.title = label.isNotEmpty
             ? label
             : (e.audio?.title ??
                   e.audio?.language ??

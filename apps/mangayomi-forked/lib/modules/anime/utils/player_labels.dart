@@ -42,12 +42,12 @@ String shortTrackLabel(String raw) {
   return candidate;
 }
 
-String fitShortLabel(BoxFit fit) => switch (fit) {
+String fitShortLabel(BoxFit fit, {required String none}) => switch (fit) {
   BoxFit.contain => 'Contain',
   BoxFit.cover => 'Cover',
   BoxFit.fill => 'Fill',
   BoxFit.fitHeight => 'Height',
   BoxFit.fitWidth => 'Width',
   BoxFit.scaleDown => 'Scale',
-  BoxFit.none => 'None',
+  BoxFit.none => none,
 };
