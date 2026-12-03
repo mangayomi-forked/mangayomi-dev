@@ -65,7 +65,7 @@ class MainActivity: FlutterFragmentActivity() {
         // and the recent apps preview.
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.secure_screen"
+            "com.mangayomi.forked.secure_screen"
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "set" -> {

@@ -19,7 +19,7 @@ bool isScreenSecure(SecureScreenMode mode, {required bool incognito}) =>
 /// app switcher's preview, on Android.
 abstract final class SecureScreen {
   static const _channel = MethodChannel(
-    'com.kodjodevf.mangayomi.secure_screen',
+    'com.mangayomi.forked.secure_screen',
   );
 
   static bool _secure = false;
