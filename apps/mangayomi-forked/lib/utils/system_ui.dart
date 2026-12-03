@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
-import 'package:window_manager/window_manager.dart';
 
 /// Whether a screen may switch the window to fullscreen by itself, as the
 /// reader and the player do as they open when their setting asks for it.
