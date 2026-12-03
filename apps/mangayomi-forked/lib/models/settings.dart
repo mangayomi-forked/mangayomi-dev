@@ -341,6 +341,10 @@ class Settings {
   /// Keeps series and chapter names out of the background work notification.
   bool? hideNotificationContent;
 
+  /// Keeps the screen out of screenshots and the app switcher: 0 never,
+  /// 1 in incognito mode, 2 always.
+  int? secureScreen;
+
   bool? clearChapterCacheOnAppLaunch;
 
   String? lastTrackerLibraryLocation;
@@ -687,6 +691,7 @@ class Settings {
     this.hideItems,
     this.keyboardShortcuts,
     this.hideNotificationContent = false,
+    this.secureScreen = 0,
     this.clearChapterCacheOnAppLaunch = false,
     this.mangaExtensionsRepo,
     this.animeExtensionsRepo,
@@ -1042,6 +1047,7 @@ class Settings {
       keyboardShortcuts = (json['keyboardShortcuts'] as List).cast<String>();
     }
     hideNotificationContent = json['hideNotificationContent'];
+    secureScreen = json['secureScreen'];
     clearChapterCacheOnAppLaunch = json['clearChapterCacheOnAppLaunch'];
     if (json['mangaExtensionsRepo'] != null) {
       mangaExtensionsRepo = json['mangaExtensionsRepo'] is String
@@ -1343,6 +1349,7 @@ class Settings {
     'hideItems': hideItems,
     'keyboardShortcuts': keyboardShortcuts,
     'hideNotificationContent': hideNotificationContent,
+    'secureScreen': secureScreen,
     'clearChapterCacheOnAppLaunch': clearChapterCacheOnAppLaunch,
     'mangaExtensionsRepo': mangaExtensionsRepo?.map((e) => e.toJson()).toList(),
     'animeExtensionsRepo': animeExtensionsRepo?.map((e) => e.toJson()).toList(),

@@ -56,6 +56,8 @@ import 'package:mangayomi/modules/manga/download/providers/download_gate.dart';
 import 'package:mangayomi/utils/extensions/chapter_extensions.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/app_lock_delay_provider.dart';
+import 'package:mangayomi/modules/more/settings/security/providers/secure_screen_provider.dart';
+import 'package:mangayomi/services/secure_screen.dart';
 import 'package:mangayomi/utils/app_lock.dart';
 import 'package:mangayomi/modules/more/settings/security/app_lock_screen.dart';
 import 'package:media_kit/media_kit.dart';
@@ -286,6 +288,12 @@ class _MyAppState extends ConsumerState<MyApp>
     WidgetsBinding.instance.addObserver(this);
     if (!isMobile) windowManager.addListener(this);
     initializeDateFormatting();
+    // The secure-screen flag follows the setting and incognito mode.
+    ref.listenManual(
+      secureScreenOnProvider,
+      (_, secure) => SecureScreen.apply(secure),
+      fireImmediately: true,
+    );
     _initBackgroundWork();
     customDns = ref.read(customDnsStateProvider);
     _initDeepLinks();

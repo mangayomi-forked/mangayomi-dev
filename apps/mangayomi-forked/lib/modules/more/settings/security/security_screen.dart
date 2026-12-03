@@ -6,7 +6,9 @@ import 'package:local_auth/local_auth.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/app_lock_delay_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/hide_notification_content_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
+import 'package:mangayomi/modules/more/settings/security/providers/secure_screen_provider.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/services/secure_screen.dart';
 import 'package:mangayomi/utils/app_lock.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 
@@ -91,6 +93,40 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
     ref.read(appLockDelayStateProvider.notifier).set(chosen);
   }
 
+  /// The secure-screen choices, in their own words.
+  String _secureScreenLabel(SecureScreenMode mode) => switch (mode) {
+    SecureScreenMode.never => 'Never',
+    SecureScreenMode.incognito => 'In incognito mode',
+    SecureScreenMode.always => 'Always',
+  };
+
+  Future<void> _chooseSecureScreen(SecureScreenMode current) async {
+    final chosen = await showDialog<SecureScreenMode>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Secure screen'),
+        content: RadioGroup<SecureScreenMode>(
+          groupValue: current,
+          onChanged: (value) => Navigator.pop(context, value),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final mode in SecureScreenMode.values)
+                RadioListTile<SecureScreenMode>(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  value: mode,
+                  title: Text(_secureScreenLabel(mode)),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (chosen == null || chosen == current) return;
+    ref.read(secureScreenStateProvider.notifier).set(chosen);
+  }
+
   @override
   Widget build(BuildContext context) {
     final appLockEnabled = ref.watch(appLockEnabledStateProvider);
@@ -167,6 +203,23 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
                 onChanged: (value) => ref
                     .read(hideNotificationContentStateProvider.notifier)
                     .set(value),
+              ),
+
+            if (Platform.isAndroid)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Secure screen'),
+                subtitle: Text(
+                  '${_secureScreenLabel(ref.watch(secureScreenStateProvider))}'
+                  ' - keeps the app out of screenshots and the app switcher.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).hintColor,
+                  ),
+                ),
+                onTap: () => _chooseSecureScreen(
+                  ref.read(secureScreenStateProvider),
+                ),
               ),
 
             const Divider(),

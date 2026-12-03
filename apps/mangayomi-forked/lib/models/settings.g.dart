@@ -1332,6 +1332,11 @@ const SettingsSchema = CollectionSchema(
       name: r'hideNotificationContent',
       type: IsarType.bool,
     ),
+    r'secureScreen': PropertySchema(
+      id: 253,
+      name: r'secureScreen',
+      type: IsarType.long,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2363,6 +2368,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[250], object.splitTallImages);
   writer.writeStringList(offsets[251], object.keyboardShortcuts);
   writer.writeBool(offsets[252], object.hideNotificationContent);
+  writer.writeLong(offsets[253], object.secureScreen);
 }
 
 Settings _settingsDeserialize(
@@ -2751,6 +2757,7 @@ Settings _settingsDeserialize(
     splitTallImages: reader.readBoolOrNull(offsets[250]),
     keyboardShortcuts: reader.readStringList(offsets[251]),
     hideNotificationContent: reader.readBoolOrNull(offsets[252]),
+    secureScreen: reader.readLongOrNull(offsets[253]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3474,6 +3481,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readStringList(offset)) as P;
     case 252:
       return (reader.readBoolOrNull(offset)) as P;
+    case 253:
+      return (reader.readLongOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
