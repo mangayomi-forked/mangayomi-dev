@@ -21,6 +21,7 @@ import 'package:mangayomi/utils/local_directory_access.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/providers/storage_provider.dart';
 import 'package:mangayomi/router/router.dart';
+import 'package:mangayomi/utils/language.dart';
 import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 import 'package:mangayomi/modules/onboarding/widgets/onboarding_nav_preview.dart';
@@ -92,7 +93,7 @@ class _OnboardingBody extends ConsumerStatefulWidget {
   ConsumerState<_OnboardingBody> createState() => _OnboardingScreenState();
 }
 
-enum _Step { libraries, navigation, repository }
+enum _Step { language, libraries, navigation, repository }
 
 class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
     with WidgetsBindingObserver {
@@ -177,6 +178,13 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
     // registers after the router, so it gets first refusal for as long as it
     // is on screen.
     WidgetsBinding.instance.addObserver(this);
+    // The very first question is asked in the reader's language when the app
+    // speaks it, not in English.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        ref.read(l10nLocaleStateProvider.notifier).adoptDeviceLocaleIfUnset();
+      }
+    });
     // A television never visits the library step, so the step that would have
     // written the choice never runs. Write it here instead, or the answer the
     // flow made on the reader's behalf would be silently dropped and manga and
@@ -227,15 +235,17 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
   /// Not a constant: the arrange step drops out for a single library or a wide
   /// window, so the flow is two steps long as often as three.
   List<_Step> get _visibleSteps => [
+    _Step.language,
     if (!isTv) _Step.libraries,
     if (_shouldArrangeBar) _Step.navigation,
     _Step.repository,
   ];
 
-  /// Where the flow starts. A television skips straight to the source, because
-  /// the two questions before it have one answer each there: anime, and a rail
-  /// rather than a bar.
-  static _Step get _firstStep => isTv ? _Step.repository : _Step.libraries;
+  /// Where the flow starts: the language, since every word after it depends on
+  /// it. A television then skips straight to the source, because the two
+  /// questions between have one answer each there: anime, and a rail rather
+  /// than a bar.
+  static const _Step _firstStep = _Step.language;
 
   /// Whether the arrange step has anything to offer.
   ///
@@ -247,6 +257,13 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
       _chosen.length > 1 && !context.isTablet && !isTv;
 
   void _next() {
+    if (_step == _Step.language) {
+      setState(() {
+        _forward = true;
+        _step = isTv ? _Step.repository : _Step.libraries;
+      });
+      return;
+    }
     if (_step == _Step.libraries) {
       _applyLibraries();
       setState(() {
@@ -415,11 +432,12 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
   /// Nothing is undone. Each step applies its answer as it is left, and coming
   /// back and going forward again simply applies the new one.
   void _back() {
+    final steps = _visibleSteps;
+    final index = steps.indexOf(_step);
+    if (index <= 0) return;
     setState(() {
       _forward = false;
-      _step = _step == _Step.repository && _shouldArrangeBar
-          ? _Step.navigation
-          : _firstStep;
+      _step = steps[index - 1];
     });
   }
 
@@ -670,12 +688,17 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
   }
 
   String _title(AppLocalizations l10n) => switch (_step) {
+    _Step.language => l10n.app_language,
     _Step.libraries => l10n.onboarding_title,
     _Step.navigation => l10n.onboarding_nav_title,
     _Step.repository => l10n.onboarding_repo_title,
   };
 
   String _body(AppLocalizations l10n) => switch (_step) {
+    // Plain English: lib/l10n is generated and has no key for this one yet.
+    _Step.language =>
+      'The rest of the app, and the questions after this one, will be in this '
+          'language. You can change it later under More.',
     _Step.libraries => l10n.onboarding_libraries_body,
     _Step.navigation => l10n.onboarding_nav_body,
     _Step.repository => l10n.onboarding_body,
@@ -688,6 +711,11 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
       : l10n.onboarding_skip;
 
   List<Widget> _stepBody(AppLocalizations l10n) => switch (_step) {
+    _Step.language => [
+      const _LanguageList(),
+      const SizedBox(height: 16),
+      FilledButton(onPressed: _next, child: Text(l10n.onboarding_next)),
+    ],
     _Step.libraries => [
       OnboardingChoiceRow<ItemType>(
         values: ItemType.values,
@@ -852,4 +880,49 @@ class _OnboardingScreenState extends ConsumerState<_OnboardingBody>
     ItemType.anime => l10n.anime,
     ItemType.novel => l10n.novel,
   };
+}
+
+/// Every language the app speaks, each under its own name so a reader finds
+/// theirs whatever the app is showing now. A tap applies it at once, so the
+/// rest of the flow is already in that language.
+class _LanguageList extends ConsumerWidget {
+  const _LanguageList();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final current = ref.watch(l10nLocaleStateProvider);
+    final locales = [...AppLocalizations.supportedLocales]
+      ..sort(
+        (a, b) => completeLanguageName(a.toLanguageTag())
+            .toLowerCase()
+            .compareTo(completeLanguageName(b.toLanguageTag()).toLowerCase()),
+      );
+    bool isCurrent(Locale locale) =>
+        locale.languageCode == current.languageCode &&
+        (locale.countryCode ?? '') == (current.countryCode ?? '');
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: isTv ? 360 : 300),
+      child: Material(
+        color: Theme.of(context).cardColor,
+        borderRadius: BorderRadius.circular(12),
+        clipBehavior: Clip.antiAlias,
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final locale in locales)
+              ListTile(
+                dense: true,
+                autofocus: isTv && isCurrent(locale),
+                selected: isCurrent(locale),
+                title: Text(completeLanguageName(locale.toLanguageTag())),
+                trailing: isCurrent(locale) ? const Icon(Icons.check) : null,
+                onTap: () => ref
+                    .read(l10nLocaleStateProvider.notifier)
+                    .setLocale(locale),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
 }

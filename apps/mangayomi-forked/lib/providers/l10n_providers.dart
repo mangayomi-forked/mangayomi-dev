@@ -18,6 +18,26 @@ class L10nLocaleState extends _$L10nLocaleState {
         L10nLocale(languageCode: "en", countryCode: "");
   }
 
+  /// On a new install, whose language was never chosen, takes the device's
+  /// language when the app speaks it. A new install otherwise opened in
+  /// English whatever the device was set to.
+  void adoptDeviceLocaleIfUnset() {
+    if (settingsRepository.current.locale != null) return;
+    final device = WidgetsBinding.instance.platformDispatcher.locale;
+    Locale? match;
+    for (final locale in AppLocalizations.supportedLocales) {
+      if (locale.languageCode != device.languageCode) continue;
+      // The same region wins; another one of that language is kept for later
+      // in the walk, so it is only used when no exact match turns up.
+      if (locale.countryCode == device.countryCode) {
+        match = locale;
+        break;
+      }
+      match ??= locale;
+    }
+    if (match != null) setLocale(match);
+  }
+
   void setLocale(Locale locale) async {
     settingsRepository.update(
       (s) => s.locale = L10nLocale(
