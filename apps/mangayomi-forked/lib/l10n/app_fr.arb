@@ -1468,4 +1468,7 @@
   "onboarding_language_body": "Le reste de l'application, et les questions suivantes, seront dans cette langue. Vous pourrez la changer plus tard dans Plus.",
   "local_tracking": "Suivre sur cet appareil",
   "local_tracking_desc": "Garde ici le statut, la progression, la note et les dates de chaque série, sans compte. Rien n'est envoyé nulle part. Le désactiver conserve ce qu'il contient."
+  "update_from_repo": "Depuis {repo}",
+  "update_from_other_repo": "Mettre à jour depuis un autre dépôt ?",
+  "update_from_other_repo_msg": "{name} a été installée depuis {origin}. La version {version} vient de {other} : une fois installée, {name} prendra ses mises à jour sur {other}. Ne continuez que si vous faites confiance à ce dépôt."
 }

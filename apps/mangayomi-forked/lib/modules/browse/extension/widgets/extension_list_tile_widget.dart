@@ -6,6 +6,7 @@ import 'package:mangayomi/models/source.dart';
 import 'package:mangayomi/modules/widgets/tv_row_button.dart';
 import 'package:mangayomi/services/fetch_item_sources.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi/services/extension_update.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
 import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi/utils/error_toast.dart';
@@ -39,6 +40,11 @@ class _ExtensionListTileWidgetState
       widget.source.sourceCode != null && widget.source.sourceCode!.isNotEmpty;
 
   Future<void> _handleSourceFetch() async {
+    if (_updateAvailable &&
+        isForeignUpdate(widget.source) &&
+        !await _confirmForeignUpdate()) {
+      return;
+    }
     setState(() => _isLoading = true);
 
     try {
@@ -55,6 +61,41 @@ class _ExtensionListTileWidgetState
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
+  }
+
+  /// An update another repository offers moves the extension over to it:
+  /// any repository can list an extension under the same id, so the reader
+  /// says whether this one is to be trusted with it.
+  Future<bool> _confirmForeignUpdate() async {
+    final source = widget.source;
+    final l10n = l10nLocalizations(context)!;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: Text(l10n.update_from_other_repo),
+          content: Text(
+            l10n.update_from_other_repo_msg(
+              source.name ?? '',
+              repoLabel(source.repo, source.updateRepo),
+              source.versionLast ?? '',
+              repoLabel(source.updateRepo, source.repo),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.update),
+            ),
+          ],
+        );
+      },
+    );
+    return confirmed ?? false;
   }
 
   /// The row's primary tap: open the extension when it is installed, otherwise
@@ -145,6 +186,7 @@ class _ExtensionListTileWidgetState
 
   /// Language, version and the NSFW / repo / obsolete badges.
   Widget _meta(BuildContext context) {
+    final l10n = l10nLocalizations(context)!;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -184,6 +226,20 @@ class _ExtensionListTileWidgetState
               child: Text(
                 "- ${widget.source.repo!.name!}",
                 style: TextStyle(fontSize: 12),
+              ),
+            ),
+          if (_updateAvailable && isForeignUpdate(widget.source))
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: Text(
+                l10n.update_from_repo(
+                  repoLabel(widget.source.updateRepo, widget.source.repo),
+                ),
+                style: TextStyle(
+                  color: context.primaryColor,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
               ),
             ),
           if (widget.source.isObsolete ?? false)
