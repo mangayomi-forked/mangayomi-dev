@@ -173,7 +173,8 @@ Future<String?> _resolveIndexUrl(String url) async {
 
 /// Sets each installed extension's update from what the repositories offer
 /// ([offers], by extension id), as [chooseUpdate] picks it, and installs it
-/// straight away under [autoUpdate].
+/// straight away under [autoUpdate] when it comes from the extension's own
+/// repository. One from another repository waits for the reader.
 ///
 /// [readRepos] are the indexes that were read: an update is only taken back
 /// once the repository it came from was read and no longer has it, not
@@ -189,19 +190,26 @@ Future<void> applyExtensionUpdates({
     if (installed.isLocal ?? false) continue;
     final offer = chooseUpdate(installed, offers[installed.id] ?? const []);
     if (offer == null) {
-      final from = installed.repo?.jsonUrl;
+      final from = (installed.updateRepo ?? installed.repo)?.jsonUrl;
       final pending =
+          installed.updateRepo != null ||
           compareVersions(
                 installed.version ?? '',
                 installed.versionLast ?? '',
               ) <
               0;
       if (pending && (from == null || readRepos.contains(from))) {
-        await sourceRepository.save(installed..versionLast = installed.version);
+        await sourceRepository.save(
+          installed
+            ..versionLast = installed.version
+            ..updateRepo = null,
+        );
       }
       continue;
     }
-    if (autoUpdate) {
+    final foreign =
+        installed.repo != null && !isSameRepo(offer.repo, installed.repo);
+    if (autoUpdate && !foreign) {
       await updateSource(
         offer.listing,
         androidProxyServer,
@@ -210,15 +218,20 @@ Future<void> applyExtensionUpdates({
       );
       continue;
     }
-    if (installed.versionLast == offer.listing.version) continue;
+    if (installed.versionLast == offer.listing.version &&
+        isSameRepo(installed.updateRepo, offer.repo)) {
+      continue;
+    }
     await sourceRepository.save(
-      installed..versionLast = offer.listing.version,
+      installed
+        ..versionLast = offer.listing.version
+        ..updateRepo = offer.repo,
     );
   }
 }
 
-/// Updates or reinstalls the installed [installed] from the repository it was
-/// installed from ([repos]), installing exactly that repository's build. Says
+/// Updates or reinstalls the installed [installed] from the repository its
+/// update was found in, installing exactly that repository's build. Says
 /// whether anything was installed; when the repository no longer has anything
 /// newer, the update is taken back.
 Future<bool> installExtensionUpdate({
@@ -250,8 +263,14 @@ Future<bool> installExtensionUpdate({
   }
   // Nothing reached: the update may still be there, so it stays offered and
   // the reason is told.
-  if (failure != null) Error.throwWithStackTrace(failure, failureStack!);
-  await sourceRepository.save(installed..versionLast = installed.version);
+  if (failure != null) {
+    Error.throwWithStackTrace(failure, failureStack!);
+  }
+  await sourceRepository.save(
+    installed
+      ..versionLast = installed.version
+      ..updateRepo = null,
+  );
   return false;
 }
 
