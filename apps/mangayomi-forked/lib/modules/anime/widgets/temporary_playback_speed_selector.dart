@@ -1,6 +1,6 @@
 import 'package:mangayomi/modules/anime/utils/temporary_playback_speed.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class TemporaryPlaybackSpeedSelector extends StatelessWidget {
   const TemporaryPlaybackSpeedSelector({super.key, required this.speed});

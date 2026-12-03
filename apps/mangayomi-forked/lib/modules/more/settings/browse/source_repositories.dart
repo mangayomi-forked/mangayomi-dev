@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +10,7 @@ import 'package:mangayomi/repositories/source_repository.dart';
 import 'package:mangayomi/services/fetch_sources_list.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
+import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/fetch_item_sources.dart';
 import 'package:mangayomi/utils/error_toast.dart';
@@ -234,13 +235,12 @@ class _SourceRepositoriesState extends ConsumerState<SourceRepositories> {
         },
         error: (Object error, StackTrace stackTrace) {
           _entries = [];
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Text(
-                l10n.empty_extensions_repo,
-                textAlign: TextAlign.center,
-              ),
+          // Reading the repository list failed, which says nothing about
+          // having none: say what went wrong and let the user retry.
+          return ErrorState(
+            detail: error.toString(),
+            onRetry: () => ref.invalidate(
+              extensionsRepoStateProvider(widget.itemType),
             ),
           );
         },

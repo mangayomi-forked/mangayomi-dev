@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,7 +9,6 @@ import 'package:mangayomi/repositories/track_repository.dart';
 import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
 import 'package:mangayomi/modules/more/settings/track/widgets/track_listile.dart';
 import 'package:mangayomi/modules/more/widgets/list_tile_widget.dart';
-import 'package:mangayomi/modules/tracker_library/tracker_library_screen.dart';
 import 'package:mangayomi/providers/l10n_providers.dart';
 import 'package:mangayomi/services/trackers/anilist.dart';
 import 'package:mangayomi/services/trackers/kitsu.dart';
@@ -133,7 +132,7 @@ class TrackScreen extends ConsumerWidget {
                   entries: entries,
                 ),
                 SwitchListTile(
-                  value: entries!.any(
+                  value: entries.any(
                     (e) => e.syncId == TrackerProviders.local.syncId,
                   ),
                   title: Text(l10n.local_tracking),

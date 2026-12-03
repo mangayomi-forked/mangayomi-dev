@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The thin outlined text field used by the settings dialogs.
 InputDecoration outlinedFieldDecoration({
