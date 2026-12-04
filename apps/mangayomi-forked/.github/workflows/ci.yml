@@ -32,7 +32,7 @@ jobs:
       # analyze runs without the Rust/codegen toolchain. Fail only on errors
       # (e.g. undefined symbols / type errors), not pre-existing infos/warnings.
       - name: Analyze
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        run: flutter analyze
 
   test:
     name: Test
