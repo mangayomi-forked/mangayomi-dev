@@ -12,12 +12,9 @@ on:
   # ever cut after the whole pipeline has passed on the same commit.
   workflow_dispatch:
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref_name }}
-  # Runs are left alone so a fixed build reports beside the one still working
-  # through the slow platforms. Only the newest commit may publish, which keeps
-  # two attempts from racing for the same release.
-  cancel-in-progress: false
+# No concurrency group: a fix must be able to report beside the run still
+# working through the slow platforms. Two attempts cannot race for a release,
+# because the publishing step refuses when its commit is no longer the head.
 
 jobs:
   # The name every artifact is built under: the pushed tag, or the version in
