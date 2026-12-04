@@ -424,6 +424,9 @@ jobs:
           cp linux/mangayomi.desktop rpm_build/SOURCES/
           # RPM Spec File
           cat <<EOF > rpm_build/SPECS/mangayomi.spec
+          # A Flutter bundle has no native symbols to strip, and the debug
+          # package would leave two files for the step below to move.
+          %define debug_package %{nil}
           Name: mangayomi
           Version: ${RPMVERSION}
           Release: 1%{?dist}
@@ -459,7 +462,9 @@ jobs:
           EOF
 
           rpmbuild --define "_topdir $(pwd)/rpm_build" -ba rpm_build/SPECS/mangayomi.spec
-          mv rpm_build/RPMS/x86_64/*.rpm build/linux/x64/release/Mangayomi-${{ needs.version.outputs.tag }}-linux.rpm
+          # Only the application package: the glob must not pick up a second
+          # file, or the move treats its target as a directory.
+          mv "$(ls rpm_build/RPMS/x86_64/mangayomi-[0-9]*.rpm | head -1)" build/linux/x64/release/Mangayomi-${{ needs.version.outputs.tag }}-linux.rpm
 
       - name: upload artifact linux zip
         uses: actions/upload-artifact@v4
