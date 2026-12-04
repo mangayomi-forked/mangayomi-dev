@@ -8,6 +8,8 @@ on:
   push:
     branches: [legacy-ff]
     tags: [v*]
+    paths-ignore:
+      - '**.md'
   # A manual run builds without touching a tag or a release, so the tag is only
   # ever cut after the whole pipeline has passed on the same commit.
   workflow_dispatch:
