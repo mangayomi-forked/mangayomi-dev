@@ -6,10 +6,10 @@ name: Build & Release
 # user's own Apple ID.
 on:
   push:
-    tags:
-      - v*
-  # Builds every platform without touching a tag or a release, so the tag is
-  # only ever cut after the whole pipeline has passed on the same commit.
+    branches: [legacy-ff]
+    tags: [v*]
+  # A manual run builds without touching a tag or a release, so the tag is only
+  # ever cut after the whole pipeline has passed on the same commit.
   workflow_dispatch:
 
 concurrency:
@@ -25,18 +25,31 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
+      skip: ${{ steps.tag.outputs.skip }}
     steps:
       - uses: actions/checkout@v4
       - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           V=$(grep '^version:' pubspec.yaml | sed 's/version: //; s/+.*//')
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "tag=v$V" >> $GITHUB_OUTPUT
-          else
+          if [ "${{ github.ref_type }}" = "tag" ]; then
             echo "tag=${GITHUB_REF_NAME}" >> $GITHUB_OUTPUT
+            echo "skip=false" >> $GITHUB_OUTPUT
+          else
+            echo "tag=v$V" >> $GITHUB_OUTPUT
+            # A push only builds when that version has no release yet, so
+            # ordinary work costs nothing.
+            if [ "${{ github.event_name }}" = "push" ] &&
+               gh api "repos/${{ github.repository }}/releases/tags/v$V" >/dev/null 2>&1; then
+              echo "skip=true" >> $GITHUB_OUTPUT
+            else
+              echo "skip=false" >> $GITHUB_OUTPUT
+            fi
           fi
   build-android-apks:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -101,6 +114,7 @@ jobs:
   # written over the default icons rather than selected by a qualifier.
   build-android-tv-apks:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -174,6 +188,7 @@ jobs:
   # Apple ID, so no certificate is needed here.
   build-ios-ipa:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: macos-15
     steps:
       - name: Checkout repository
@@ -209,6 +224,7 @@ jobs:
 
   build-macos-dmg:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: macos-latest
     steps:
       - name: checkout branch
@@ -242,6 +258,7 @@ jobs:
 
   build-windows-exe_zip:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: windows-latest
     steps:
       - name: checkout branch
@@ -290,6 +307,7 @@ jobs:
 
   build-linux-zip_AppImage_RPM:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -454,6 +472,7 @@ jobs:
 
   build-linux-deb:
     needs: version
+    if: needs.version.outputs.skip != 'true'
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
@@ -513,6 +532,7 @@ jobs:
     permissions:
       contents: write
     runs-on: ubuntu-latest
+    if: needs.version.outputs.skip != 'true'
     needs:
       - version
       - build-android-apks
@@ -570,7 +590,7 @@ jobs:
           # Unset on a tag run, where the tag already exists. On a manual run
           # this creates the tag at the commit that just built successfully.
           tag: ${{ needs.version.outputs.tag }}
-          commit: ${{ github.event_name == 'workflow_dispatch' && github.sha || '' }}
+          commit: ${{ github.ref_type == 'tag' && '' || github.sha }}
           # A tag with a dash is a pre-release, so it never shows as "Latest".
           prerelease: ${{ contains(needs.version.outputs.tag, '-') }}
           allowUpdates: true
