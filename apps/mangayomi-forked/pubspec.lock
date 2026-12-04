@@ -1109,7 +1109,7 @@ packages:
     description:
       path: "."
       ref: HEAD
-      resolved-ref: "2e0e2bdc51efc5dfd23922a9954ae723b00a75e5"
+      resolved-ref: "6de606eb6279794a75a6e5b0cf296ae58f0bd623"
       url: "https://github.com/mangayomi-forked/m_extension_server.git"
     source: git
     version: "0.1.2"
