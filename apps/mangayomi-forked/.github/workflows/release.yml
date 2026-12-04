@@ -14,9 +14,10 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
-  # A tag run replaces itself; manual runs are left alone so a fixed build can
-  # run beside the one that is still working through the slow platforms.
-  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
+  # Runs are left alone so a fixed build reports beside the one still working
+  # through the slow platforms. Only the newest commit may publish, which keeps
+  # two attempts from racing for the same release.
+  cancel-in-progress: false
 
 jobs:
   # The name every artifact is built under: the pushed tag, or the version in
@@ -543,6 +544,18 @@ jobs:
       - build-linux-zip_AppImage_RPM
       - build-linux-deb
     steps:
+      # Only the newest commit on the branch may publish, so two attempts for the
+      # same version cannot race for one release.
+      - id: current
+        run: |
+          HEAD=$(git ls-remote "https://github.com/${{ github.repository }}" \
+            refs/heads/legacy-ff | cut -f1)
+          if [ "$HEAD" = "${{ github.sha }}" ]; then
+            echo "yes=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "yes=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Download all build artifacts
         uses: actions/download-artifact@v4
         with:
@@ -557,6 +570,7 @@ jobs:
           ls -l release-assets
 
       - name: Publish GitHub Release
+        if: steps.current.outputs.yes == 'true'
         uses: ncipollo/release-action@v1
         with:
           artifacts: "release-assets/*"
