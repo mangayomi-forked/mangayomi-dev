@@ -612,6 +612,8 @@ jobs:
           # this creates the tag at the commit that just built successfully.
           tag: ${{ needs.version.outputs.tag }}
           commit: ${{ github.ref_type == 'tag' && '' || github.sha }}
-          # A tag with a dash is a pre-release, so it never shows as "Latest".
-          prerelease: ${{ contains(needs.version.outputs.tag, '-') }}
+          # GitHub will not mark a pre-release as the latest, and this fork has
+          # no stable line yet, so every tag is published as a real release. The
+          # tag name still says alpha.
+          prerelease: false
           allowUpdates: true
