@@ -277,6 +277,11 @@ jobs:
       - name: flutter pub get
         run: flutter pub get
 
+      # Build the app first: the installer is assembled from this output, and the
+      # zip below packages the same folder.
+      - name: build windows app
+        run: flutter build windows --release
+
       - name: build windows exe
         run: dart run inno_bundle:build --release
 
