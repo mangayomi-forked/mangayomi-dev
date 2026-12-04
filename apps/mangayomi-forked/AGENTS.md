@@ -1,0 +1,58 @@
+# Mangayomi Forked
+
+A fork of the Mangayomi reader and watcher, on the framework it used before the
+rewrite. Sources come from extension repositories the user adds; the app ships
+none.
+
+## Branches
+
+`legacy-ff` is the app. `rewritten` is reference only: read it, never build or
+push to it.
+
+## Where things are
+
+- `lib/modules/` screens, `lib/services/` outside work, `lib/repositories/`
+  storage, `lib/models/` stored models, `lib/eval/` extensions, `lib/l10n/`
+  strings. Flutter, Riverpod, Isar.
+- Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
+  `hook/build.dart` compiles the image decoder, `packages/volume_controller` is
+  vendored.
+- Generated code is committed and hand-edited, because the generators do not
+  resolve against this Flutter. Stored models are read back by id: a new field
+  takes the next id in declaration order, existing ids never move.
+
+## Checks
+
+`flutter analyze` and `flutter test`. Tests
+mirror `lib/` under `test/`. Never cut a release build locally.
+
+## CI and releasing
+
+`ci.yml` runs analyzer and tests on every push to `legacy-ff` that changes more
+than documentation; a documentation-only push runs no workflow.
+
+`release.yml` starts on a push when the version in `pubspec.yaml` has no release
+yet, on a `v*` tag, or by hand. To release, put the version in two places -
+`version:` in `pubspec.yaml`, which names the artifacts, and the constant in
+`lib/utils/app_version.dart`, which is what the running app reports - and push.
+That push builds every platform and creates the release and tag only if every
+job passed; a push whose version already has a release builds nothing. Ordinary
+work never touches either version. The changelog is written
+after the release exists, as its own commit.
+
+Android is signed with the fork's own key, kept in the repository secrets and
+backed up outside the repository; losing it forces every installed user to
+reinstall. Windows, macOS and iOS builds are unsigned. The AppImage bundles its
+own libraries, the `.deb` and `.rpm` take `mpv` from the system.
+
+## Commits
+
+Conventional commits (`feat`, `fix`, `ci`, `chore`, `test`, `docs`). Subject is
+the code and a short phrase, reasoning in the body, one concern per commit, no
+version bump. `README.md`, `AGENTS.md` and `CHANGELOG.md` need
+approval before pushing.
+
+## Never
+
+No `ignore:`, `ignore_for_file:` or `@Suppress`; fix the cause. No secrets in the
+repository.
