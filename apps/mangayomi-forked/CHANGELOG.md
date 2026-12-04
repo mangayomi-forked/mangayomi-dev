@@ -1,0 +1,100 @@
+# Changelog
+
+All notable changes to this project are documented here, in the format from
+[Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
+
+## Unreleased
+
+## [v1.0.0-alpha] - 2026-12-04
+
+The code from 0.9.9, continued. The redesign the original project had started is
+not part of this branch: the old interface is kept and everything below works in
+it.
+
+### Added
+
+- Video filters (brightness, contrast, saturation, gamma, hue) and an audio
+  delay in the player, both kept between episodes.
+- VAAPI and VDPAU hardware decoding on Linux.
+- Reader: configurable skipping of read, filtered and duplicate chapters, a
+  warning before a missing chapter is skipped, and tall images sliced in webtoon
+  mode.
+- Library updates that skip completed, unread or not-started series, and that
+  can download the new chapters they find.
+- Downloads: continuing into the next chapters while reading, choosing which
+  read chapter to delete, and pausing, resuming or moving queue entries.
+- Extensions installed from another repository are offered with that repository
+  named, and taken only after confirming.
+- A local tracker that keeps status, progress, score and dates on the device
+  with no account, with a shelf per status.
+- AniList discovery: public trending and popular shelves for manga, anime and
+  novels, opened from Browse.
+- Choosing which browser opens external links.
+- Rebinding the reader and player keys from one table.
+- Locking the app only after a chosen time away.
+- Keeping the window out of screenshots and the app switcher.
+- The first run asking for the language first.
+- Builds for Android (phone and TV), Windows, Linux and macOS, plus an unsigned
+  iOS build for a sideloading tool to sign with the user's own Apple ID. None of
+  them needs a store account or a paid certificate.
+
+### Changed
+
+- The app has its own package id, name and icons, so it no longer looks like the
+  app it was forked from.
+- Trackers are named in a series' sheet, and each shelf matches entries to its
+  own tracker.
+- Volume, brightness, subtitle style and the episode fit are remembered.
+- The badge on Updates counts what arrived since it was last opened, and each
+  library reopens on the category it was left on.
+- Hidden media types leave Browse, Updates, History and the tracking shelves at
+  once.
+- A read chapter's download can be deleted when the reader closes, sparing
+  bookmarked chapters.
+- Labels that arrived in English are translated, English and French.
+- Settings live in a database whose columns are numbered in declaration order,
+  so a saved value is read back from the column it was written to.
+- The app reads its own version from one constant beside the manifest, instead
+  of asking a plugin for it. A release moves the two together.
+- The web authentication and desktop web view packages come from their
+  publishers again. The in-app web view keeps the local copy, because the
+  published one needs WPE WebKit on Linux.
+
+### Fixed
+
+- Pages failed with "libjpeg support was not compiled in" on Linux, because the
+  decoder shipped with the app was built without its image libraries.
+- Opening the reader fullscreen under Wayland froze the app.
+- Reading a source that reads its own settings while installing failed silently.
+- Progress arriving after the reader or player closed crashed the app.
+- A chapter row with a scanlator failed to lay out.
+- Decoded pages, the next chapter and the page cache were handled in ways that
+  made reading stutter or grow without limit.
+- The player crashed when chapter marks changed under the current index.
+- A pre-release sorted after its final version in the update check.
+- Extensions of a repository that is gone stayed listed after a refresh.
+- The app icon had white corners wherever it was shown, because it had been
+  saved from a JPEG, and the More screen drew the whole mark as a solid block.
+- The installed Linux launcher icon was still the icon of the project this was
+  forked from.
+- The app aborted at startup on a machine without an audio mixer, before any
+  window appeared. Volume control is now reported as unavailable instead.
+- A second launch aborted on the database lock instead of saying the app is
+  already open.
+- The switch that turns logging on wrote no log file, which is why the failures
+  below were invisible.
+- The extension catalogue showed an empty page while the extensions were already
+  stored, so no source could be installed.
+- The release notes of the project described the app as the one it was forked
+  from.
+
+### Removed
+
+- The sideloading feed, which only ever pointed at releases that no longer
+  exist. The iOS build is in the release for a sideloading tool to pick up.
+- The release job that signed the iOS build with a paid certificate.
+- The device information dependency, which only filled one line of the error
+  report.
+
+[Unreleased]: https://github.com/mangayomi-forked/mangayomi-forked-legacy/compare/v1.0.0-alpha...legacy-ff
+[v1.0.0-alpha]: https://github.com/mangayomi-forked/mangayomi-forked-legacy/releases/tag/v1.0.0-alpha
