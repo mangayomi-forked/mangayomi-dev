@@ -14,7 +14,9 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref_name }}
-  cancel-in-progress: true
+  # A tag run replaces itself; manual runs are left alone so a fixed build can
+  # run beside the one that is still working through the slow platforms.
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 jobs:
   # The name every artifact is built under: the pushed tag, or the version in
