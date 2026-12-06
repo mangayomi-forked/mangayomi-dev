@@ -108,6 +108,23 @@ TrackStatus toTrackStatus(TrackStatus status, ItemType itemType, int syncId) {
   };
 }
 
+/// The mark a tracker shows in a list: its own icon asset when it has one, a
+/// drawn glyph when it does not. Lives here so every screen that lists a
+/// tracker draws it the same way instead of each deciding for itself.
+///
+/// [size] is the drawn size of the glyph; [imageHeight] the height the icon
+/// asset is drawn at, or null to let the asset fill the box it is in (the
+/// manage-trackers grid does that).
+Widget trackerIcon(int id, {double size = 30, double? imageHeight = 30}) {
+  final iconPath = trackInfos(id).$1;
+  if (iconPath.isEmpty) {
+    // A tracker with no site behind it has no icon of its own, and asking for
+    // a picture by name then draws nothing but a broken-image mark.
+    return Icon(Icons.sync_alt, size: size, color: Colors.white);
+  }
+  return Image.asset(iconPath, height: imageHeight);
+}
+
 String toImgUrl(String url) {
   return url.isEmpty ? _emptyImg : url;
 }

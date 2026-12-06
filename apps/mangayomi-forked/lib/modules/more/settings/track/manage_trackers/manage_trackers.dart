@@ -63,7 +63,10 @@ class _ManageTrackersScreenState extends State<ManageTrackersScreen> {
                                   size: 60,
                                 ),
                               )
-                            : Image.asset(trackInfos(trackerPref.syncId!).$1),
+                            : trackerIcon(
+                                trackerPref.syncId!,
+                                imageHeight: null,
+                              ),
                       ),
                     ),
                   ),

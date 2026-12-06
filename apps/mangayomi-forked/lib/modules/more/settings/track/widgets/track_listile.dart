@@ -34,7 +34,7 @@ class TrackListile extends ConsumerWidget {
           ),
           width: 60,
           height: 70,
-          child: Image.asset(trackInfos(id).$1, height: 30),
+          child: trackerIcon(id),
         ),
         trailing: (isLogged
             ? const Icon(Icons.check, size: 30, color: Colors.green)

@@ -86,10 +86,7 @@ class _TrackerWidgetState extends ConsumerState<TrackerWidget> {
                     ),
                     width: 50,
                     height: 45,
-                    child: Image.asset(
-                      trackInfos(widget.syncId).$1,
-                      height: 30,
-                    ),
+                    child: trackerIcon(widget.syncId),
                   ),
                 ),
               Expanded(

@@ -121,10 +121,7 @@ void showMangaCoverViewer(
                                       ),
                                       width: 45,
                                       height: 50,
-                                      child: Image.asset(
-                                        trackInfos(e.syncId!).$1,
-                                        height: 30,
-                                      ),
+                                      child: trackerIcon(e.syncId!),
                                     ),
                                   ),
                                 ),
