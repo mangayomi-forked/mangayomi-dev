@@ -121,20 +121,25 @@ const SourceSchema = CollectionSchema(
       type: IsarType.string,
     ),
     r'updateRepo': PropertySchema(
-      id: 34,
+      // The id has to be this property's position among the names, not the
+      // next free number: the library hands the collection's offsets back in
+      // name order and the code below looks them up by id. The generator keeps
+      // ids across runs, so a property added mid-alphabet keeps a trailing id
+      // and every column after it is read at another column's offset.
+      id: 31,
       name: r'updateRepo',
       type: IsarType.object,
 
       target: r'Repo',
     ),
     r'updatedAt': PropertySchema(
-      id: 31,
+      id: 32,
       name: r'updatedAt',
       type: IsarType.long,
     ),
-    r'version': PropertySchema(id: 32, name: r'version', type: IsarType.string),
+    r'version': PropertySchema(id: 33, name: r'version', type: IsarType.string),
     r'versionLast': PropertySchema(
-      id: 33,
+      id: 34,
       name: r'versionLast',
       type: IsarType.string,
     ),
@@ -374,17 +379,37 @@ void _sourceSerialize(
   writer.writeBool(offsets[29], object.supportLatest);
   writer.writeString(offsets[30], object.typeSource);
   writer.writeObject<Repo>(
-    offsets[34],
+    offsets[31],
     allOffsets,
     RepoSchema.serialize,
     object.updateRepo,
   );
-  writer.writeLong(offsets[31], object.updatedAt);
-  writer.writeString(offsets[32], object.version);
-  writer.writeString(offsets[33], object.versionLast);
+  writer.writeLong(offsets[32], object.updatedAt);
+  writer.writeString(offsets[33], object.version);
+  writer.writeString(offsets[34], object.versionLast);
 }
 
 Source _sourceDeserialize(
+  Id id,
+  IsarReader reader,
+  List<int> offsets,
+  Map<Type, List<int>> allOffsets,
+) {
+  // Rows written by a build whose generator kept a trailing id are read with
+  // that build's offsets; the model explains why the two orders differ.
+  try {
+    return _sourceDeserializeAt(id, reader, offsets, allOffsets);
+  } catch (_) {
+    return _sourceDeserializeAt(
+      id,
+      reader,
+      _trailingIdOffsets(offsets),
+      allOffsets,
+    );
+  }
+}
+
+Source _sourceDeserializeAt(
   Id id,
   IsarReader reader,
   List<int> offsets,
@@ -427,11 +452,11 @@ Source _sourceDeserialize(
     sourceCodeUrl: reader.readStringOrNull(offsets[28]),
     supportLatest: reader.readBoolOrNull(offsets[29]),
     typeSource: reader.readStringOrNull(offsets[30]),
-    updatedAt: reader.readLongOrNull(offsets[31]),
-    version: reader.readStringOrNull(offsets[32]),
-    versionLast: reader.readStringOrNull(offsets[33]),
+    updatedAt: reader.readLongOrNull(offsets[32]),
+    version: reader.readStringOrNull(offsets[33]),
+    versionLast: reader.readStringOrNull(offsets[34]),
     updateRepo: reader.readObjectOrNull<Repo>(
-      offsets[34],
+      offsets[31],
       RepoSchema.deserialize,
       allOffsets,
     ),
@@ -525,17 +550,17 @@ P _sourceDeserializeProp<P>(
     case 30:
       return (reader.readStringOrNull(offset)) as P;
     case 31:
-      return (reader.readLongOrNull(offset)) as P;
-    case 32:
-      return (reader.readStringOrNull(offset)) as P;
-    case 33:
-      return (reader.readStringOrNull(offset)) as P;
-    case 34:
       return (reader.readObjectOrNull<Repo>(
         offset,
         RepoSchema.deserialize,
         allOffsets,
       )) as P;
+    case 32:
+      return (reader.readLongOrNull(offset)) as P;
+    case 33:
+      return (reader.readStringOrNull(offset)) as P;
+    case 34:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

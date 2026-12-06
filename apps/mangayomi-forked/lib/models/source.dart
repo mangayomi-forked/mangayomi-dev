@@ -230,3 +230,17 @@ class Source {
 }
 
 enum SourceCodeLanguage { dart, javascript, mihon, lnreader, aidoku }
+
+/// The offsets as the builds whose generator kept a trailing id used them.
+///
+/// Their code looked the four properties after `typeSource` up by id, and that
+/// id was one ahead of the property's position, so each of them reads another
+/// one's offset. Rows they wrote are still on disk and are read this way.
+List<int> _trailingIdOffsets(List<int> offsets) {
+  final result = List<int>.of(offsets);
+  result[31] = offsets[34];
+  result[32] = offsets[31];
+  result[33] = offsets[32];
+  result[34] = offsets[33];
+  return result;
+}
