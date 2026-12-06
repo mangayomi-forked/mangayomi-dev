@@ -33,8 +33,11 @@ class _UpdatesScreenState extends BaseLibraryTabScreenState<UpdatesScreen> {
   void initState() {
     super.initState();
     // Opening Updates clears the navigation badge, as in Mihon: what was found
-    // up to now stops being "new".
-    ref.read(updatesLastSeenProvider.notifier).markSeen();
+    // up to now stops being "new". Deferred, because initState runs inside the
+    // build phase and a notifier write there is what Riverpod rejects.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.read(updatesLastSeenProvider.notifier).markSeen();
+    });
   }
 
   @override
