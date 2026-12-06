@@ -121,11 +121,9 @@ const SourceSchema = CollectionSchema(
       type: IsarType.string,
     ),
     r'updateRepo': PropertySchema(
-      // The id has to be this property's position among the names, not the
-      // next free number: the library hands the collection's offsets back in
-      // name order and the code below looks them up by id. The generator keeps
-      // ids across runs, so a property added mid-alphabet keeps a trailing id
-      // and every column after it is read at another column's offset.
+      // The id must be this property's position in name order: offsets are
+      // looked up by id while their slot positions come from the database's
+      // stored schema, so any other id reads a neighbouring column.
       id: 31,
       name: r'updateRepo',
       type: IsarType.object,
@@ -390,26 +388,6 @@ void _sourceSerialize(
 }
 
 Source _sourceDeserialize(
-  Id id,
-  IsarReader reader,
-  List<int> offsets,
-  Map<Type, List<int>> allOffsets,
-) {
-  // Rows written by a build whose generator kept a trailing id are read with
-  // that build's offsets; the model explains why the two orders differ.
-  try {
-    return _sourceDeserializeAt(id, reader, offsets, allOffsets);
-  } catch (_) {
-    return _sourceDeserializeAt(
-      id,
-      reader,
-      _trailingIdOffsets(offsets),
-      allOffsets,
-    );
-  }
-}
-
-Source _sourceDeserializeAt(
   Id id,
   IsarReader reader,
   List<int> offsets,
