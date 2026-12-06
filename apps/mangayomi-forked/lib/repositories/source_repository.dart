@@ -17,6 +17,17 @@ class SourceRepository {
 
   List<Source> getAll() => isar.sources.filter().idIsNotNull().findAllSync();
 
+  /// How many rows the last read of an item type's source list had to skip
+  /// because this build cannot decode them.
+  ///
+  /// A database moved in from another Mangayomi version records its extensions
+  /// in a layout this build does not share, and then *every* row lands here.
+  /// The list is simply empty without this said somewhere, so the extensions
+  /// screen reads this back and offers the way out.
+  final unreadable = <ItemType, int>{};
+
+  int unreadableFor(ItemType itemType) => unreadable[itemType] ?? 0;
+
   /// Reads the rows [ids] name, dropping the ones this build cannot decode.
   ///
   /// Isar decodes a whole result set at once, so a single row written under a
@@ -26,19 +37,22 @@ class SourceRepository {
   /// before it recorded anything, with nothing on screen to say why. Such a row
   /// is unusable here anyway, so read row by row and keep the ones that decode.
   /// A dropped row is left in place: the repository it came from rewrites it.
-  List<Source> _readable(Iterable<int> ids) {
+  List<Source> _readable(Iterable<int> ids, {ItemType? itemType}) {
     final sources = <Source>[];
+    var skipped = 0;
     for (final id in ids) {
       try {
         final source = isar.sources.getSync(id);
         if (source != null) sources.add(source);
       } catch (e) {
+        skipped++;
         AppLogger.log(
           'source $id could not be read and was skipped: $e',
           logLevel: LogLevel.error,
         );
       }
     }
+    if (itemType != null) unreadable[itemType] = skipped;
     return sources;
   }
 
@@ -76,7 +90,7 @@ class SourceRepository {
         .isLocalEqualTo(false)
         .idProperty()
         .findAll();
-    return _readable(ids);
+    return _readable(ids, itemType: itemType);
   }
 
   Source? findByNameAndLang(String? name, String? lang) =>
@@ -179,6 +193,7 @@ class SourceRepository {
         .idIsNotNull()
         .idProperty()
         .findAllSync(),
+    itemType: itemType,
   );
 
   List<Id> getOrphanedLocalIds() => isar.sources
@@ -196,6 +211,7 @@ class SourceRepository {
         .itemTypeEqualTo(itemType)
         .idProperty()
         .findAllSync(),
+    itemType: itemType,
   );
 
   Stream<List<Source>> watchByItemType(ItemType itemType) =>
@@ -225,7 +241,7 @@ class SourceRepository {
       )
       .idProperty()
       .watch(fireImmediately: true)
-      .map(_readable);
+      .map((ids) => _readable(ids, itemType: itemType));
 
   // Stamps updatedAt for callers that just want to persist a mutated Source
   // they already hold, without setting the timestamp themselves.
