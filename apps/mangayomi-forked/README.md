@@ -24,11 +24,7 @@ to it.
 
 ## Extensions
 
-The app ships with no sources. Add the repository against our mirror:
-
-```
-https://raw.githubusercontent.com/mangayomi-forked/mangayomi-extensions/main/index.json
-```
+The app ships with no sources. Add the repository against our [mirror](https://github.com/mangayomi-forked/mangayomi-extensions): 
 
 ## Building
 
