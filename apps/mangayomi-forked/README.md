@@ -23,8 +23,8 @@ to it.
 | `rewritten` | The newer code as it stood when the original repository disappeared. Kept as a reference for cherry-picking; it is not built. |
 
 ## Extensions
-
-The app ships with no sources. Add the repository against our [mirror](https://github.com/mangayomi-forked/mangayomi-extensions): 
+The app ships with no sources. Add the repository against our [mirror](https://github.com/mangayomi-forked/mangayomi-extensions). 
+You can also explore [keiyoushi's extension](https://github.com/keiyoushi/extensions).
 
 ## Building
 
