@@ -68,14 +68,20 @@ build_macos() {
     fi
     
     mkdir -p ../macos/Frameworks
+
+    # Keep the dylibs at the app's minimum (macos/Podfile, Runner's
+    # MACOSX_DEPLOYMENT_TARGET). Unset, clang stamps the build host's macOS
+    # version into them and the Runner then links a 26.0 dylib into a 12.0 app.
+    # Set per command, not exported: an env var outlives this function and
+    # would also stamp the iOS gomobile build.
     
     # Build ARM64
     log_info "Building macOS ARM64..."
-    CGO_ENABLED=1 GOARCH=arm64 go build -buildmode=c-shared -ldflags="-s -w" -trimpath -o libmtorrentserver_arm64.dylib ./binding/desktop
+    CGO_ENABLED=1 GOARCH=arm64 MACOSX_DEPLOYMENT_TARGET=12.0 go build -buildmode=c-shared -ldflags="-s -w" -trimpath -o libmtorrentserver_arm64.dylib ./binding/desktop
     
     # Build AMD64
     log_info "Building macOS AMD64..."
-    CGO_ENABLED=1 GOARCH=amd64 go build -buildmode=c-shared -ldflags="-s -w" -trimpath -o libmtorrentserver_amd64.dylib ./binding/desktop
+    CGO_ENABLED=1 GOARCH=amd64 MACOSX_DEPLOYMENT_TARGET=12.0 go build -buildmode=c-shared -ldflags="-s -w" -trimpath -o libmtorrentserver_amd64.dylib ./binding/desktop
     
     # Create universal binary
     if command -v lipo &> /dev/null; then
