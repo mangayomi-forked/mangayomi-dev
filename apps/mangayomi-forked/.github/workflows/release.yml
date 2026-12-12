@@ -27,7 +27,7 @@ jobs:
       tag: ${{ steps.tag.outputs.tag }}
       skip: ${{ steps.tag.outputs.skip }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - id: tag
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,7 +56,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: setup flutter
         uses: subosito/flutter-action@v2
@@ -69,7 +69,7 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
 
       - name: Setup Java toolchain
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: "temurin"
           java-version: "17"
@@ -77,7 +77,7 @@ jobs:
           JAVA_OPTS: "-Xmx4096m -XX:MaxMetaspaceSize=512m"
 
       - name: Cache Gradle
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             ~/.gradle/caches
@@ -97,8 +97,10 @@ jobs:
         with:
           cmake-version: "3.18.1"
 
+      # gha-setup-ninja has no release that runs on node24, and the runner image
+      # already carries ninja, so this only guarantees the binary is present.
       - name: Setup ninja
-        uses: seanmiddleditch/gha-setup-ninja@master
+        run: command -v ninja >/dev/null || sudo apt-get install -y ninja-build
 
       - name: Setup Android keystore
         run: |
@@ -121,7 +123,7 @@ jobs:
           cp Mangayomi-*.apk "$GITHUB_WORKSPACE/build/android-phone/"
 
       - name: upload artifact android apks
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-android
           path: "build/android-phone/Mangayomi-*.apk"
@@ -149,7 +151,7 @@ jobs:
           mv app-x86_64-release.apk Mangayomi-${{ needs.version.outputs.tag }}-android-tv-x86_64.apk
 
       - name: upload artifact android tv apks
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-android-tv
           path: "build/app/outputs/flutter-apk/Mangayomi-*android-tv*.apk"
@@ -164,7 +166,7 @@ jobs:
     runs-on: macos-15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -190,7 +192,7 @@ jobs:
           zip -qry Mangayomi-${{ needs.version.outputs.tag }}-ios.ipa Payload
 
       - name: upload artifact ios ipa
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-ios
           path: "build/ios/iphoneos/Mangayomi-*.ipa"
@@ -202,7 +204,7 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: checkout branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: setup flutter
         uses: subosito/flutter-action@v2
@@ -224,7 +226,7 @@ jobs:
           create-dmg --volname Mangayomi-${{ needs.version.outputs.tag }}-macos --window-pos 200 120 --window-size 800 450 --icon-size 100 --app-drop-link 600 185 Mangayomi-${{ needs.version.outputs.tag }}-macos.dmg "build/macos/Build/Products/Release/Mangayomi Forked.app"
 
       - name: upload artifact macos dmg
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-macos
           # Relative: the runner's workspace is named after this repository, not
@@ -238,7 +240,7 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: checkout branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       # The Flutter setup script extracts the SDK with unzip, which the Windows
       # image does not always carry; without it the step dies with exit 127
@@ -293,7 +295,7 @@ jobs:
           Move-Item -Path $tempZip -Destination "dist/Mangayomi-${{ needs.version.outputs.tag }}-windows.zip" -Force
 
       - name: upload artifact windows exe_zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-windows-zip
           path: dist/Mangayomi-*
@@ -305,7 +307,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: checkout branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install dependencies
         run: |
@@ -493,7 +495,7 @@ jobs:
           fakeroot dpkg-deb -b extracted_deb dist/Mangayomi-${{ needs.version.outputs.tag }}-linux.deb
 
       - name: upload artifact linux zip
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Mangayomi-${{ needs.version.outputs.tag }}-linux-zip
           path: |
@@ -529,7 +531,7 @@ jobs:
           fi
 
       - name: Download all build artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: Mangayomi-*
           merge-multiple: true
