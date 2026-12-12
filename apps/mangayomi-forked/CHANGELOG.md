@@ -5,6 +5,18 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## [v1.0.0-alpha.1] - 2026-12-08
+
+### Fixed
+
+- Extension records written by a build that stored them in another order are
+  read correctly, and a record can no longer be stored across a neighbouring
+  column.
+- No crash when updates are marked as seen.
+- Browse says when a source list could not be read instead of showing nothing.
+- A tracker without artwork still shows a mark.
+- iOS follows the plugin's live runtime source.
+
 ## [v1.0.0-alpha] - 2026-12-04
 
 The code from 0.9.9, continued. The redesign the original project had started is
