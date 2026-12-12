@@ -125,5 +125,5 @@ it.
 - The device information dependency, which only filled one line of the error
   report.
 
-[Unreleased]: https://github.com/mangayomi-forked/mangayomi-forked-legacy/compare/v1.0.0-alpha...legacy-ff
-[v1.0.0-alpha]: https://github.com/mangayomi-forked/mangayomi-forked-legacy/releases/tag/v1.0.0-alpha
+[Unreleased]: https://github.com/mangayomi-forked/mangayomi-forked/compare/v1.0.0-alpha...legacy-ff
+[v1.0.0-alpha]: https://github.com/mangayomi-forked/mangayomi-forked/releases/tag/v1.0.0-alpha
