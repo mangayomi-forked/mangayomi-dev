@@ -45,7 +45,7 @@ class LNReaderExtensionService implements ExtensionService {
 module={},exports=Function("return this")(),Object.defineProperties(module,{namespace:{set:function(a){exports=a}},exports:{set:function(a){for(var b in a)a.hasOwnProperty(b)&&(exports[b]=a[b])},get:function(){return exports}}});
 ''');
     JsPolyfills(runtime).init();
-    JsHttpClient(runtime).init();
+    JsHttpClient(runtime, source: source.toMSource()).init();
     JsLibs(runtime).init();
     JsHtmlParser(runtime).init();
     _jsCheerio = JsCheerio(runtime)..init();

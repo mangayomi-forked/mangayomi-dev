@@ -24,7 +24,9 @@ class MihonExtensionService implements ExtensionService {
   late String androidProxyServer;
   @override
   late Source source;
-  late final InterceptedClient client = MClient.init();
+  late final InterceptedClient client = MClient.init(
+    source: source.toMSource(),
+  );
 
   MihonExtensionService(this.source, this.androidProxyServer);
 
@@ -355,8 +357,9 @@ class MihonExtensionService implements ExtensionService {
 
   Map<String, String> getCookie() {
     final rawUa = settingsRepository.current.userAgent?.trim();
-    final userAgent =
-        (rawUa != null && rawUa.isNotEmpty) ? rawUa : defaultUserAgent;
+    final userAgent = (rawUa != null && rawUa.isNotEmpty)
+        ? rawUa
+        : defaultUserAgent;
     final cfProxyUrl = CfProxyStore.url.trim();
     return {
       if (source.baseUrl != null && source.baseUrl!.isNotEmpty)

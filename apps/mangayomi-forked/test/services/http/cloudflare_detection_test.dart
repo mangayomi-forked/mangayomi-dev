@@ -63,6 +63,52 @@ void main() {
 
       expect(isCloudflare(response), isFalse);
     });
+
+    test('accepts a folded repeated challenge header', () {
+      final response = http.Response(
+        '<html>challenge</html>',
+        403,
+        headers: {'cf-mitigated': 'challenge, challenge'},
+      );
+
+      expect(isCloudflare(response), isTrue);
+    });
+
+    test('recognizes the interstitial by its body when the header is gone', () {
+      final response = http.Response(
+        '<html><head><title>Just a moment...</title></head>'
+        '<script>window._cf_chl_opt = {};</script></html>',
+        403,
+        headers: {'server': 'cloudflare'},
+      );
+
+      expect(isCloudflare(response), isTrue);
+    });
+
+    test('does not treat an ordinary block page as a challenge', () {
+      final response = http.Response(
+        '<html><head><title>Attention Required! | Cloudflare</title></head>'
+        '<body>Sorry, you have been blocked</body></html>',
+        403,
+        headers: {'server': 'cloudflare', 'cf-ray': '1234'},
+      );
+
+      expect(isCloudflare(response), isFalse);
+    });
+
+    test(
+      'does not treat a 200 page carrying a challenge script as a challenge',
+      () {
+        final response = http.Response(
+          '<html><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js">'
+          '</script><body>content</body></html>',
+          200,
+          headers: {'server': 'cloudflare'},
+        );
+
+        expect(isCloudflare(response), isFalse);
+      },
+    );
   });
 
   group('CloudflareAlertScope', () {

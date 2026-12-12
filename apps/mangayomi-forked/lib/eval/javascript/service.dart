@@ -31,7 +31,7 @@ class JsExtensionService implements ExtensionService {
   void _init() {
     if (_isInitialized) return;
     runtime = getJavascriptRuntime();
-    JsHttpClient(runtime).init();
+    JsHttpClient(runtime, source: source.toMSource()).init();
     _jsDomSelector = JsDomSelector(runtime)..init();
     JsUtils(runtime).init();
     JsVideosExtractors(runtime).init();

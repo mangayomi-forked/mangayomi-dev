@@ -12,13 +12,14 @@ import 'package:mangayomi/eval/dart/bridge/m_status.dart';
 import 'package:mangayomi/eval/dart/bridge/m_track.dart';
 import 'package:mangayomi/eval/dart/bridge/m_video.dart';
 import 'package:mangayomi/eval/dart/bridge/source_preference.dart';
+import 'package:mangayomi/eval/model/m_source.dart';
 
 class RegistrerBridge {
-  static void registerBridge(D4rt interpreter) {
+  static void registerBridge(D4rt interpreter, {MSource? source}) {
     MDocumentBridge().registerBridgedClasses(interpreter);
     MElementBridge().registerBridgedClasses(interpreter);
     FilterBridge().registerBridgedClasses(interpreter);
-    HttpBridge().registerBridgedClasses(interpreter);
+    HttpBridge(source: source).registerBridgedClasses(interpreter);
     MMangaBridge().registerBridgedClasses(interpreter);
     MChapterBridge().registerBridgedClasses(interpreter);
     MPagesBridge().registerBridgedClasses(interpreter);

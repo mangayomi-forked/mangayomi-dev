@@ -5,16 +5,18 @@ import 'package:d4rt/d4rt.dart';
 import 'package:flutter_qjs/flutter_qjs.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:mangayomi/eval/http_response_extensions.dart';
+import 'package:mangayomi/eval/model/m_source.dart';
 import 'package:mangayomi/services/http/m_client.dart';
 import 'package:http/http.dart' as http;
 
 class JsHttpClient {
   late JavascriptRuntime runtime;
-  JsHttpClient(this.runtime);
+  final MSource? source;
+  JsHttpClient(this.runtime, {this.source});
 
   void init() {
     InterceptedClient client() {
-      return MClient.init();
+      return MClient.init(source: source);
     }
 
     runtime.onMessage('http_head', (dynamic args) async {

@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:flutter_qjs/flutter_qjs.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:mangayomi/eval/http_response_extensions.dart';
+import 'package:mangayomi/eval/model/m_source.dart';
 import 'package:mangayomi/services/http/m_client.dart';
 import 'package:http/http.dart' as http;
 
 class JsHttpClient {
   late JavascriptRuntime runtime;
-  JsHttpClient(this.runtime);
+  final MSource? source;
+  JsHttpClient(this.runtime, {this.source});
 
   void init() {
     // MClient.init reads the settings row and builds a new interceptor stack;
@@ -24,6 +26,7 @@ class JsHttpClient {
         // Keep other platforms unchanged and preserve any explicit source UA.
         () => MClient.init(
           reqcopyWith: map,
+          source: source,
           useDefaultUserAgent: Platform.isLinux,
         ),
       );

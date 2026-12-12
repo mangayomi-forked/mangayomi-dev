@@ -6,7 +6,13 @@ import 'package:mangayomi/eval/model/m_source.dart';
 import 'package:mangayomi/services/http/m_client.dart';
 
 class HttpBridge {
-  final clientBridgedClass = BridgedClass(
+  HttpBridge({this.source});
+
+  /// The extension's own source, used when its code builds `Client()` without
+  /// passing one, so a challenge message can still name the source.
+  final MSource? source;
+
+  late final clientBridgedClass = BridgedClass(
     nativeType: InterceptedClient,
     name: 'Client',
     constructors: {
@@ -14,7 +20,7 @@ class HttpBridge {
         return MClient.init(
           source: positionalArgs.isNotEmpty
               ? positionalArgs[0] as MSource
-              : null,
+              : source,
           reqcopyWith: positionalArgs.length > 1
               ? (jsonDecode(positionalArgs[1] as String) as Map)
                     .cast<String, dynamic>()

@@ -5,6 +5,17 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+### [2026-12-12]
+
+#### Fixed
+
+- A source behind a Cloudflare browser check is detected from its challenge
+  page, the check is solved and retried once even when the source entry does
+  not claim one, and a check that cannot be solved says so and names the source
+  instead of showing an empty list.
+- A saved clearance is reused for later requests to the same site, including
+  when a source sends its own cookie header.
+
 ## [v1.0.0-alpha.1] - 2026-12-08
 
 ### Fixed

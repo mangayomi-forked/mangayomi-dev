@@ -19,7 +19,7 @@ class DartExtensionService implements ExtensionService {
 
   DartExtensionService(this.source) {
     _interpreter = D4rt();
-    RegistrerBridge.registerBridge(_interpreter!);
+    RegistrerBridge.registerBridge(_interpreter!, source: source.toMSource());
 
     _interpreter!.execute(
       source: source.sourceCode!.replaceAll('Client(source)', 'Client()'),
