@@ -10,7 +10,6 @@ on:
   push:
     paths:
       - CHANGELOG.md
-  workflow_dispatch:
 
 permissions:
   contents: write
