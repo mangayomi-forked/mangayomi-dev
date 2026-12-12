@@ -387,19 +387,12 @@ jobs:
           done
           # Copy desktop file to AppDir root
           cp linux/mangayomi.desktop AppDir/mangayomi.desktop
-          # Create AppRun file
-          cat <<EOF > AppDir/AppRun
-          #!/bin/sh
-          SELF=\$(readlink -f "\$0")
-          HERE=\${SELF%/*}
-          export PATH="\${HERE}/usr/bin/:\${PATH}"
-          export LD_LIBRARY_PATH="\${HERE}/usr/bin/lib/:\${HERE}/usr/lib/:\${LD_LIBRARY_PATH}"
-          exec "\${HERE}/usr/bin/mangayomi" "\$@"
-          EOF
-          chmod +x AppDir/AppRun
-          # Make AppImage
+          # Make AppImage. The launcher is tracked and handed to linuxdeploy with
+          # --custom-apprun: writing AppDir/AppRun first only makes linuxdeploy
+          # warn that it found an existing one and skip its own.
           /usr/local/bin/linuxdeploy \
             --appdir AppDir \
+            --custom-apprun linux/packaging/appimage/AppRun \
             --desktop-file AppDir/mangayomi.desktop \
             --icon-file AppDir/usr/share/icons/hicolor/512x512/apps/mangayomi.png \
             --executable AppDir/usr/bin/mangayomi \
