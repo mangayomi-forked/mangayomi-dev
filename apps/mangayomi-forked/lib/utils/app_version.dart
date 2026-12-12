@@ -4,5 +4,5 @@
 ///
 /// Named without Flutter's own `appBuildNumber`, which shares the import in
 /// several screens.
-const String appVersion = '1.0.0-alpha.1';
-const String appBuild = '1';
+const String appVersion = '1.0.0-alpha.2';
+const String appBuild = '0';
