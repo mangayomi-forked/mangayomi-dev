@@ -541,26 +541,14 @@ jobs:
           find release-assets -mindepth 1 -type d -empty -delete
           ls -l release-assets
 
-      # The changelog is written once a release exists, so the notes here are
-      # what shipped since the previous tag, in the order it landed.
-      - name: Release notes
-        run: |
-          set -euo pipefail
-          tag="${{ needs.version.outputs.tag }}"
-          prev="$(git tag --sort=-creatordate | grep -vx "$tag" | head -1 || true)"
-          {
-            echo "What changed since ${prev:-the first build}:"
-            echo
-            git log --no-merges --pretty='- %s' "${prev:+${prev}..}HEAD" | head -60
-          } > release-notes.md
-          cat release-notes.md
-
       - name: Publish GitHub Release
         if: steps.current.outputs.yes == 'true'
         uses: ncipollo/release-action@v1
         with:
           artifacts: "release-assets/*"
-          body_path: release-notes.md
+          # GitHub's own notes stand in until the changelog commit replaces
+          # them with the version's section (see release-notes.yml).
+          generate_release_notes: true
           # Unset on a tag run, where the tag already exists. On a manual run
           # this creates the tag at the commit that just built successfully.
           tag: ${{ needs.version.outputs.tag }}

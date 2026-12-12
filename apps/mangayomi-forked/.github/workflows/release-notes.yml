@@ -1,0 +1,55 @@
+name: release notes
+
+# The changelog is written once a release exists, so it is applied afterwards:
+# the newest `## Version X` section becomes the body of the newest tag's
+# release. Only those two things are read. A changelog that names a version with
+# no tag yet fails this run immediately, because that means the section was
+# pushed before its release.
+
+on:
+  push:
+    paths:
+      - CHANGELOG.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Apply the newest section to the newest tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          version="$(grep -m1 '^## Version ' CHANGELOG.md | sed 's/^## Version //; s/+.*//' || true)"
+          if [ -z "$version" ]; then
+            echo "error: the changelog has no '## Version X.Y.Z' section yet" >&2
+            exit 1
+          fi
+
+          tag="$(git tag --sort=-creatordate | head -1)"
+          if [ -z "$tag" ]; then
+            echo "error: no tag exists to attach $version to" >&2
+            exit 1
+          fi
+
+          if [ "$tag" != "v$version" ]; then
+            echo "error: the changelog names $version but the newest tag is $tag." >&2
+            echo "The section was pushed before its tag exists; tag it or fix the heading." >&2
+            exit 1
+          fi
+
+          awk -v want="$version" 'BEGIN{on=0} /^## /{on=($0=="## Version " want)} on' \
+            CHANGELOG.md > notes.md
+          test -s notes.md
+
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          echo "release $tag updated from the $version section"
