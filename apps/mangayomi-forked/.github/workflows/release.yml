@@ -112,6 +112,9 @@ jobs:
 
       - name: build android apks (split per ABI)
         run: |
+          # AGP 9 resolves the NDK from android.ndkVersion and ignores
+          # ANDROID_NDK_HOME, but logs a line per module while it does; unset it.
+          unset ANDROID_NDK_HOME
           export GRADLE_OPTS="-Xmx4096m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
           flutter build apk --release --split-per-abi --verbose
           cd build/app/outputs/flutter-apk
@@ -143,6 +146,9 @@ jobs:
 
       - name: build android tv apks (split per ABI)
         run: |
+          # AGP 9 resolves the NDK from android.ndkVersion and ignores
+          # ANDROID_NDK_HOME, but logs a line per module while it does; unset it.
+          unset ANDROID_NDK_HOME
           export GRADLE_OPTS="-Xmx4096m -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"
           flutter build apk --release --split-per-abi --verbose
           cd build/app/outputs/flutter-apk

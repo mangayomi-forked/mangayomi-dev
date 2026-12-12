@@ -13,7 +13,6 @@ subprojects {
       project.plugins.hasPlugin("com.android.library")) {
       project.android {
         compileSdkVersion 36
-        buildToolsVersion "34.0.0"
       }
     }
     if (project.hasProperty("android")) {
