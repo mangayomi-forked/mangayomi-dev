@@ -5,6 +5,8 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-alpha.2
+
 ### [2026-12-12]
 
 #### Fixed
@@ -16,9 +18,11 @@ All notable changes to this project are documented here, in the format from
 - A saved clearance is reused for later requests to the same site, including
   when a source sends its own cookie header.
 
-## [v1.0.0-alpha.1] - 2026-12-08
+## Version 1.0.0-alpha.1
 
-### Fixed
+### [2026-12-08]
+
+#### Fixed
 
 - Extension records written by a build that stored them in another order are
   read correctly, and a record can no longer be stored across a neighbouring
@@ -28,13 +32,15 @@ All notable changes to this project are documented here, in the format from
 - A tracker without artwork still shows a mark.
 - iOS follows the plugin's live runtime source.
 
-## [v1.0.0-alpha] - 2026-12-04
+## Version 1.0.0-alpha
+
+### [2026-12-04]
 
 The code from 0.9.9, continued. The redesign the original project had started is
 not part of this branch: the old interface is kept and everything below works in
 it.
 
-### Added
+#### Added
 
 - Video filters (brightness, contrast, saturation, gamma, hue) and an audio
   delay in the player, both kept between episodes.
@@ -61,7 +67,7 @@ it.
   iOS build for a sideloading tool to sign with the user's own Apple ID. None of
   them needs a store account or a paid certificate.
 
-### Changed
+#### Changed
 
 - The app has its own package id, name and icons, so it no longer looks like the
   app it was forked from.
@@ -83,7 +89,7 @@ it.
   publishers again. The in-app web view keeps the local copy, because the
   published one needs WPE WebKit on Linux.
 
-### Fixed
+#### Fixed
 
 - Pages failed with "libjpeg support was not compiled in" on Linux, because the
   decoder shipped with the app was built without its image libraries.
@@ -111,7 +117,7 @@ it.
 - The release notes of the project described the app as the one it was forked
   from.
 
-### Removed
+#### Removed
 
 - The sideloading feed, which only ever pointed at releases that no longer
   exist. The iOS build is in the release for a sideloading tool to pick up.
