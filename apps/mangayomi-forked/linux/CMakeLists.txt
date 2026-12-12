@@ -14,6 +14,8 @@ set(APPLICATION_ID "com.mangayomi.forked")
 cmake_policy(SET CMP0063 NEW)
 
 # Load bundled libraries from the lib/ directory relative to the binary.
+# linuxdeploy refuses to strip a binary whose rpath starts with "$" and says so;
+# the zip and RPM bundles find their lib/ only through this path, so keep it.
 set(CMAKE_INSTALL_RPATH "$ORIGIN/lib")
 
 # Root filesystem for cross-building.
