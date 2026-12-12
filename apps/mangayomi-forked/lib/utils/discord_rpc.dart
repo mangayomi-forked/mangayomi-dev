@@ -30,7 +30,7 @@ class DiscordRPC {
     buttons: [
       const RPCButton(
         label: "Get Mangayomi Forked",
-        url: "https://github.com/mangayomi-forked/mangayomi-forked-legacy",
+        url: "https://github.com/mangayomi-forked/mangayomi-forked",
       ),
     ],
     details: "Idle",

@@ -109,7 +109,7 @@ Future<UpdateInfo?> _fetchLatestRelease() async {
     final http = MClient.init(reqcopyWith: {'useDartHttpClient': true});
     final res = await http.get(
       Uri.parse(
-        'https://api.github.com/repos/mangayomi-forked/mangayomi-forked-legacy/releases/latest',
+        'https://api.github.com/repos/mangayomi-forked/mangayomi-forked/releases/latest',
       ),
       headers: {'Accept': 'application/vnd.github.v3+json'},
     );
