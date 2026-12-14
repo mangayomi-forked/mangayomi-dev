@@ -40,7 +40,7 @@ than documentation; a documentation-only push runs no workflow.
 `release.yml` starts on a push when the version in `pubspec.yaml` has no release
 yet, on a `v*` tag, or by hand. To release, put the version in two places -
 `version:` in `pubspec.yaml`, which names the artifacts, and the constant in
-`packages/mangayomi_core/lib/utils/app_version.dart`, which is what the running
+`lib/utils/app_version.dart`, which is what the running
 app reports - and push.
 That push builds every platform and creates the release and tag only if every
 job passed; a push whose version already has a release builds nothing. Ordinary
