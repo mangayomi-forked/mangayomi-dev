@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// The entries every library update leaves alone, picked in one sheet.
 ///

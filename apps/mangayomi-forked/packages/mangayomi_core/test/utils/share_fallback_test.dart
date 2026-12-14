@@ -2,7 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/share.dart';
+import 'package:mangayomi_core/utils/share.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 

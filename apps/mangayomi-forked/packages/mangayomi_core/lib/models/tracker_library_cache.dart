@@ -1,5 +1,5 @@
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/models/track_search.dart';
+import 'package:mangayomi_core/models/track_search.dart';
 part 'tracker_library_cache.g.dart';
 
 /// One tracker library section's last fetched entries, so reopening the

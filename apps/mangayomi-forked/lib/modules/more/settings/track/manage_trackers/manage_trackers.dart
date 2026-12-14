@@ -1,12 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/models/track_preference.dart';
+import 'package:mangayomi_core/models/track_preference.dart';
 import 'package:mangayomi/modules/widgets/gridview_widget.dart';
 import 'package:mangayomi/modules/widgets/tracker_account_avatar.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/utils/constant.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/constant.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 
 class ManageTrackersScreen extends StatefulWidget {
   const ManageTrackersScreen({super.key});

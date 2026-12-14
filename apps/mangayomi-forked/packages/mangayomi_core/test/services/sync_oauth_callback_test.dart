@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/sync_server.dart';
+import 'package:mangayomi_core/services/sync_server.dart';
 
 void main() {
   test('Windows and Linux catch the login on a loopback server', () {

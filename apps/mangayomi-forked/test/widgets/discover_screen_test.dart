@@ -7,10 +7,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/l10n/app_delegates.dart';
 import 'package:mangayomi/l10n/generated/app_localizations.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/browse/discover/discover_screen.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
-import 'package:mangayomi/services/anilist_discovery.dart';
+import 'package:mangayomi_core/services/anilist_discovery.dart';
 
 Future<void> openDiscovery(
   WidgetTester tester,

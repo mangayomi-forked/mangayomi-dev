@@ -1,5 +1,5 @@
 import 'package:archive/archive.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'backup_compression.g.dart';

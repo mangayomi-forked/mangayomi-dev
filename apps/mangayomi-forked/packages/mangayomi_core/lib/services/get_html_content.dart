@@ -2,14 +2,14 @@ import 'dart:io';
 
 import 'package:mangayomi/src/rust/api/epub.dart';
 import 'package:html/parser.dart';
-import 'package:mangayomi/eval/lib.dart';
-import 'package:mangayomi/models/chapter.dart';
+import 'package:mangayomi_core/eval/lib.dart';
+import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/utils/utils.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/utils/utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 part 'get_html_content.g.dart';
 
 @riverpod

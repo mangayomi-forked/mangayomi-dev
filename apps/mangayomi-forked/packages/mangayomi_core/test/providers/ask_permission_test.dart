@@ -1,6 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 const _channel = MethodChannel('flutter.baseflow.com/permissions/methods');

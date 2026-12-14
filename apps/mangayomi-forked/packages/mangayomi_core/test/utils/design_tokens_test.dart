@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/design_tokens.dart';
+import 'package:mangayomi_core/utils/design_tokens.dart';
 
 /// The ladder existed as private constants copied into each screen that needed
 /// it, which is how two screens a reader reaches from the same detail page

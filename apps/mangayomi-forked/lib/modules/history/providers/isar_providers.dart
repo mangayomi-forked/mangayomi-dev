@@ -1,9 +1,9 @@
-import 'package:mangayomi/models/update.dart';
-import 'package:mangayomi/models/history.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/repositories/history_repository.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/repositories/update_repository.dart';
+import 'package:mangayomi_core/models/update.dart';
+import 'package:mangayomi_core/models/history.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/repositories/history_repository.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/repositories/update_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'isar_providers.g.dart';
 

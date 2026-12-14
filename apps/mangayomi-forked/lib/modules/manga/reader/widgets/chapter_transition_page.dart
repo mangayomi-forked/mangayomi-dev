@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
 
 class ChapterTransitionPage extends StatelessWidget {
   final Chapter currentChapter;

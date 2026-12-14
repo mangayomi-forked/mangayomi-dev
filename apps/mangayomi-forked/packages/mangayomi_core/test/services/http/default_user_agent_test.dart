@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
 
 void main() {
   group('default extension user agent', () {

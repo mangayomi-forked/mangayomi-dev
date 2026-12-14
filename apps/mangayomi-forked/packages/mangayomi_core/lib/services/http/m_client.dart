@@ -3,27 +3,27 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_interceptor/http_interceptor.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
 
 import 'dart:async';
 import 'dart:io';
 
-import 'package:mangayomi/eval/model/m_source.dart';
+import 'package:mangayomi_core/eval/model/m_source.dart';
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart'
     as flutter_inappwebview;
-import 'package:mangayomi/models/settings.dart';
+import 'package:mangayomi_core/models/settings.dart';
 import 'package:http/io_client.dart';
-import 'package:mangayomi/services/http/rhttp/src/model/settings.dart';
-import 'package:mangayomi/utils/log/log.dart';
-import 'package:mangayomi/services/http/rhttp/rhttp.dart' as rhttp;
-import 'package:mangayomi/services/http/doh/doh_resolver.dart';
-import 'package:mangayomi/services/http/doh/doh_providers.dart';
-import 'package:mangayomi/services/http/doh/doh_custom_store.dart';
-import 'package:mangayomi/services/http/cf_proxy_store.dart';
-import 'package:mangayomi/utils/localized_message.dart';
-import 'package:mangayomi/utils/constant.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/model/settings.dart';
+import 'package:mangayomi_core/utils/log/log.dart';
+import 'package:mangayomi_core/services/http/rhttp/rhttp.dart' as rhttp;
+import 'package:mangayomi_core/services/http/doh/doh_resolver.dart';
+import 'package:mangayomi_core/services/http/doh/doh_providers.dart';
+import 'package:mangayomi_core/services/http/doh/doh_custom_store.dart';
+import 'package:mangayomi_core/services/http/cf_proxy_store.dart';
+import 'package:mangayomi_core/utils/localized_message.dart';
+import 'package:mangayomi_core/utils/constant.dart';
 
 class MClient {
   MClient();

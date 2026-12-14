@@ -1,6 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:mangayomi/services/crash_native.dart';
-import 'package:mangayomi/services/crash_report.dart';
+import 'package:mangayomi_core/services/crash_native.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
 
 /// Tells [CrashReports] which screen the app is on, so a recorded error says
 /// where it happened.

@@ -2,11 +2,11 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/migrate_screen.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/services/update_errors_provider.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/services/update_errors_provider.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
 
 /// Persistent list of the last library update's failures. Each entry can be
 /// dismissed or migrated away, so recurring source failures don't have to be

@@ -11,7 +11,7 @@ import 'dart:io';
 
 import 'package:external_path/external_path.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:path/path.dart' as p;
 
 String normalizePath(String path) {

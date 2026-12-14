@@ -5,8 +5,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/utils/downloaded_page_file.dart';
-import 'package:mangayomi/utils/local_directory_access.dart';
+import 'package:mangayomi_core/utils/downloaded_page_file.dart';
+import 'package:mangayomi_core/utils/local_directory_access.dart';
 import 'package:path/path.dart' as p;
 
 Future<List<FileSystemEntity>> listLocalDirectory(

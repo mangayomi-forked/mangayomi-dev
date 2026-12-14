@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 class SettingsRepository {
   Settings get current => isar.settings.getSync(227)!;

@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
-import 'package:mangayomi/utils/app_version.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/utils/app_version.dart';
 
 void main() {
   group('compareVersions Tests', () {

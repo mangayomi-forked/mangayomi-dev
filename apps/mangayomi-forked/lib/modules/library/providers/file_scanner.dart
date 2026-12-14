@@ -2,22 +2,22 @@ import 'dart:convert';
 import 'dart:io'; // For I/O-operations
 import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/models/settings.dart';
+import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi/modules/library/providers/local_archive.dart';
 import 'package:mangayomi/modules/library/providers/local_directory_resolver.dart';
 import 'package:mangayomi/modules/library/providers/local_file_classifier.dart';
 import 'package:mangayomi/modules/manga/archive_reader/providers/archive_reader_providers.dart';
 import 'package:mangayomi/src/rust/api/epub.dart';
-import 'package:mangayomi/utils/extensions/others.dart';
-import 'package:mangayomi/utils/localized_message.dart';
+import 'package:mangayomi_core/utils/extensions/others.dart';
+import 'package:mangayomi_core/utils/localized_message.dart';
 import 'package:path/path.dart' as p; // For manipulating file system paths
 import 'package:bot_toast/bot_toast.dart'; // For Exceptions
-import 'package:mangayomi/models/manga.dart'; // Has Manga model and ItemType enum
-import 'package:mangayomi/models/chapter.dart'; // Has Chapter model with archivePath
-import 'package:mangayomi/providers/storage_provider.dart'; // Provides storage directory selection
-import 'package:mangayomi/repositories/chapter_repository.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/models/manga.dart'; // Has Manga model and ItemType enum
+import 'package:mangayomi_core/models/chapter.dart'; // Has Chapter model with archivePath
+import 'package:mangayomi_core/providers/storage_provider.dart'; // Provides storage directory selection
+import 'package:mangayomi_core/repositories/chapter_repository.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart'; // Annotations for code generation
 part 'file_scanner.g.dart';
 

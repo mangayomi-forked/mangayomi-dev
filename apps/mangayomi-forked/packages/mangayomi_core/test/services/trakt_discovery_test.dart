@@ -3,7 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/services/discovery/trakt_discovery.dart';
+import 'package:mangayomi_core/services/discovery/trakt_discovery.dart';
 
 http.Response _json(Object body, {int status = 200}) {
   return http.Response(

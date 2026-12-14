@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/services/discovery/title_match.dart';
+import 'package:mangayomi_core/services/discovery/title_match.dart';
 
 const String _traktBaseUrl = 'https://api.trakt.tv';
 const String _traktClientId =

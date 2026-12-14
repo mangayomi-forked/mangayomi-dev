@@ -1,18 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/repositories/source_repository.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/widgets/tv_row_button.dart';
-import 'package:mangayomi/services/fetch_item_sources.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/extension_update.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
-import 'package:mangayomi/utils/cached_network.dart';
-import 'package:mangayomi/utils/error_toast.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/language.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/services/fetch_item_sources.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/extension_update.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/language.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 class ExtensionListTileWidget extends ConsumerStatefulWidget {
   final Source source;

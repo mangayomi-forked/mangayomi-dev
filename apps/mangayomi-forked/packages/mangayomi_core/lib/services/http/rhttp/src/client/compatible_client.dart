@@ -1,5 +1,5 @@
 import 'package:http/http.dart';
-import 'package:mangayomi/services/http/rhttp/rhttp.dart';
+import 'package:mangayomi_core/services/http/rhttp/rhttp.dart';
 import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust;
 
 /// An HTTP client that is compatible with the `http` package.

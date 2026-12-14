@@ -1,5 +1,5 @@
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/track.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/track.dart';
 
 // Positionally aligned with the server's zod enums (see lib/validation/sync.ts),
 // so the index each Dart enum already carries doubles as the lookup key.
