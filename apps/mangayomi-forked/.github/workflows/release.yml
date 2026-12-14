@@ -57,6 +57,8 @@ jobs:
     steps:
       - name: checkout branch
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: setup flutter
         uses: subosito/flutter-action@v2
@@ -173,6 +175,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -211,6 +215,8 @@ jobs:
     steps:
       - name: checkout branch
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: setup flutter
         uses: subosito/flutter-action@v2
@@ -247,6 +253,8 @@ jobs:
     steps:
       - name: checkout branch
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       # The Flutter setup script extracts the SDK with unzip, which the Windows
       # image does not always carry; without it the step dies with exit 127
@@ -314,6 +322,8 @@ jobs:
     steps:
       - name: checkout branch
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Install dependencies
         run: |

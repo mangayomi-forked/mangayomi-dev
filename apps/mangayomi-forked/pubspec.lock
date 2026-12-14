@@ -1118,11 +1118,9 @@ packages:
   mangayomi_core:
     dependency: "direct main"
     description:
-      path: "."
-      ref: "v1.0.0"
-      resolved-ref: "9c18e771d31b746774522d97b61b6da880001c13"
-      url: "https://github.com/mangayomi-forked/mangayomi-core-package.git"
-    source: git
+      path: "packages/mangayomi_core"
+      relative: true
+    source: path
     version: "1.0.0"
   marquee:
     dependency: "direct main"

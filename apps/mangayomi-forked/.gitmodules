@@ -1,0 +1,4 @@
+[submodule "packages/mangayomi_core"]
+	path = packages/mangayomi_core
+	url = https://github.com/mangayomi-forked/mangayomi-core-package.git
+	branch = main
