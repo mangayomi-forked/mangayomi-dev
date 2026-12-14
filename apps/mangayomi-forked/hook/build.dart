@@ -12,8 +12,8 @@ void main(List<String> args) async {
     final builder = CBuilder.library(
       name: 'subsampling_scale_image_view',
       assetName: 'subsampling_scale_image_view.dart',
-      sources: ['packages/mangayomi_core/lib/ffi/image_decoder.cpp'],
-      includes: ['packages/mangayomi_core/lib/ffi/'],
+      sources: ['lib/native/image_decoder/image_decoder.cpp'],
+      includes: ['lib/native/image_decoder/'],
       flags: [
         if (input.config.code.targetOS == OS.iOS ||
             input.config.code.targetOS == OS.macOS) ...[
