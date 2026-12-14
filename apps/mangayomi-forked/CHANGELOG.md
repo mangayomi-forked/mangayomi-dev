@@ -5,6 +5,27 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-alpha.3
+
+### [2026-12-14]
+
+#### Fixed
+
+- The desktop extension server is downloaded from the project that publishes
+  it, so a current Mihon extension installs and its list loads instead of the
+  source failing on an engine too old for it.
+- Every workflow action moved to a release that runs on the current runner
+  image, so a release build no longer depends on an action that stopped
+  starting.
+- Linux: the AppImage carries its launcher and the tracked AppRun script, so
+  the packaged app starts.
+- macOS: the sound and video libraries are built at the app's minimum macOS
+  version, and the volume plugin ships its privacy manifest inside the bundle.
+- Android: the extension server and the platform implementations build without
+  warnings, and the build tool and NDK notices are no longer written into the
+  package.
+- Packaging: the RPM states the licence the repository uses.
+
 ## Version 1.0.0-alpha.2
 
 ### [2026-12-12]
