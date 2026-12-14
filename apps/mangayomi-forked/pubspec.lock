@@ -1120,7 +1120,7 @@ packages:
     description:
       path: "."
       ref: "v1.0.0"
-      resolved-ref: "43d61cdeba19de6a201aa6c2a3782f5d4aaef843327929072e9ef2c490763d46"
+      resolved-ref: "9c18e771d31b746774522d97b61b6da880001c13"
       url: "https://github.com/mangayomi-forked/mangayomi-core-package.git"
     source: git
     version: "1.0.0"
