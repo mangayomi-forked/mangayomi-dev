@@ -33,6 +33,7 @@ needs `clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
 libsoup-3.0-dev libsecret-1-dev libepoxy-dev libmpv-dev patchelf`.
 
 ```bash
+git clone --recurse-submodules https://github.com/mangayomi-forked/mangayomi-forked.git
 flutter pub get
 flutter build linux --debug
 ```
