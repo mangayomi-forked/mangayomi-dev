@@ -38,6 +38,11 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
+      # The interface half may import the package, never the reverse. The
+      # script fails the run when an import crosses that boundary.
+      - name: Check package boundary
+        run: sh packages/mangayomi_core/tool/check_boundary.sh
+
   test:
     name: Test
     runs-on: ubuntu-latest
