@@ -1,16 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/chapter_repository.dart';
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/repositories/chapter_repository.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
-import 'package:mangayomi/utils/extensions/manga_extensions.dart';
+import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi/modules/manga/reader/reader_view.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/utils/date.dart';
-import 'package:mangayomi/utils/design_tokens.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/date.dart';
+import 'package:mangayomi_core/utils/design_tokens.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 Widget btnToShowChapterListDialog(

@@ -3,8 +3,8 @@ import 'dart:io';
 
 import 'package:flutter_qjs/flutter_qjs.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/javascript/utils.dart';
-import 'package:mangayomi/services/http/hls_proxy.dart';
+import 'package:mangayomi_core/eval/javascript/utils.dart';
+import 'package:mangayomi_core/services/http/hls_proxy.dart';
 
 void main() {
   String proxyUrl(Uri upstream, HlsProxyResourceType type) {

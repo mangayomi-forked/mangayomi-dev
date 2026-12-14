@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 
 class BottomTextWidget extends StatelessWidget {
   final bool isLoading;

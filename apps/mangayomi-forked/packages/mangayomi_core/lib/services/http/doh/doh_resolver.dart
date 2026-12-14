@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/services/http/doh/doh_providers.dart';
+import 'package:mangayomi_core/services/http/doh/doh_providers.dart';
 
 /// Cache entry with dynamic TTL
 class _CacheEntry {

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/chapter_recognition.dart';
+import 'package:mangayomi_core/utils/chapter_recognition.dart';
 
 /// The two numbers `ChapterRecognition` offers are not interchangeable, and
 /// picking the wrong one is what makes decimal chapters disappear.

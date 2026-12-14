@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// Whether to show the source name as a badge on library covers. Off by default
 /// (covers already carry several badges). Persisted on the Settings collection.

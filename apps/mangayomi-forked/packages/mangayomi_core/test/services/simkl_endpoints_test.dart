@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/trackers/simkl.dart';
+import 'package:mangayomi_core/services/trackers/simkl.dart';
 
 /// #922: tracking an anime with Simkl filed it under TV Shows.
 ///

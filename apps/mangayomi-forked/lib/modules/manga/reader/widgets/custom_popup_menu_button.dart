@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/global_style.dart';
+import 'package:mangayomi_core/utils/global_style.dart';
 
 class CustomPopupMenuButton<T> extends StatelessWidget {
   final String label;

@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 // UpdateError is an @embedded model on the Settings collection; re-export it so
 // existing call sites can keep importing it from this provider.
-export 'package:mangayomi/models/settings.dart' show UpdateError;
+export 'package:mangayomi_core/models/settings.dart' show UpdateError;
 
 /// The last library update's failures, persisted on the Settings collection so
 /// they can be reviewed on the [UpdateErrorsScreen] rather than only in a

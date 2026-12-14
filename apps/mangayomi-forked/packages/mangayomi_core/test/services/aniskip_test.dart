@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/aniskip.dart';
-import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi_core/services/aniskip.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
 
 void main() {
   test('optional AniSkip requests do not show Cloudflare prompts', () {

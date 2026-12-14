@@ -1,4 +1,4 @@
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'pure_black_dark_mode_state_provider.g.dart';
 

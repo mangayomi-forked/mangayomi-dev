@@ -1,14 +1,14 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/models/track.dart';
-import 'package:mangayomi/models/track_search.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/models/track_search.dart';
 import 'package:mangayomi/modules/tracker_library/tracker_library_card.dart';
 import 'package:mangayomi/modules/tracker_library/tracker_library_section.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
-import 'package:mangayomi/repositories/tracker_library_cache_repository.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
+import 'package:mangayomi_core/repositories/tracker_library_cache_repository.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 class TrackerSectionScreen extends StatefulWidget {

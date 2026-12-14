@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/chapter_recognition.dart';
+import 'package:mangayomi_core/utils/chapter_recognition.dart';
 
 /// Reported after updating 0.8.6 -> 0.8.9: whole seasons disappearing.
 ///

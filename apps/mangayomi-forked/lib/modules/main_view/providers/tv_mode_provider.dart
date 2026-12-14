@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 // Android TV preferences, stored on the Settings collection. A null field means
 // "auto" (follow the default below); a stored bool is an explicit override.

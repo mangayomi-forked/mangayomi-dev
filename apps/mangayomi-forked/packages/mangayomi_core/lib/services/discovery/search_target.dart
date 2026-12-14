@@ -1,4 +1,4 @@
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 
 /// A destination in Mangayomi's installed-source search.
 ///

@@ -1,14 +1,14 @@
 import 'package:d4rt/d4rt.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/eval/dart/bridge/registrer.dart';
-import 'package:mangayomi/eval/model/filter.dart';
-import 'package:mangayomi/eval/http_response_extensions.dart';
-import 'package:mangayomi/eval/model/m_manga.dart';
-import 'package:mangayomi/eval/model/m_pages.dart';
-import 'package:mangayomi/eval/model/source_preference.dart';
-import 'package:mangayomi/models/page.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/models/video.dart';
+import 'package:mangayomi_core/eval/dart/bridge/registrer.dart';
+import 'package:mangayomi_core/eval/model/filter.dart';
+import 'package:mangayomi_core/eval/http_response_extensions.dart';
+import 'package:mangayomi_core/eval/model/m_manga.dart';
+import 'package:mangayomi_core/eval/model/m_pages.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
+import 'package:mangayomi_core/models/page.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/models/video.dart';
 
 import '../interface.dart';
 

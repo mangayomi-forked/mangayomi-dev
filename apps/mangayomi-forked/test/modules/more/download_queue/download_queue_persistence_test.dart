@@ -5,15 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart' as app;
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/download.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/download.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/manga/download/providers/download_provider.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
-import 'package:mangayomi/repositories/download_repository.dart';
-import 'package:mangayomi/services/download_manager/download_queue_order.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
+import 'package:mangayomi_core/services/download_manager/download_queue_order.dart';
 
 void main() {
   late Directory databaseDirectory;

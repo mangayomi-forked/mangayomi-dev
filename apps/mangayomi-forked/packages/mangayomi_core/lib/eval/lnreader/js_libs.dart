@@ -1,5 +1,5 @@
 import 'package:flutter_qjs/flutter_qjs.dart';
-import 'package:mangayomi/eval/javascript/js_common.dart';
+import 'package:mangayomi_core/eval/javascript/js_common.dart';
 
 class JsLibs {
   late JavascriptRuntime runtime;

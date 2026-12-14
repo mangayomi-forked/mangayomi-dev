@@ -10,8 +10,8 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:crypto/crypto.dart';
-import 'package:mangayomi/utils/avif.dart';
-import 'package:mangayomi/utils/downloaded_page_file.dart';
+import 'package:mangayomi_core/utils/avif.dart';
+import 'package:mangayomi_core/utils/downloaded_page_file.dart';
 
 import 'coordinate_transformer.dart';
 import 'page_pan_forwarding.dart';

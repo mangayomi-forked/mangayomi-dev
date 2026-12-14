@@ -1,5 +1,5 @@
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/download.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/download.dart';
 
 /// Selects the next unread entries in reading order. Completed and already
 /// queued downloads do not consume a slot in the requested batch size.

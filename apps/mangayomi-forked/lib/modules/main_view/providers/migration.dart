@@ -1,4 +1,4 @@
-import 'package:mangayomi/repositories/source_repository.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'migration.g.dart';
 

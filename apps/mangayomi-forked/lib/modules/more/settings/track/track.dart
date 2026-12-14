@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/models/track.dart';
-import 'package:mangayomi/models/track_preference.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/models/track_preference.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
 import 'package:mangayomi/modules/more/settings/track/widgets/track_listile.dart';
 import 'package:mangayomi/modules/more/widgets/list_tile_widget.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/trackers/anilist.dart';
-import 'package:mangayomi/services/trackers/kitsu.dart';
-import 'package:mangayomi/services/trackers/local_tracker.dart';
-import 'package:mangayomi/services/trackers/myanimelist.dart';
-import 'package:mangayomi/services/trackers/simkl.dart';
-import 'package:mangayomi/services/trackers/trakt_tv.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/trackers/anilist.dart';
+import 'package:mangayomi_core/services/trackers/kitsu.dart';
+import 'package:mangayomi_core/services/trackers/local_tracker.dart';
+import 'package:mangayomi_core/services/trackers/myanimelist.dart';
+import 'package:mangayomi_core/services/trackers/simkl.dart';
+import 'package:mangayomi_core/services/trackers/trakt_tv.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
 
 class TrackScreen extends ConsumerWidget {

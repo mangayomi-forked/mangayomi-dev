@@ -10,15 +10,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/manga/detail/providers/export_metadata.dart';
 import 'package:mangayomi/modules/widgets/category_selection_dialog.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
-import 'package:mangayomi/utils/headers.dart';
-import 'package:mangayomi/utils/share.dart';
-import 'package:mangayomi/utils/utils.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/utils/headers.dart';
+import 'package:mangayomi_core/utils/share.dart';
+import 'package:mangayomi_core/utils/utils.dart';
 import 'package:share_plus/share_plus.dart';
 
 Future<void> handleDetailOverflowAction({

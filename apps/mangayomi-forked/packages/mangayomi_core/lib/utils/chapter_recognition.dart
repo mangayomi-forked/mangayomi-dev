@@ -1,4 +1,4 @@
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 
 class ChapterRecognition {
   static final _unwanted = RegExp(

@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/models/category.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/models/category.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/more/categories/widgets/custom_textfield.dart';
 import 'package:mangayomi/modules/widgets/tv_pill.dart';
-import 'package:mangayomi/repositories/category_repository.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi_core/repositories/category_repository.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
 
 /// The category filter bar under the search row: [All] + a pill per category +
 /// [+ Category]. Selecting sets the filter but keeps focus on the pill.

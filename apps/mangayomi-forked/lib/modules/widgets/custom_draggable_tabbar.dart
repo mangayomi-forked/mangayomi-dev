@@ -5,8 +5,8 @@ import 'package:draggable_menu/draggable_menu.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/router/router.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 class MeasureWidgetSize extends StatefulWidget {
   final Function(Size? size) onCalculateSize;

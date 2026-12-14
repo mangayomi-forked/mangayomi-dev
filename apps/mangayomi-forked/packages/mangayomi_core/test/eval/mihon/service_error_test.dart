@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/eval/mihon/service.dart';
+import 'package:mangayomi_core/eval/mihon/service.dart';
 
 void main() {
   test('a generic bridge 403 keeps its actual error', () {

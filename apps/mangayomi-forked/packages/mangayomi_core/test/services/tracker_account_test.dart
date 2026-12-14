@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/trackers/tracker_account.dart';
+import 'package:mangayomi_core/services/trackers/tracker_account.dart';
 
 /// Every service answers "who am I" in its own shape, and before this the app
 /// kept one string per login and called it `username`. On MyAnimeList that was

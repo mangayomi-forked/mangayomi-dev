@@ -1,10 +1,10 @@
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/repositories/source_repository.dart';
-import 'package:mangayomi/services/extension_update.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi_core/services/extension_update.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 part 'fetch_item_sources.g.dart';
 
 /// Reads the extension repositories of [itemType], or acts on the one

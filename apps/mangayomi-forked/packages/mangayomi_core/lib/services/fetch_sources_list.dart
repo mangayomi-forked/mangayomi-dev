@@ -1,19 +1,19 @@
 import 'dart:convert';
 
 import 'package:http_interceptor/http_interceptor.dart';
-import 'package:mangayomi/eval/model/filter.dart';
-import 'package:mangayomi/eval/model/source_preference.dart';
-import 'package:mangayomi/repositories/source_repository.dart';
-import 'package:mangayomi/eval/aidoku/service.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/services/http/m_client.dart';
-import 'package:mangayomi/services/isolate_service.dart';
-import 'package:mangayomi/services/extension_store_service.dart';
-import 'package:mangayomi/services/extension_update.dart';
-import 'package:mangayomi/utils/app_version.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/eval/model/filter.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi_core/eval/aidoku/service.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/services/isolate_service.dart';
+import 'package:mangayomi_core/services/extension_store_service.dart';
+import 'package:mangayomi_core/services/extension_update.dart';
+import 'package:mangayomi_core/utils/app_version.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 
 /// The extensions [repo] lists for [itemType] that this version of the app
 /// can run.
