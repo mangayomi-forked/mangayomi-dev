@@ -34,8 +34,8 @@ dependencies:
       path: flutter_inappwebview
       ref: d4921f953ef75bdc21de6aed498a3badab696aa6
   draggable_menu: ^4.4.1
-  isar_community: ^3.3.2
-  isar_community_flutter_libs: ^3.3.2
+  isar_community: 3.3.2
+  isar_community_flutter_libs: 3.3.2
   share_plus: ^13.0.0
   xpath_selector_html_parser: ^3.0.1
   archive: ^4.3.0
