@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/expandable_text.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
 
 class ReadMoreWidget extends StatefulWidget {
   const ReadMoreWidget({

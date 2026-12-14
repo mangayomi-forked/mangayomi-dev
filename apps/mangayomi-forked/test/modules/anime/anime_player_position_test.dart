@@ -4,12 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart' as app;
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/history.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/models/track.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/history.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi/modules/anime/providers/anime_player_controller_provider.dart';
 
 void main() {

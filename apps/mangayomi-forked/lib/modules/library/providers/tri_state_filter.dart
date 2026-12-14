@@ -5,9 +5,9 @@
 // The six notifiers used to copy this by hand; only the field itself
 // (and, for three of them, what "match"/"exclude" filters out of the manga
 // list) actually differs between them.
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// The trio of settings fields (one per item type) a tri-state filter reads
 /// and writes.

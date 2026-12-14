@@ -1,24 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/track.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:mangayomi/modules/widgets/custom_extended_image_provider.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/discovery/media_catalog_resolver.dart';
-import 'package:mangayomi/services/discovery/media_lookup_context.dart';
-import 'package:mangayomi/services/discovery/western_watch_order.dart';
-import 'package:mangayomi/services/fetch_watch_order.dart';
-import 'package:mangayomi/utils/constant.dart';
-import 'package:mangayomi/utils/design_tokens.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/discovery/media_catalog_resolver.dart';
+import 'package:mangayomi_core/services/discovery/media_lookup_context.dart';
+import 'package:mangayomi_core/services/discovery/western_watch_order.dart';
+import 'package:mangayomi_core/services/fetch_watch_order.dart';
+import 'package:mangayomi_core/utils/constant.dart';
+import 'package:mangayomi_core/utils/design_tokens.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:marquee/marquee.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// Cover height over width, taken from the artwork itself: AniList serves
 /// these at 230x320. Matching it means BoxFit.cover has nothing to crop, so

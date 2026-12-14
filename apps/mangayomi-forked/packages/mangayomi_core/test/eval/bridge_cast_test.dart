@@ -1,7 +1,7 @@
 import 'package:d4rt/d4rt.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/dart/bridge/bridge_cast.dart';
-import 'package:mangayomi/utils/error_toast.dart';
+import 'package:mangayomi_core/eval/dart/bridge/bridge_cast.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 /// A stand-in for what the interpreter hands a setter when an extension writes
 /// `x.toList` instead of `x.toList()`.

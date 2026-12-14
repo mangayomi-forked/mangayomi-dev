@@ -1,5 +1,5 @@
 import 'package:d4rt/d4rt.dart';
-import 'package:mangayomi/models/video.dart';
+import 'package:mangayomi_core/models/video.dart';
 
 class MTrackBridge {
   final mTrackBridgedClass = BridgedClass(

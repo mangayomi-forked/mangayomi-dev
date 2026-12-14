@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/models/category.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/category.dart';
+import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_filter_list_tile_widget.dart';
 
 class ListTileMangaCategory extends StatefulWidget {

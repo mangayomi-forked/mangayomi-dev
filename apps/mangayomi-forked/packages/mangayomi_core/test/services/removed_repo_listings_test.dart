@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart' as app;
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
 
 void main() {
   late Directory databaseDirectory;

@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/downloaded_chapter.dart';
+import 'package:mangayomi_core/services/downloaded_chapter.dart';
 import 'package:path/path.dart' as p;
 
 void main() {

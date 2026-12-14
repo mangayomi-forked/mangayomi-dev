@@ -1,7 +1,7 @@
-import 'package:mangayomi/models/changed.dart';
-import 'package:mangayomi/models/sync_preference.dart';
-import 'package:mangayomi/repositories/changed_part_repository.dart';
-import 'package:mangayomi/repositories/sync_preference_repository.dart';
+import 'package:mangayomi_core/models/changed.dart';
+import 'package:mangayomi_core/models/sync_preference.dart';
+import 'package:mangayomi_core/repositories/changed_part_repository.dart';
+import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'sync_providers.g.dart';
 

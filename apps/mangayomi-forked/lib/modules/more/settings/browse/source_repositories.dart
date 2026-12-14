@@ -1,21 +1,21 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/repositories/source_repository.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/fetch_item_sources.dart';
-import 'package:mangayomi/utils/error_toast.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/fetch_item_sources.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:mangayomi/services/external_browser.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
 
 class SourceRepositories extends ConsumerStatefulWidget {

@@ -1,4 +1,4 @@
-import 'package:mangayomi/services/crash_report.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
 
 /// Builds the "report this" link for a [CrashReport].
 ///

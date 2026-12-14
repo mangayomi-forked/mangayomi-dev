@@ -2,15 +2,15 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/eval/model/source_preference.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/models/changed.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/models/changed.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 
 class SourceRepository {
   Source? getById(int id) => isar.sources.getSync(id);

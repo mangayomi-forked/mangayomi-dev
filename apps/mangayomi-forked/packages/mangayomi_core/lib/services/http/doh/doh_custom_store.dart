@@ -1,4 +1,4 @@
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// Accessor for the user's custom DNS-over-HTTPS endpoint URL.
 ///

@@ -1,6 +1,6 @@
 import 'package:flutter_foreground_task/flutter_foreground_task.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/services/background_work/foreground_service.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/background_work/foreground_service.dart';
 
 /// What the app can be busy with while it is off screen.
 enum BackgroundWorkKind {

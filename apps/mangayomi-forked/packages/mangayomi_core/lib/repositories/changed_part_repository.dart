@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/models/changed.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/models/changed.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 // The sync engine's local outbox: one row per pending change to push on the
 // next sync. [writeTxn] on the write methods below mirrors the original

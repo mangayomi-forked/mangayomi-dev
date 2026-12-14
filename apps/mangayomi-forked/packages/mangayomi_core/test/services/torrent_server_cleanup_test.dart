@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/torrent_server.dart';
+import 'package:mangayomi_core/services/torrent_server.dart';
 
 void main() {
   group('MTorrentServer.normalizeInfoHash', () {

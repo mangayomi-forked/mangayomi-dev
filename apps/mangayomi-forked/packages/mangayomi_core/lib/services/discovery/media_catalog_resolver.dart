@@ -1,8 +1,8 @@
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/services/anilist_discovery.dart';
-import 'package:mangayomi/services/discovery/media_lookup_context.dart';
-import 'package:mangayomi/services/discovery/title_match.dart';
-import 'package:mangayomi/services/discovery/trakt_discovery.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/services/anilist_discovery.dart';
+import 'package:mangayomi_core/services/discovery/media_lookup_context.dart';
+import 'package:mangayomi_core/services/discovery/title_match.dart';
+import 'package:mangayomi_core/services/discovery/trakt_discovery.dart';
 
 typedef AnimeCatalogSearch = Future<List<DiscoveryMedia>> Function({
   required ItemType itemType,

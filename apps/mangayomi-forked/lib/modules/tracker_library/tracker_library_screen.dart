@@ -4,13 +4,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_qjs/quickjs/ffi.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/repositories/tracker_library_cache_repository.dart';
+import 'package:mangayomi_core/repositories/tracker_library_cache_repository.dart';
 import 'package:mangayomi/l10n/generated/app_localizations.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
-import 'package:mangayomi/models/track.dart';
-import 'package:mangayomi/models/track_preference.dart';
-import 'package:mangayomi/models/track_search.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/models/track_preference.dart';
+import 'package:mangayomi_core/models/track_search.dart';
 import 'package:mangayomi/modules/library/widgets/search_text_form_field.dart';
 import 'package:mangayomi/modules/main_view/providers/tv_mode_provider.dart';
 import 'package:mangayomi/modules/manga/detail/providers/track_state_providers.dart';
@@ -19,10 +19,10 @@ import 'package:mangayomi/modules/more/settings/track/providers/track_providers.
 import 'package:mangayomi/modules/tracker_library/tracker_library_section.dart';
 import 'package:mangayomi/modules/widgets/tracker_account_avatar.dart';
 import 'package:mangayomi/modules/tracker_library/tracker_section_screen.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/trackers/local_tracker.dart';
-import 'package:mangayomi/utils/constant.dart';
-import 'package:mangayomi/utils/item_type_localization.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/trackers/local_tracker.dart';
+import 'package:mangayomi_core/utils/constant.dart';
+import 'package:mangayomi_core/utils/item_type_localization.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 class TrackerLibraryScreen extends ConsumerStatefulWidget {

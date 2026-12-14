@@ -1,11 +1,11 @@
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/models/chapter.dart';
+import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi/modules/manga/reader/managers/chapter_preload_manager.dart';
 import 'package:mangayomi/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi/modules/manga/reader/utils/reader_page_index_math.dart';
-import 'package:mangayomi/services/get_chapter_pages.dart';
+import 'package:mangayomi_core/services/get_chapter_pages.dart';
 
 final ch1 = Chapter(id: 101, mangaId: 1, name: 'Chapter 1', url: '/c1');
 final ch2 = Chapter(id: 102, mangaId: 1, name: 'Chapter 2', url: '/c2');

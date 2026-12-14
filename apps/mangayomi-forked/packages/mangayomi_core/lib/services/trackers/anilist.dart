@@ -1,21 +1,21 @@
 import 'dart:io';
 
-import 'package:mangayomi/services/external_browser.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/track.dart';
-import 'package:mangayomi/models/track_preference.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi_core/models/track_preference.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
 
 import 'dart:convert';
 import 'dart:math';
 
-import 'package:mangayomi/models/track_search.dart';
+import 'package:mangayomi_core/models/track_search.dart';
 import 'package:mangayomi/modules/more/settings/track/myanimelist/model.dart';
 import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
-import 'package:mangayomi/services/http/m_client.dart';
-import 'package:mangayomi/utils/localized_message.dart';
-import 'package:mangayomi/services/discovery/service_availability.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/utils/localized_message.dart';
+import 'package:mangayomi_core/services/discovery/service_availability.dart';
 
 import 'base_tracker.dart';
 import 'tracker_account.dart';

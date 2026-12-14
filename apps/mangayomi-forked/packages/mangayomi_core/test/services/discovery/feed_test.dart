@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/services/anilist_discovery.dart';
-import 'package:mangayomi/services/discovery/service_availability.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/services/anilist_discovery.dart';
+import 'package:mangayomi_core/services/discovery/service_availability.dart';
 
 void main() {
   setUp(ServiceAvailability.clearForTest);

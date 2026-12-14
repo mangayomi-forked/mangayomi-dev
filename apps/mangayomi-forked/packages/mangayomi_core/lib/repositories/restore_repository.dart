@@ -1,5 +1,5 @@
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 // Restore's transactions are large, restore-specific bulk operations (clear +
 // replace/merge across mangas, chapters, categories, settings, etc.) that

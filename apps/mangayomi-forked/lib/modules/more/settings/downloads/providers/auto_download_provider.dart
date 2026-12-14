@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// Whether a library update queues the new chapters it finds. Hand-written
 /// rather than generated: the provider generator is not run on this branch.

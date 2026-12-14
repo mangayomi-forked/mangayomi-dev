@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:mangayomi/eval/model/m_manga.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/eval/model/m_manga.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/services/isolate_service.dart';
+import 'package:mangayomi_core/services/isolate_service.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'get_detail.g.dart';
 

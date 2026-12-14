@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/modules/widgets/tv_row_button.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 class ListTileWidget extends StatelessWidget {
   final VoidCallback onTap;

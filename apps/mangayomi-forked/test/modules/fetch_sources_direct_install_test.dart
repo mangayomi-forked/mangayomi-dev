@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_interceptor/http_interceptor.dart';
 import 'package:http/testing.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
 
 void main() {
   group('Dalvik network safety tests', () {

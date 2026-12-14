@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:mangayomi/utils/error_toast.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 
 /// Secure screen settings: never, only in incognito mode, always.
 enum SecureScreenMode { never, incognito, always }

@@ -8,8 +8,8 @@ import 'package:archive/archive_io.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/backup_encryption_password_dialog.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/backup_password_storage.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/backup_password_storage.dart';
 
 /// Tries with no password, then the locally-stored password (if any), then
 /// prompts the user - retrying on a wrong password until it succeeds or the

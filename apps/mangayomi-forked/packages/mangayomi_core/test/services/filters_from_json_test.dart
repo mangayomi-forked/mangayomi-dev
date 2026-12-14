@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/model/filter.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/eval/model/filter.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
 
 void main() {
   test('malformed select options are skipped instead of throwing', () {

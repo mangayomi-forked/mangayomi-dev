@@ -1,4 +1,4 @@
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 
 /// Sealed model for upcoming manga list items.
 ///

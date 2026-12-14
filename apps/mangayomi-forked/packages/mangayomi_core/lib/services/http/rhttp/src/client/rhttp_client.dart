@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:mangayomi/services/http/rhttp/src/model/cancel_token.dart';
-import 'package:mangayomi/services/http/rhttp/src/model/request.dart';
-import 'package:mangayomi/services/http/rhttp/src/model/response.dart';
-import 'package:mangayomi/services/http/rhttp/src/model/settings.dart';
-import 'package:mangayomi/services/http/rhttp/src/request.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/model/cancel_token.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/model/request.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/model/response.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/model/settings.dart';
+import 'package:mangayomi_core/services/http/rhttp/src/request.dart';
 import 'package:mangayomi/src/rust/api/rhttp/client.dart' as rust_client;
 import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust;
 

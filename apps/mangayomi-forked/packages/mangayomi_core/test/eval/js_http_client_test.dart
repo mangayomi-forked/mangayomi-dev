@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_qjs/flutter_qjs.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/javascript/http.dart';
+import 'package:mangayomi_core/eval/javascript/http.dart';
 
 /// #1130: `put`, `delete` and `patch` all sent a POST, so a source couldn't
 /// reach an endpoint that only takes one of them.

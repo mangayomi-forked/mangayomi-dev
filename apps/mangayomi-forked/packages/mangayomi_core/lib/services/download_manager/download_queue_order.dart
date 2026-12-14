@@ -1,5 +1,5 @@
-import 'package:mangayomi/models/download.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/models/download.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// The user's manual ordering of the download queue as a list of Download ids
 /// (which equal their chapter ids), highest priority first.

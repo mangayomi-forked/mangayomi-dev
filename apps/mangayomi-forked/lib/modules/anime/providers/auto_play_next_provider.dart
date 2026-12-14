@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// Whether the player should automatically start the next episode when the
 /// current one finishes. Defaults to `true` (the previous always-on behavior).

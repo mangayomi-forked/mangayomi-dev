@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:d4rt/d4rt.dart';
 import 'package:http_interceptor/http_interceptor.dart';
-import 'package:mangayomi/eval/model/m_source.dart';
-import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi_core/eval/model/m_source.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
 
 class HttpBridge {
   HttpBridge({this.source});
