@@ -5,6 +5,8 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-beta
+
 ### [2026-12-14]
 
 #### Changed
