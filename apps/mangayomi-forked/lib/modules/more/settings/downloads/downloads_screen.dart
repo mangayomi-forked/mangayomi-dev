@@ -6,7 +6,7 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/more/settings/downloads/providers/auto_download_provider.dart';
-import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
 import 'package:mangayomi_core/repositories/category_repository.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';

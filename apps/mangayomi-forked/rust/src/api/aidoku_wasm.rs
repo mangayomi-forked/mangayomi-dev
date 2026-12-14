@@ -1,5 +1,6 @@
 //! Public flutter_rust_bridge API surface for the Aidoku WASM engine.
-//! Mirrors the subset of `lib/eval/aidoku/src/interpreter/runner.dart`
+//! Mirrors the subset of
+//! `packages/mangayomi_core/lib/eval/aidoku/src/interpreter/runner.dart`
 //! (`AidokuRunner`) that's fully implemented natively (see module docs in
 //! `mod.rs` for what's still Dart-only/stubbed).
 //!
@@ -34,10 +35,11 @@ pub struct AidokuSource {
 impl AidokuSource {
     /// Instantiates a `.wasm` module on a new dedicated thread. `request_handler`
     /// is called for every HTTP request an Aidoku source makes; wire it to
-    /// `lib/services/http/m_client.dart` (or an equivalent) on the Dart side
-    /// so interceptors/DoH/proxy handling keep applying. `print_handler`
-    /// receives every `std.print`/`env.print` call from the WASM module.
-    /// `js_handler` handles JS evaluation calls from the WASM module.
+    /// `packages/mangayomi_core/lib/services/http/m_client.dart` (or an
+    /// equivalent) on the Dart side so interceptors/DoH/proxy handling keep
+    /// applying. `print_handler` receives every `std.print`/`env.print` call
+    /// from the WASM module. `js_handler` handles JS evaluation calls from the
+    /// WASM module.
     pub async fn create(
         wasm_bytes: Vec<u8>,
         source_key: String,

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -178,7 +178,7 @@ void main() {
 
     setUp(() async {
       directory = await Directory.systemTemp.createTemp('extension-update-');
-      app.isar = await Isar.open(
+      isar = await Isar.open(
         [SourceSchema, SettingsSchema],
         directory: directory.path,
         name: 'extension_update_${directory.path.hashCode}',
@@ -186,13 +186,13 @@ void main() {
     });
 
     tearDown(() async {
-      await app.isar.close(deleteFromDisk: true);
+      await isar.close(deleteFromDisk: true);
       if (await directory.exists()) {
         await directory.delete(recursive: true);
       }
     });
 
-    Source stored() => app.isar.sources.getSync(1)!;
+    Source stored() => isar.sources.getSync(1)!;
 
     Future<void> apply(
       List<ExtensionOffer> offers, {
@@ -211,8 +211,8 @@ void main() {
     );
 
     test('a fork\'s update is kept with where it comes from', () async {
-      await app.isar.writeTxn(
-        () async => app.isar.sources.put(_installed(repo: _origin)),
+      await isar.writeTxn(
+        () async => isar.sources.put(_installed(repo: _origin)),
       );
       await apply([_offer(_origin, '1.0.0'), _offer(_fork, '1.1.0')]);
       expect(stored().versionLast, '1.1.0');
@@ -221,8 +221,8 @@ void main() {
     });
 
     test('the origin catching up takes the update back over', () async {
-      await app.isar.writeTxn(
-        () async => app.isar.sources.put(
+      await isar.writeTxn(
+        () async => isar.sources.put(
           _installed(repo: _origin, updateRepo: _fork, versionLast: '1.1.0'),
         ),
       );
@@ -232,8 +232,8 @@ void main() {
     });
 
     test('an update that is gone is taken back', () async {
-      await app.isar.writeTxn(
-        () async => app.isar.sources.put(
+      await isar.writeTxn(
+        () async => isar.sources.put(
           _installed(repo: _origin, updateRepo: _fork, versionLast: '1.1.0'),
         ),
       );
@@ -243,8 +243,8 @@ void main() {
     });
 
     test('but not when its repository could not be read', () async {
-      await app.isar.writeTxn(
-        () async => app.isar.sources.put(
+      await isar.writeTxn(
+        () async => isar.sources.put(
           _installed(repo: _origin, updateRepo: _fork, versionLast: '1.1.0'),
         ),
       );
@@ -254,8 +254,8 @@ void main() {
     });
 
     test('a foreign update is never installed on its own', () async {
-      await app.isar.writeTxn(
-        () async => app.isar.sources.put(_installed(repo: _origin)),
+      await isar.writeTxn(
+        () async => isar.sources.put(_installed(repo: _origin)),
       );
       await apply([_offer(_fork, '2.0.0')], autoUpdate: true);
       expect(stored().version, '1.0.0');

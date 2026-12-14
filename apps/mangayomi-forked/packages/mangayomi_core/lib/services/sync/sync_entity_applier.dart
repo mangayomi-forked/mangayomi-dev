@@ -9,7 +9,7 @@
 // can arrive even when the local copy is already newer) and leaves it to
 // the caller - which already deals in Riverpod state - to decide what to
 // invalidate.
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/category.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/history.dart';

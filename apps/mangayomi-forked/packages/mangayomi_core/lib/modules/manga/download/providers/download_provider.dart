@@ -3,7 +3,6 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show WidgetRef;
 import 'package:mangayomi_core/eval/lib.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
@@ -17,7 +16,7 @@ import 'package:mangayomi_core/modules/manga/detail/providers/export_metadata.da
 import 'package:mangayomi_core/modules/manga/download/providers/convert_to_cbz.dart';
 import 'package:mangayomi_core/modules/manga/download/providers/download_gate.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/general_state_provider.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/services/download_manager/download_isolate_pool.dart';

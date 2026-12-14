@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -29,18 +29,18 @@ void main() {
     databaseDirectory = await Directory.systemTemp.createTemp(
       'mangayomi-community-repo-',
     );
-    app.isar = await Isar.open(
+    isar = await Isar.open(
       [SettingsSchema, SourceSchema],
       directory: databaseDirectory.path,
       name: 'community_repo_${databaseDirectory.path.hashCode}',
     );
-    app.isar.writeTxnSync(() {
-      app.isar.settings.putSync(Settings()..checkForExtensionUpdates = false);
+    isar.writeTxnSync(() {
+      isar.settings.putSync(Settings()..checkForExtensionUpdates = false);
     });
   });
 
   tearDown(() async {
-    await app.isar.close(deleteFromDisk: true);
+    await isar.close(deleteFromDisk: true);
     if (await databaseDirectory.exists()) {
       await databaseDirectory.delete(recursive: true);
     }
@@ -58,7 +58,7 @@ void main() {
     ]);
 
     expect(
-      app.isar.settings.getSync(227)!.mangaExtensionsRepo!.single.jsonUrl,
+      isar.settings.getSync(227)!.mangaExtensionsRepo!.single.jsonUrl,
       'https://example.com/manga.json',
     );
   });
@@ -79,7 +79,7 @@ void main() {
       ]),
     ]);
 
-    final settings = app.isar.settings.getSync(227)!;
+    final settings = isar.settings.getSync(227)!;
     expect(
       settings.mangaExtensionsRepo!.single.jsonUrl,
       'https://example.com/manga.json',

@@ -1,10 +1,10 @@
 import 'package:go_router/go_router.dart';
-import 'package:mangayomi/router/router.dart';
+import 'package:mangayomi_core/navigation/navigator_key.dart';
 
 /// The one seam non-widget code (providers, services, utils) is allowed to
 /// use to reach the widget tree for navigation.
 ///
-/// Providers and services should never import [navigatorKey] or `BuildContext`
+/// Providers and services should never reach [navigatorKey] or `BuildContext`
 /// directly — going through here keeps that coupling in one place instead of
 /// scattered across the codebase, and gives it a spot to become
 /// injectable/mockable later if a call site needs to be unit tested.

@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/download.dart';
 import 'package:mangayomi_core/models/manga.dart';
@@ -32,7 +32,7 @@ void main() {
       directory: databaseDirectory.path,
       name: 'download_queue_test',
     );
-    app.isar = database;
+    isar = database;
     database.writeTxnSync(() => database.settings.putSync(Settings(id: 227)));
   });
 

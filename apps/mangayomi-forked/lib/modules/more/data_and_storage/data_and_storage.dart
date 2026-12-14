@@ -13,7 +13,7 @@ import 'package:mangayomi/modules/more/data_and_storage/widgets/backup_encryptio
 import 'package:mangayomi/modules/more/data_and_storage/widgets/rollback_last_change_tile.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/source_management_tiles.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/unified_restore.dart';
-import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/backup_password_storage.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';

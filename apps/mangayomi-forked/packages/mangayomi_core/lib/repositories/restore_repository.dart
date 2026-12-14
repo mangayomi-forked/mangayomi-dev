@@ -1,4 +1,4 @@
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 // Restore's transactions are large, restore-specific bulk operations (clear +

@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/download.dart';
 import 'package:mangayomi_core/models/manga.dart';

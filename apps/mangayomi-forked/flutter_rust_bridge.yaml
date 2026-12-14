@@ -1,4 +1,4 @@
 rust_root: rust/
 rust_input: crate::api
-dart_output: lib/src/rust
+dart_output: packages/mangayomi_core/lib/src/rust
 enable_lifetime: true

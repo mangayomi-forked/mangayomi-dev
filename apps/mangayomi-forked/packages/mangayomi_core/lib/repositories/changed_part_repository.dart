@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 

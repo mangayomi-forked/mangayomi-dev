@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/repositories/download_repository.dart';
 import 'package:mangayomi_core/repositories/track_repository.dart';
@@ -9,8 +8,6 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/modules/manga/detail/providers/track_state_providers.dart';
 import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
-import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
-import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/services/download_manager/download_isolate_pool.dart';
@@ -20,27 +17,6 @@ import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:path/path.dart' as p;
 
 extension ChapterExtension on Chapter {
-  Future<void> pushToReaderView(
-    BuildContext context, {
-    bool ignoreIsRead = false,
-  }) async {
-    if (ignoreIsRead || !isRead!) {
-      await pushMangaReaderView(context: context, chapter: this);
-    } else {
-      final filteredChaps = manga.value!.getChapterListForReading();
-      bool exist = false;
-      for (var filteredChap in filteredChaps) {
-        if (filteredChap.toJson().toString() == toJson().toString()) {
-          exist = true;
-        }
-        if (exist && !filteredChap.isRead!) {
-          await pushMangaReaderView(context: context, chapter: filteredChap);
-          break;
-        }
-      }
-    }
-  }
-
   void cancelDownloads(int? downloadId) {
     // Cancel via the Isolate pool (new system)
     DownloadIsolatePool.instance.cancelTask('$id');

@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/history.dart';
 import 'package:mangayomi_core/models/manga.dart';
@@ -37,7 +37,7 @@ void main() {
       directory: databaseDirectory.path,
       name: 'anime_position_test',
     );
-    app.isar = database;
+    isar = database;
     await database.writeTxn(() => database.settings.put(Settings()));
     container = ProviderContainer();
   });

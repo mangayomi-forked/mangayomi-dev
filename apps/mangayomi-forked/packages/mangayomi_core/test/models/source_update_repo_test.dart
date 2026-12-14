@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -25,7 +25,7 @@ void main() {
     databaseDirectory = await Directory.systemTemp.createTemp(
       'mangayomi-update-repo-',
     );
-    app.isar = await Isar.open(
+    isar = await Isar.open(
       [SettingsSchema, SourceSchema],
       directory: databaseDirectory.path,
       name: 'update_repo_${databaseDirectory.path.hashCode}',
@@ -33,7 +33,7 @@ void main() {
   });
 
   tearDown(() async {
-    await app.isar.close(deleteFromDisk: true);
+    await isar.close(deleteFromDisk: true);
     if (await databaseDirectory.exists()) {
       await databaseDirectory.delete(recursive: true);
     }
@@ -48,19 +48,19 @@ void main() {
         name: 'Fork',
         jsonUrl: 'https://fork.test/index.json',
       );
-    await app.isar.writeTxn(() async => app.isar.sources.put(source));
+    await isar.writeTxn(() async => isar.sources.put(source));
 
-    final stored = await app.isar.sources.get(1);
+    final stored = await isar.sources.get(1);
     expect(stored!.updateRepo!.name, 'Fork');
     expect(stored.updateRepo!.jsonUrl, 'https://fork.test/index.json');
   });
 
   test('an extension without a pending update has none', () async {
-    await app.isar.writeTxn(
-      () async => app.isar.sources.put(Source(id: 2, name: 'Plain')),
+    await isar.writeTxn(
+      () async => isar.sources.put(Source(id: 2, name: 'Plain')),
     );
 
-    final stored = await app.isar.sources.get(2);
+    final stored = await isar.sources.get(2);
     expect(stored!.updateRepo, isNull);
   });
 }

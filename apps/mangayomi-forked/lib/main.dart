@@ -13,7 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:isar_community/isar.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/custom_button.dart';
 import 'package:mangayomi_core/models/manga.dart';
@@ -31,6 +31,7 @@ import 'package:mangayomi/modules/onboarding/onboarding_screen.dart';
 import 'package:mangayomi/modules/onboarding/providers/onboarding_state_provider.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi/router/router.dart';
+import 'package:mangayomi_core/navigation/navigator_key.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
 import 'package:mangayomi_core/l10n/app_delegates.dart';
 import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
@@ -60,6 +61,7 @@ import 'package:mangayomi_core/modules/more/settings/security/providers/app_lock
 import 'package:mangayomi_core/modules/more/settings/security/providers/secure_screen_provider.dart';
 import 'package:mangayomi_core/services/secure_screen.dart';
 import 'package:mangayomi_core/utils/app_lock.dart';
+import 'package:mangayomi_core/utils/app_globals.dart';
 import 'package:mangayomi/modules/more/settings/security/app_lock_screen.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:path_provider/path_provider.dart';
@@ -72,10 +74,7 @@ import 'package:mangayomi/modules/widgets/memory_overlay.dart';
 import 'package:mangayomi/modules/widgets/app_ui_scale.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/app_ui_scale_state_provider.dart';
 
-late Isar isar;
 DiscordRPC? discordRpc;
-WebViewEnvironment? webViewEnvironment;
-String? customDns;
 void main(List<String> args) async {
   // Zone-level catch-all for anything that slips through both layers
   runZonedGuarded(

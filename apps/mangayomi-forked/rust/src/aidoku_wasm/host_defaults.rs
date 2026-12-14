@@ -1,8 +1,9 @@
 //! `defaults` WASM host imports: source settings/preferences key-value store,
-//! mirroring `lib/eval/aidoku/src/imports/defaults.dart` +
-//! `lib/eval/aidoku/src/store/settings_store.dart` (a process-wide shared
-//! store keyed by `"$sourceKey.$key"` with a plain `"$key"` fallback/mirror,
-//! so generic keys like `"languages"` can be shared across sources).
+//! the native half of the Dart store in
+//! `packages/mangayomi_core/lib/eval/aidoku/src/store/settings_store.dart`
+//! (a process-wide shared store keyed by `"$sourceKey.$key"` with a plain
+//! `"$key"` fallback/mirror, so generic keys like `"languages"` can be shared
+//! across sources).
 
 use std::collections::HashMap;
 use std::sync::Mutex;

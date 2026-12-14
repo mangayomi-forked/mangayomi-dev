@@ -1,5 +1,6 @@
-//! Descriptor-based object store shared across all WASM host imports, mirroring
-//! `lib/eval/aidoku/src/store/global_store.dart`.
+//! Descriptor-based object store shared across all WASM host imports, the
+//! native replacement for the object store the Dart side of the Aidoku
+//! interpreter used to keep.
 
 use std::collections::HashMap;
 use std::sync::Arc;

@@ -12,7 +12,7 @@ import 'package:js_packer/js_packer.dart';
 import 'package:mangayomi_core/eval/model/document.dart';
 import 'package:mangayomi_core/eval/http_response_extensions.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi/router/router.dart';
+import 'package:mangayomi_core/navigation/navigator_key.dart';
 import 'package:mangayomi_core/services/anime_extractors/dood_extractor.dart';
 import 'package:mangayomi_core/services/anime_extractors/filemoon.dart';
 import 'package:mangayomi_core/services/anime_extractors/gogocdn_extractor.dart';

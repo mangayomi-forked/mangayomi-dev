@@ -17,7 +17,7 @@ enum BackgroundWorkKind {
   };
 
   /// How the notification names it. Plain English for now: it wants its own
-  /// keys in lib/l10n, which is generated.
+  /// keys in this package's l10n resources, which are generated.
   String get label => switch (this) {
     download => 'Downloading',
     libraryUpdate => 'Updating library',

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -14,7 +14,7 @@ void main() {
   late Directory databaseDirectory;
 
   Future<void> openDb(CollectionSchema<Source> sources) async {
-    app.isar = await Isar.open(
+    isar = await Isar.open(
       [sources, SettingsSchema],
       directory: databaseDirectory.path,
       name: 'sources_${databaseDirectory.path.hashCode}',
@@ -38,11 +38,11 @@ void main() {
     );
     await openDb(SourceSchema);
     // The app reads its settings row by id.
-    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()..id = 227));
+    isar.writeTxnSync(() => isar.settings.putSync(Settings()..id = 227));
   });
 
   tearDown(() async {
-    await app.isar.close(deleteFromDisk: true);
+    await isar.close(deleteFromDisk: true);
     if (await databaseDirectory.exists()) {
       await databaseDirectory.delete(recursive: true);
     }
@@ -57,16 +57,16 @@ void main() {
   /// build with another property layout leaves it behind: this build reads it
   /// as a string offset and cannot decode the row.
   Future<void> writeUnreadableRow(int id, String name) async {
-    await app.isar.close(deleteFromDisk: false);
+    await isar.close(deleteFromDisk: false);
     await openDb(_unreadableSourceSchema);
-    app.isar.writeTxnSync(() => app.isar.sources.putSync(listing(id, name)));
-    await app.isar.close(deleteFromDisk: false);
+    isar.writeTxnSync(() => isar.sources.putSync(listing(id, name)));
+    await isar.close(deleteFromDisk: false);
     await openDb(SourceSchema);
   }
 
   test('an unreadable row is skipped, the others still come through', () async {
-    app.isar.writeTxnSync(
-      () => app.isar.sources.putAllSync([listing(1, 'Alpha'), listing(2, 'Beta')]),
+    isar.writeTxnSync(
+      () => isar.sources.putAllSync([listing(1, 'Alpha'), listing(2, 'Beta')]),
     );
     await writeUnreadableRow(2, 'Beta');
 
@@ -84,7 +84,7 @@ void main() {
   });
 
   test('an unreadable row reads as absent, so a repository can replace it', () async {
-    app.isar.writeTxnSync(() => app.isar.sources.putSync(listing(2, 'Beta')));
+    isar.writeTxnSync(() => isar.sources.putSync(listing(2, 'Beta')));
     await writeUnreadableRow(2, 'Beta');
 
     expect(await sourceRepository.findByIdAsync(2), isNull);

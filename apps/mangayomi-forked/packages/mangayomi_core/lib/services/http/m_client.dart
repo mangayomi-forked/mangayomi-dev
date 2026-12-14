@@ -9,7 +9,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:mangayomi_core/eval/model/m_source.dart';
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/utils/app_globals.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:flutter_inappwebview/flutter_inappwebview.dart'
     as flutter_inappwebview;

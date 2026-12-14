@@ -3,7 +3,7 @@
 // local rows -> wire, instead of wire -> local rows.
 import 'dart:math';
 
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/category.dart';
 import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/models/chapter.dart';

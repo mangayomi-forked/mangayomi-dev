@@ -9,6 +9,7 @@ import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_preference.dart';
 import 'package:mangayomi_core/models/track_search.dart';
+import 'package:mangayomi_core/navigation/navigator_key.dart';
 import 'package:mangayomi_core/services/discovery/media_lookup_context.dart';
 import 'package:mangayomi/modules/anime/anime_player_view.dart';
 import 'package:mangayomi/modules/browse/discover/discover_screen.dart';
@@ -72,7 +73,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 part 'router.g.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 @riverpod
 GoRouter router(Ref ref) {
   final router = RouterNotifier();

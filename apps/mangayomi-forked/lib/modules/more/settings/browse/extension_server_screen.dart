@@ -14,16 +14,15 @@ import 'package:mangayomi/modules/more/settings/browse/extension_server/extensio
 import 'package:mangayomi/modules/more/settings/browse/extension_server/extension_server_utils.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/services/crash_report.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:mangayomi_core/services/fetch_sources_list.dart';
 import 'package:mangayomi_core/services/m_extension_server.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:path/path.dart' as path;
-import 'package:mangayomi_core/services/external_browser.dart';
-
-import '../../../../providers/storage_provider.dart';
 
 class ExtensionServerScreen extends ConsumerStatefulWidget {
   const ExtensionServerScreen({super.key});

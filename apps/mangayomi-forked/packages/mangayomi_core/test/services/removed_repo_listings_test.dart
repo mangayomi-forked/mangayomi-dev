@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart' as app;
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -32,16 +32,16 @@ void main() {
     databaseDirectory = await Directory.systemTemp.createTemp(
       'mangayomi-removed-repo-',
     );
-    app.isar = await Isar.open(
+    isar = await Isar.open(
       [SettingsSchema, SourceSchema],
       directory: databaseDirectory.path,
       name: 'removed_repo_${databaseDirectory.path.hashCode}',
     );
-    app.isar.writeTxnSync(() => app.isar.settings.putSync(Settings()));
+    isar.writeTxnSync(() => isar.settings.putSync(Settings()));
   });
 
   tearDown(() async {
-    await app.isar.close(deleteFromDisk: true);
+    await isar.close(deleteFromDisk: true);
     if (await databaseDirectory.exists()) {
       await databaseDirectory.delete(recursive: true);
     }
@@ -56,11 +56,11 @@ void main() {
         ..repo = repo;
 
   List<int?> remaining() =>
-      app.isar.sources.where().findAllSync().map((s) => s.id).toList();
+      isar.sources.where().findAllSync().map((s) => s.id).toList();
 
   test('go once the repository is no longer in the list', () async {
-    app.isar.writeTxnSync(
-      () => app.isar.sources.putAllSync([listing(1, origin), listing(2, fork)]),
+    isar.writeTxnSync(
+      () => isar.sources.putAllSync([listing(1, origin), listing(2, fork)]),
     );
     await removeListingsOfRemovedRepos(
       repos: [origin],
@@ -71,8 +71,8 @@ void main() {
   });
 
   test('an installed extension stays, wherever it came from', () async {
-    app.isar.writeTxnSync(
-      () => app.isar.sources.putSync(listing(2, fork, installed: true)),
+    isar.writeTxnSync(
+      () => isar.sources.putSync(listing(2, fork, installed: true)),
     );
     await removeListingsOfRemovedRepos(
       repos: const [],
@@ -84,7 +84,7 @@ void main() {
 
   test('one a current repository still offers stays', () async {
     // Recorded with no repository, or one since renamed, but offered.
-    app.isar.writeTxnSync(() => app.isar.sources.putSync(listing(3, null)));
+    isar.writeTxnSync(() => isar.sources.putSync(listing(3, null)));
     await removeListingsOfRemovedRepos(
       repos: [origin],
       offeredIds: {3},
@@ -94,7 +94,7 @@ void main() {
   });
 
   test('a repository that could not be read keeps its listings', () async {
-    app.isar.writeTxnSync(() => app.isar.sources.putSync(listing(4, origin)));
+    isar.writeTxnSync(() => isar.sources.putSync(listing(4, origin)));
     await removeListingsOfRemovedRepos(
       repos: [origin],
       offeredIds: const {},
@@ -104,7 +104,7 @@ void main() {
   });
 
   test('the address is the same with a slash or capitals', () async {
-    app.isar.writeTxnSync(() => app.isar.sources.putSync(listing(5, origin)));
+    isar.writeTxnSync(() => isar.sources.putSync(listing(5, origin)));
     await removeListingsOfRemovedRepos(
       repos: [Repo(jsonUrl: 'HTTPS://origin.test/index.json/')],
       offeredIds: const {},

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/modules/manga/archive_reader/providers/archive_reader_providers.dart';
+import 'package:mangayomi_core/modules/manga/archive_reader/providers/archive_reader_providers.dart';
 
 void main() {
   test('archive pages use natural numeric filename order', () {

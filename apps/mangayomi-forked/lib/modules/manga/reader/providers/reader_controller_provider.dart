@@ -9,7 +9,7 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/more/providers/incognito_mode_state_provider.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
-import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
 import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
 import 'package:mangayomi_core/services/download_manager/delete_after_reading.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';

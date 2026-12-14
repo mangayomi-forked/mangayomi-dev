@@ -7,7 +7,7 @@ import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 import 'package:mangayomi/modules/manga/download/download_page_widget.dart';
-import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
+import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
 import 'package:mangayomi_core/utils/headers.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:mangayomi_core/models/manga.dart';

@@ -196,7 +196,7 @@ class SyncServer extends _$SyncServer {
       if (!ref.mounted) return false;
       // Cheap safety net: covers a row created earlier in this same running
       // session, which the once-at-launch sweep in main.dart couldn't have
-      // seen yet. See lib/utils/client_id.dart.
+      // seen yet. See utils/client_id.dart.
       await backfillMissingClientIds();
       if (!ref.mounted) return false;
 

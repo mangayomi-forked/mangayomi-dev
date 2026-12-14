@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:isar_community/isar.dart';
-import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/track_search.dart';
 import 'package:mangayomi_core/models/tracker_library_cache.dart';
 import 'package:mangayomi_core/repositories/tracker_library_cache_repository.dart';

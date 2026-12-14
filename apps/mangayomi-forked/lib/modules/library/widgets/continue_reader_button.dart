@@ -5,7 +5,7 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/repositories/history_repository.dart';
 import 'package:mangayomi_core/modules/more/providers/incognito_mode_state_provider.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
+import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 
 class ContinueReaderButton extends ConsumerWidget {

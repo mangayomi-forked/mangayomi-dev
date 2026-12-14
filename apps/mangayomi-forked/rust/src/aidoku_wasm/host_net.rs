@@ -1,7 +1,8 @@
 //! `net` WASM host imports. HTTP execution is delegated to a Dart-side
 //! callback (rather than issuing requests directly from Rust) so mangayomi's
 //! existing Dart HTTP stack (interceptors, DNS-over-HTTPS, Cloudflare bypass,
-//! per-source proxy, etc. in `lib/services/http/m_client.dart`) keeps being
+//! per-source proxy, etc. in
+//! `packages/mangayomi_core/lib/services/http/m_client.dart`) keeps being
 //! used for every network call an Aidoku source makes.
 
 use std::collections::HashMap;
