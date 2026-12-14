@@ -6,6 +6,7 @@ import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi/modules/browse/extension/widgets/extension_lang_list_tile_widget.dart';
 import 'package:mangayomi_core/utils/global_style.dart';
+import 'package:mangayomi_core/utils/language.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 
@@ -50,34 +51,33 @@ class ExtensionsLang extends ConsumerWidget {
         stream: sourceRepository.watchByItemType(itemType),
         builder: (context, snapshot) {
           List<Source>? entries = snapshot.hasData ? snapshot.data : [];
-          final languages = entries!.map((e) => e.lang!).toSet().toList();
+          // Group by the name the user sees, so two codes with the same name
+          // (es-419 and es-la, or "All" and "all") are one row that switches
+          // every source behind that name.
+          final groups = <String, List<Source>>{};
+          for (final source in entries!) {
+            final label = completeLanguageName(source.lang ?? '').trim();
+            groups.putIfAbsent(label, () => []).add(source);
+          }
+          final labels = groups.keys.toList()..sort();
 
-          languages.sort((a, b) => a.compareTo(b));
           return SuperListView.builder(
             padding: tvPageInsets,
-            itemCount: languages.length,
+            itemCount: labels.length,
             itemBuilder: (context, index) {
-              final lang = languages[index];
+              final label = labels[index];
+              final group = groups[label]!;
               return ExtensionLangListTileWidget(
-                lang: lang,
+                lang: group.first.lang ?? '',
+                label: label,
                 onChanged: (val) {
                   final now = DateTime.now().millisecondsSinceEpoch;
-                  final toUpdate = entries
-                      .where(
-                        (source) =>
-                            source.lang!.toLowerCase() == lang.toLowerCase(),
-                      )
+                  final toUpdate = group
                       .map((source) => source..isActive = val..updatedAt = now)
                       .toList();
                   sourceRepository.putAll(toUpdate);
                 },
-                value: entries
-                    .where(
-                      (element) =>
-                          element.lang!.toLowerCase() == lang.toLowerCase() &&
-                          element.isActive!,
-                    )
-                    .isNotEmpty,
+                value: group.any((source) => source.isActive ?? false),
               );
             },
           );

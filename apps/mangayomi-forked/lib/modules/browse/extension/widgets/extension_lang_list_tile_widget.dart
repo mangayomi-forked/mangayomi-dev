@@ -3,11 +3,13 @@ import 'package:mangayomi_core/utils/language.dart';
 
 class ExtensionLangListTileWidget extends StatelessWidget {
   final String lang;
+  final String? label;
   final bool value;
   final Function(bool) onChanged;
   const ExtensionLangListTileWidget({
     super.key,
     required this.lang,
+    this.label,
     required this.value,
     required this.onChanged,
   });
@@ -18,7 +20,7 @@ class ExtensionLangListTileWidget extends StatelessWidget {
       onTap: () {
         onChanged(!value);
       },
-      title: Text(completeLanguageName(lang.toLowerCase())),
+      title: Text(label ?? completeLanguageName(lang.toLowerCase())),
       trailing: Switch(
         value: value,
         onChanged: (value) {
