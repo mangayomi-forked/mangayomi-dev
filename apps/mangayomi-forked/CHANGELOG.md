@@ -5,6 +5,13 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+### [2026-12-14]
+
+#### Changed
+
+- The app is now built in two halves, so the screens and the behaviour behind
+  them can change apart from each other. Nothing looks or works differently.
+
 ## Version 1.0.0-alpha.3
 
 ### [2026-12-14]
