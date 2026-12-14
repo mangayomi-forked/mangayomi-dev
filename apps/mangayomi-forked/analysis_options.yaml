@@ -17,7 +17,6 @@ analyzer:
     - rust_builder/**
     # The core package is a package of its own: it carries its own copy of this
     # file and is analyzed from inside its folder, not as app code.
-    - packages/mangayomi_core/**
     - build/**
     - android/**
     - ios/**
