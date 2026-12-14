@@ -11,9 +11,14 @@ push to it.
 
 ## Where things are
 
-- `lib/modules/` screens, `lib/services/` outside work, `lib/repositories/`
-  storage, `lib/models/` stored models, `lib/eval/` extensions, `lib/l10n/`
-  strings. Flutter, Riverpod, Isar.
+- `packages/mangayomi_core/` is the business half: `lib/models/` stored models,
+  `lib/services/` outside work, `lib/repositories/` storage, `lib/eval/`
+  extensions, `lib/providers/` shared state, `lib/utils/` and `lib/l10n/`
+  strings, and the native bridge under `lib/ffi/` and `lib/src/rust/`. Flutter,
+  Riverpod, Isar.
+- `lib/` is the interface half: the screens under `lib/modules/`, `main.dart`,
+  `router`, and the platform folders. It depends on the package; the package
+  never imports it, and a check enforces that.
 - Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
   `hook/build.dart` compiles the image decoder, `packages/volume_controller` is
   vendored.
@@ -24,7 +29,8 @@ push to it.
 ## Checks
 
 `flutter analyze` and `flutter test`. Tests
-mirror `lib/` under `test/`. Never cut a release build locally.
+mirror the sources under `test/`, and the package's under
+`packages/mangayomi_core/test/`. Never cut a release build locally.
 
 ## CI and releasing
 
@@ -34,7 +40,8 @@ than documentation; a documentation-only push runs no workflow.
 `release.yml` starts on a push when the version in `pubspec.yaml` has no release
 yet, on a `v*` tag, or by hand. To release, put the version in two places -
 `version:` in `pubspec.yaml`, which names the artifacts, and the constant in
-`lib/utils/app_version.dart`, which is what the running app reports - and push.
+`packages/mangayomi_core/lib/utils/app_version.dart`, which is what the running
+app reports - and push.
 That push builds every platform and creates the release and tag only if every
 job passed; a push whose version already has a release builds nothing. Ordinary
 work never touches either version. The changelog is written
