@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/models/update.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/models/update.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// When Updates was last opened, as epoch milliseconds (0 if never). The
 /// navigation badge counts only what was found after it, the way Mihon's

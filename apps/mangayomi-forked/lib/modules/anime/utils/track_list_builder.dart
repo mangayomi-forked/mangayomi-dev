@@ -1,4 +1,4 @@
-import 'package:mangayomi/models/video.dart' as vid;
+import 'package:mangayomi_core/models/video.dart' as vid;
 import 'package:mangayomi/modules/anime/utils/audio_track_label.dart';
 import 'package:mangayomi/modules/anime/utils/video_prefs.dart';
 import 'package:media_kit/media_kit.dart';

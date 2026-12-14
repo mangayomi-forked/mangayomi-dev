@@ -1,7 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:path/path.dart' as path;
 
 const extensionServerFallbackVersion = '1.0.0';

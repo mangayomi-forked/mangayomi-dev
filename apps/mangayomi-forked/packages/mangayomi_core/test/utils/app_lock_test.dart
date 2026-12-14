@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/app_lock.dart';
+import 'package:mangayomi_core/utils/app_lock.dart';
 
 void main() {
   final left = DateTime(2026, 10, 23, 12);

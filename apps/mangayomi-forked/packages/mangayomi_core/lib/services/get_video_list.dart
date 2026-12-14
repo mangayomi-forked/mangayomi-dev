@@ -1,20 +1,20 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:mangayomi/repositories/download_repository.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
 
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/video.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/video.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/services/downloaded_chapter.dart';
-import 'package:mangayomi/services/http/m_client.dart';
-import 'package:mangayomi/services/isolate_service.dart';
-import 'package:mangayomi/services/torrent_server.dart';
-import 'package:mangayomi/utils/utils.dart';
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/services/downloaded_chapter.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/services/isolate_service.dart';
+import 'package:mangayomi_core/services/torrent_server.dart';
+import 'package:mangayomi_core/utils/utils.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:path/path.dart' as p;
 

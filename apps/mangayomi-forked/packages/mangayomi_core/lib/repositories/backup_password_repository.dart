@@ -1,7 +1,7 @@
 import 'package:isar_community/isar.dart';
 import 'package:mangayomi/main.dart';
-import 'package:mangayomi/models/backup_password_fallback.dart';
-import 'package:mangayomi/repositories/db_write_queue.dart';
+import 'package:mangayomi_core/models/backup_password_fallback.dart';
+import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 class BackupPasswordRepository {
   Future<BackupPasswordFallback?> findPlaintextFallback() =>

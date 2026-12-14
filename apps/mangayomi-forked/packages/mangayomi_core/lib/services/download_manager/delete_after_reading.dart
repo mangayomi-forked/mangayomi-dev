@@ -1,5 +1,5 @@
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/utils/extensions/chapter_extensions.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
 
 /// The chapter whose download goes once [current] is read: the one [slot]
 /// chapters before it in [readingOrder], 0 being [current] itself. Keeping a

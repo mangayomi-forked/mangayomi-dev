@@ -190,7 +190,7 @@ bool isExtensionFailure(Object error, {String? source, String? stack}) {
   final text = error.toString();
   final stackText = stack ?? '';
   return source == 'updateMangaDetail' ||
-      stackText.contains('package:mangayomi/eval/') ||
+      stackText.contains('package:mangayomi_core/eval/') ||
       stackText.contains('package:d4rt/') ||
       stackText.contains('package:flutter_qjs/') ||
       // d4rt, the Dart interpreter

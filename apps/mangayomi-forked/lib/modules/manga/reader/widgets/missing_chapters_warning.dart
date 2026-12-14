@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/models/chapter.dart';
+import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi/modules/manga/reader/mixins/chapter_controller_mixin.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/utils/chapter_gaps.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/utils/chapter_gaps.dart';
 
 /// Before [reader] goes on to [next]: when that skips chapter numbers no
 /// chapter of the series carries, says which, and whether to go on anyway.

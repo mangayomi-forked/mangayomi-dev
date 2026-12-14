@@ -1,11 +1,11 @@
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/history.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/repositories/history_repository.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/utils/extensions/manga_extensions.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/history.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/repositories/history_repository.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 
 /// Shared navigation and history logic used by [ReaderController],
 /// [NovelReaderController], and [AnimeStreamController].

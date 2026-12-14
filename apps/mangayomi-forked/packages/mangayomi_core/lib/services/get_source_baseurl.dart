@@ -1,5 +1,5 @@
-import 'package:mangayomi/eval/lib.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/eval/lib.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

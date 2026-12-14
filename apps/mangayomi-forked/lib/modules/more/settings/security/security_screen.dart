@@ -7,10 +7,10 @@ import 'package:mangayomi/modules/more/settings/security/providers/app_lock_dela
 import 'package:mangayomi/modules/more/settings/security/providers/hide_notification_content_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/secure_screen_provider.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/secure_screen.dart';
-import 'package:mangayomi/utils/app_lock.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/secure_screen.dart';
+import 'package:mangayomi_core/utils/app_lock.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 class SecurityScreen extends ConsumerStatefulWidget {
   const SecurityScreen({super.key});

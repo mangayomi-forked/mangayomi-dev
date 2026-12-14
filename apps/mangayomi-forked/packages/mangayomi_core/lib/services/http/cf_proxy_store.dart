@@ -1,4 +1,4 @@
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 
 /// Accessor for the external Cloudflare-bypass proxy URL (FlareSolverr /
 /// Byparr), e.g. `http://localhost:8191/v1`.

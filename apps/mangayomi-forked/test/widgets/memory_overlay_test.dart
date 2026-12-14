@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangayomi/modules/widgets/memory_overlay.dart';
-import 'package:mangayomi/utils/memory_probe.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/memory_probe.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// The readout has to be legible from a sofa and has to say the thing that
 /// decides the question: whether the cache is spending its time full.

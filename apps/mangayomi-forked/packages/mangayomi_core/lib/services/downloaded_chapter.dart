@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:mangayomi/models/chapter.dart';
+import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/repositories/download_repository.dart';
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
-import 'package:mangayomi/utils/downloaded_page_file.dart';
-import 'package:mangayomi/utils/reg_exp_matcher.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/utils/downloaded_page_file.dart';
+import 'package:mangayomi_core/utils/reg_exp_matcher.dart';
 import 'package:path/path.dart' as p;
 
 /// Where a downloaded chapter's pages actually sit on disk.

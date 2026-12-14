@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/models/track_preference.dart';
-import 'package:mangayomi/utils/cached_network.dart';
+import 'package:mangayomi_core/models/track_preference.dart';
+import 'package:mangayomi_core/utils/cached_network.dart';
 
 /// The account behind a tracker, as a circle.
 ///

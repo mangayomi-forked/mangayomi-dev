@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/language.dart';
+import 'package:mangayomi_core/utils/language.dart';
 
 class ExtensionLangListTileWidget extends StatelessWidget {
   final String lang;

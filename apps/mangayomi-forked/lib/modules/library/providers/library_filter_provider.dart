@@ -1,8 +1,8 @@
-import 'package:mangayomi/models/settings.dart';
-import 'package:mangayomi/utils/extensions/manga_extensions.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/repositories/download_repository.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
+import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'library_filter_provider.g.dart';
 

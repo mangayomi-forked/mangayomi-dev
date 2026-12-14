@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/lnreader/js_cheerio.dart';
-import 'package:mangayomi/eval/lnreader/service.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/eval/lnreader/js_cheerio.dart';
+import 'package:mangayomi_core/eval/lnreader/service.dart';
+import 'package:mangayomi_core/models/source.dart';
 
 void main() {
   group('LNReader JsCheerio Optimizations', () {

@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/crash_report.dart';
-import 'package:mangayomi/services/crash_report_issue.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
+import 'package:mangayomi_core/services/crash_report_issue.dart';
 import 'package:path/path.dart' as p;
 
 void main() {
@@ -367,7 +367,7 @@ void main() {
         isExtensionFailure(
           'Bad state: no element',
           source: 'FlutterError',
-          stack: '#0 package:mangayomi/eval/javascript/service.dart:10',
+          stack: '#0 package:mangayomi_core/eval/javascript/service.dart:10',
         ),
         true,
       );

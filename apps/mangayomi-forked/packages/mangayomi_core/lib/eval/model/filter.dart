@@ -1,4 +1,4 @@
-import 'package:mangayomi/eval/http_response_extensions.dart';
+import 'package:mangayomi_core/eval/http_response_extensions.dart';
 
 class FilterList {
   List<dynamic> filters;

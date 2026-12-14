@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/background_work/background_work.dart';
+import 'package:mangayomi_core/services/background_work/background_work.dart';
 
 void main() {
   test('one kind of work: the title names it, the text counts it', () {

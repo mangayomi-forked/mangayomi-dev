@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/eval/javascript/js_errors.dart';
+import 'package:mangayomi_core/eval/javascript/js_errors.dart';
 
 /// #873 reported "Video list is empty" on sources that worked on 0.8.0, and
 /// occasionally `ReferenceError: 'extention' is not defined` instead.

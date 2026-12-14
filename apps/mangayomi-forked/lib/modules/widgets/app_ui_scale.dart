@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// Normalizes the TV UI to a fixed reference width so it looks the same on every
 /// television regardless of the density the device reports (OEMs set that wildly

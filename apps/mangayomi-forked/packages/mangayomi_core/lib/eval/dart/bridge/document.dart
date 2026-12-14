@@ -1,6 +1,6 @@
 import 'package:d4rt/d4rt.dart';
 import 'package:html/dom.dart';
-import 'package:mangayomi/eval/model/document.dart';
+import 'package:mangayomi_core/eval/model/document.dart';
 
 class MDocumentBridge {
   final documentBridgedClass = BridgedClass(

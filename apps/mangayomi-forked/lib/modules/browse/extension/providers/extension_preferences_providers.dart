@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:mangayomi/eval/model/source_preference.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/repositories/source_preference_repository.dart';
-import 'package:mangayomi/repositories/source_repository.dart';
-import 'package:mangayomi/services/get_source_preference.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/repositories/source_preference_repository.dart';
+import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi_core/services/get_source_preference.dart';
 
-import 'package:mangayomi/eval/aidoku/aidoku_ext_dart.dart' as aidoku;
+import 'package:mangayomi_core/eval/aidoku/aidoku_ext_dart.dart' as aidoku;
 
 void setPreferenceSetting(SourcePreference sourcePreference, Source source) {
   final sourcePref = sourcePreferenceRepository.findByKey(

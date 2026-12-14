@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/library_updater.dart';
+import 'package:mangayomi_core/services/library_updater.dart';
 
 void main() {
   const hour = Duration.millisecondsPerHour;

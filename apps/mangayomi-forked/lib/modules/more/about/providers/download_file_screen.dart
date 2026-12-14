@@ -8,12 +8,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/utils/app_version.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/app_version.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'package:mangayomi/services/external_browser.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
 
 /// The ABI name an APK file name carries, for the process that is running.
 /// Preferred over the device's full list because a split APK is installed for

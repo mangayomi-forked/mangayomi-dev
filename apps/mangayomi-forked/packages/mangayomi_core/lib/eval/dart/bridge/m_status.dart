@@ -1,5 +1,5 @@
 import 'package:d4rt/d4rt.dart';
-import 'package:mangayomi/models/manga.dart';
+import 'package:mangayomi_core/models/manga.dart';
 
 class MStatusBridge {
   final statusDefinition = BridgedEnumDefinition<Status>(

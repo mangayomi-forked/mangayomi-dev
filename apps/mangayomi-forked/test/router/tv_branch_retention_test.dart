@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// Measured on a Fire TV: every branch left mounted holds roughly 14 MB of GPU
 /// surfaces. Three tabs took Graphics from 27 MB to 69 MB on a box with about

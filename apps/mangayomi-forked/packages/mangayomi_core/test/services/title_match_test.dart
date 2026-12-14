@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/discovery/title_match.dart';
+import 'package:mangayomi_core/services/discovery/title_match.dart';
 
 /// A library title comes from whichever source it was added from, and those
 /// disagree with a metadata database about punctuation, romanisation and how

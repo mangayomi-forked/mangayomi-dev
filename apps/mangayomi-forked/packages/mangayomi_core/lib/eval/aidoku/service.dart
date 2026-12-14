@@ -4,19 +4,19 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/eval/aidoku/aidoku_ext_dart.dart' as aidoku;
-import 'package:mangayomi/eval/interface.dart';
-import 'package:mangayomi/eval/model/filter.dart' as m_filter;
-import 'package:mangayomi/eval/model/m_chapter.dart';
-import 'package:mangayomi/eval/model/m_manga.dart';
-import 'package:mangayomi/eval/model/m_pages.dart';
-import 'package:mangayomi/eval/model/source_preference.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/page.dart';
-import 'package:mangayomi/models/source.dart';
-import 'package:mangayomi/models/video.dart';
-import 'package:mangayomi/repositories/source_preference_repository.dart';
-import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi_core/eval/aidoku/aidoku_ext_dart.dart' as aidoku;
+import 'package:mangayomi_core/eval/interface.dart';
+import 'package:mangayomi_core/eval/model/filter.dart' as m_filter;
+import 'package:mangayomi_core/eval/model/m_chapter.dart';
+import 'package:mangayomi_core/eval/model/m_manga.dart';
+import 'package:mangayomi_core/eval/model/m_pages.dart';
+import 'package:mangayomi_core/eval/model/source_preference.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/page.dart';
+import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/models/video.dart';
+import 'package:mangayomi_core/repositories/source_preference_repository.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi/src/rust/api/aidoku_wasm.dart' as rust;
 
 class AidokuExtensionService implements ExtensionService {
