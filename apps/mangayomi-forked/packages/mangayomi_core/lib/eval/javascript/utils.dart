@@ -6,7 +6,7 @@ import 'package:flutter_qjs/flutter_qjs.dart';
 import 'package:mangayomi_core/eval/javascript/js_common.dart';
 import 'package:flutter_qjs/quickjs/ffi.dart';
 import 'package:http/http.dart' as http;
-import 'package:mangayomi/src/rust/api/epub.dart';
+import 'package:mangayomi_core/src/rust/api/epub.dart';
 import 'package:path/path.dart' as p;
 import 'package:http_interceptor/http/intercepted_client.dart';
 import 'package:js_packer/js_packer.dart';

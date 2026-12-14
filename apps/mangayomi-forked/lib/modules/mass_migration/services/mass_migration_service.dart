@@ -7,7 +7,7 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/mass_migration/models/mass_migration_models.dart';
 import 'package:mangayomi/modules/manga/detail/providers/isar_providers.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/history_repository.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';

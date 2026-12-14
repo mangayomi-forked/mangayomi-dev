@@ -1,9 +1,9 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/l10n/generated/app_localizations.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/settings.dart';
-import 'package:mangayomi/modules/library/providers/file_scanner.dart';
+import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/more/settings/downloads/providers/auto_download_provider.dart';
 import 'package:mangayomi/modules/more/settings/downloads/providers/downloads_state_provider.dart';

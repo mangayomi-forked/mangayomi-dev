@@ -13,7 +13,7 @@ import 'package:mangayomi_core/services/http/rhttp/src/model/settings.dart';
 import 'package:mangayomi_core/services/download_manager/download_retry.dart';
 import 'package:mangayomi_core/services/download_manager/m3u8/models/download.dart';
 import 'package:mangayomi_core/services/download_manager/m3u8/models/ts_info.dart';
-import 'package:mangayomi/src/rust/frb_generated.dart';
+import 'package:mangayomi_core/src/rust/frb_generated.dart';
 import 'package:mangayomi_core/utils/downloaded_page_file.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:path/path.dart' as path;

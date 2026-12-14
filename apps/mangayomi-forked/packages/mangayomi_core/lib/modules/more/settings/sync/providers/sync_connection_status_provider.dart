@@ -1,4 +1,4 @@
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

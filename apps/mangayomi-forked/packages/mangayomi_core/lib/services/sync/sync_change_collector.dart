@@ -13,7 +13,7 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/update.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/repositories/category_repository.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/history_repository.dart';

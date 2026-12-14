@@ -14,15 +14,15 @@ import 'package:flutter_web_auth_2/flutter_web_auth_2.dart';
 import 'package:mangayomi_core/services/background_work/background_work.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi/modules/more/settings/appearance/providers/blend_level_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/appearance/providers/flex_scheme_color_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/appearance/providers/floating_navigation_bar_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/appearance/providers/pure_black_dark_mode_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_progress_provider.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/appearance/providers/blend_level_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/appearance/providers/flex_scheme_color_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/appearance/providers/floating_navigation_bar_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/appearance/providers/pure_black_dark_mode_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/security/providers/security_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_progress_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/services/sync/sync_api_client.dart';
@@ -31,7 +31,7 @@ import 'package:mangayomi_core/services/sync/sync_entity_applier.dart';
 import 'package:mangayomi_core/utils/client_id.dart';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:mangayomi/l10n/generated/app_localizations.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 part 'sync_server.g.dart';
 
 /// Matches the server's SYNC.maxRowsPerEntity. A changed-row batch larger

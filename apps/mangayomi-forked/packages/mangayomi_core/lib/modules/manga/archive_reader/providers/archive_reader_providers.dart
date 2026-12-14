@@ -2,8 +2,8 @@ import 'dart:io';
 
 import 'package:archive/archive_io.dart';
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/modules/manga/archive_reader/models/models.dart';
-import 'package:mangayomi/src/rust/api/rar.dart';
+import 'package:mangayomi_core/modules/manga/archive_reader/models/models.dart';
+import 'package:mangayomi_core/src/rust/api/rar.dart';
 import 'package:mangayomi_core/utils/downloaded_page_file.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

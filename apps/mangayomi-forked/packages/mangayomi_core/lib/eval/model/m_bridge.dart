@@ -24,7 +24,7 @@ import 'package:mangayomi_core/services/anime_extractors/sibnet_extractor.dart';
 import 'package:mangayomi_core/services/anime_extractors/streamlare_extractor.dart';
 import 'package:mangayomi_core/services/anime_extractors/streamtape_extractor.dart';
 import 'package:mangayomi_core/models/video.dart';
-import 'package:mangayomi/modules/widgets/toast_notification_content.dart';
+import 'package:mangayomi_core/modules/widgets/toast_notification_content.dart';
 import 'package:mangayomi_core/services/anime_extractors/streamwish_extractor.dart';
 import 'package:mangayomi_core/services/anime_extractors/vidbom_extractor.dart';
 import 'package:mangayomi_core/services/anime_extractors/voe_extractor.dart';

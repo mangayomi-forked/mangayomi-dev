@@ -17,7 +17,7 @@ import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/models/video.dart';
 import 'package:mangayomi_core/repositories/source_preference_repository.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
-import 'package:mangayomi/src/rust/api/aidoku_wasm.dart' as rust;
+import 'package:mangayomi_core/src/rust/api/aidoku_wasm.dart' as rust;
 
 class AidokuExtensionService implements ExtensionService {
   @override

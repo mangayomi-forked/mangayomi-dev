@@ -15,7 +15,7 @@ import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 import 'package:mangayomi/modules/manga/detail/manga_detail_view.dart';
 import 'package:mangayomi/modules/manga/detail/providers/state_providers.dart';
-import 'package:mangayomi/modules/more/providers/incognito_mode_state_provider.dart';
+import 'package:mangayomi_core/modules/more/providers/incognito_mode_state_provider.dart';
 import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
 
 enum _DuplicateLibraryAction { addAnyway, migrate }

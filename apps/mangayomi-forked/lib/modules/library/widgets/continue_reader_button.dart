@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/repositories/history_repository.dart';
-import 'package:mangayomi/modules/more/providers/incognito_mode_state_provider.dart';
+import 'package:mangayomi_core/modules/more/providers/incognito_mode_state_provider.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/extensions/chapter_extensions.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';

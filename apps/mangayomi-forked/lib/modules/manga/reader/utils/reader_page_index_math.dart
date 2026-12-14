@@ -1,4 +1,4 @@
-import 'package:mangayomi/modules/manga/reader/u_chap_data_preload.dart';
+import 'package:mangayomi_core/modules/manga/reader/u_chap_data_preload.dart';
 
 /// Represents a single on-screen spread in double-page mode.
 /// [firstIndex] is the primary page's index in the `pages` array.

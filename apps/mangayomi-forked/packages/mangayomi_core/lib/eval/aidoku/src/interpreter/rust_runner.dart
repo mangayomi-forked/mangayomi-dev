@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
-import 'package:mangayomi/src/rust/aidoku_wasm/host_js.dart' as rust_js;
-import 'package:mangayomi/src/rust/api/aidoku_wasm.dart' as rust;
+import 'package:mangayomi_core/src/rust/aidoku_wasm/host_js.dart' as rust_js;
+import 'package:mangayomi_core/src/rust/api/aidoku_wasm.dart' as rust;
 
 import '../../aidoku_ext_dart.dart';
 import 'js_manager.dart';

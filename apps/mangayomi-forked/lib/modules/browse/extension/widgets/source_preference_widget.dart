@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/eval/model/source_preference.dart';
 import 'package:mangayomi_core/models/source.dart';
-import 'package:mangayomi/modules/browse/extension/providers/extension_preferences_providers.dart';
+import 'package:mangayomi_core/modules/browse/extension/providers/extension_preferences_providers.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_filter_list_tile_widget.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';

@@ -7,7 +7,7 @@ import 'package:mangayomi_core/models/changed.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/history.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/repositories/db_write_queue.dart';
 
 class HistoryRepository {

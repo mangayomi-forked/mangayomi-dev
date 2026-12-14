@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:mangayomi_core/models/download.dart';
-import 'package:mangayomi/modules/manga/download/providers/download_gate.dart';
+import 'package:mangayomi_core/modules/manga/download/providers/download_gate.dart';
 import 'package:mangayomi_core/repositories/download_repository.dart';
 import 'package:mangayomi_core/services/background_work/background_work.dart';
 

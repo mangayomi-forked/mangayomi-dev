@@ -2,7 +2,7 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_preference.dart';
 import 'package:mangayomi_core/models/track_search.dart';
-import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';

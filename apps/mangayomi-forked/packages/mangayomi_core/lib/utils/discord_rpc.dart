@@ -2,8 +2,8 @@ import 'package:flutter_discord_rpc_fork/flutter_discord_rpc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi/modules/more/providers/incognito_mode_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/general/providers/general_state_provider.dart';
+import 'package:mangayomi_core/modules/more/providers/incognito_mode_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/general/providers/general_state_provider.dart';
 
 class DiscordRPC {
   /// Id of the Discord Application

@@ -12,7 +12,7 @@ import 'package:mangayomi/modules/library/providers/library_filter_provider.dart
 import 'package:mangayomi/modules/library/providers/library_state_provider.dart';
 import 'package:mangayomi/modules/main_view/providers/tv_mode_provider.dart';
 import 'package:mangayomi/modules/more/categories/providers/isar_providers.dart';
-import 'package:mangayomi/modules/more/providers/downloaded_only_state_provider.dart';
+import 'package:mangayomi_core/modules/more/providers/downloaded_only_state_provider.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';

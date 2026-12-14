@@ -19,7 +19,7 @@ import 'row_pan.dart';
 import 'ffi_image_decoder.dart';
 import 'subsampling_image_painter.dart';
 import 'tiling_engine.dart';
-import '../../u_chap_data_preload.dart';
+import 'package:mangayomi_core/modules/manga/reader/u_chap_data_preload.dart';
 import '../../utils/reader_motion.dart';
 
 // ─── Load State ───────────────────────────────────────────────────────────────

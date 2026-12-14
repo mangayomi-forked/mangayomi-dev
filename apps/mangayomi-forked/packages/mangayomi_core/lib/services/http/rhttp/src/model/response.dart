@@ -1,7 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:mangayomi_core/services/http/rhttp/src/model/request.dart';
-import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust;
+import 'package:mangayomi_core/src/rust/api/rhttp/http.dart' as rust;
 
 sealed class HttpResponse {
   final HttpRequest request;

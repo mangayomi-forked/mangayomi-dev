@@ -6,8 +6,8 @@ import 'package:mangayomi_core/services/http/rhttp/src/model/request.dart';
 import 'package:mangayomi_core/services/http/rhttp/src/model/response.dart';
 import 'package:mangayomi_core/services/http/rhttp/src/model/settings.dart';
 import 'package:mangayomi_core/services/http/rhttp/src/request.dart';
-import 'package:mangayomi/src/rust/api/rhttp/client.dart' as rust_client;
-import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust;
+import 'package:mangayomi_core/src/rust/api/rhttp/client.dart' as rust_client;
+import 'package:mangayomi_core/src/rust/api/rhttp/http.dart' as rust;
 
 /// An HTTP client that is used to make requests.
 /// Creating this is an expensive operation, so it is recommended to reuse it.

@@ -9,7 +9,7 @@ import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
-import 'package:mangayomi/ffi/torrent_server_ffi.dart' as libmtorrentserver_ffi;
+import 'package:mangayomi_core/ffi/torrent_server_ffi.dart' as libmtorrentserver_ffi;
 import 'package:mangayomi_core/utils/platform_utils.dart';
 
 String _buildQueryString(Map<String, List<String>> parameters) {

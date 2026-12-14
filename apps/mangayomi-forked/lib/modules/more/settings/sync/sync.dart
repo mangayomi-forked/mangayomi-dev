@@ -5,9 +5,9 @@ import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 import 'package:mangayomi/modules/more/settings/appearance/appearance_screen.dart'
     show SettingsSection;
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_connection_status_provider.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_progress_provider.dart';
-import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_connection_status_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_progress_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';

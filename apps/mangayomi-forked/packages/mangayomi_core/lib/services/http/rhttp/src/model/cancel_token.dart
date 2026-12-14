@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust;
-import 'package:mangayomi/src/rust/lib.dart' as rust_lib;
+import 'package:mangayomi_core/src/rust/api/rhttp/http.dart' as rust;
+import 'package:mangayomi_core/src/rust/lib.dart' as rust_lib;
 
 /// A token that can be used to cancel an HTTP request.
 /// This token must be passed to the request method.

@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:mangayomi_core/services/http/rhttp/src/model/request.dart';
-import 'package:mangayomi/src/rust/api/rhttp/error.dart' as rust;
-import 'package:mangayomi/src/rust/api/rhttp/http.dart' as rust_http;
+import 'package:mangayomi_core/src/rust/api/rhttp/error.dart' as rust;
+import 'package:mangayomi_core/src/rust/api/rhttp/http.dart' as rust_http;
 
 /// The base class for all exceptions thrown by the `rhttp` library
 /// or by interceptors.

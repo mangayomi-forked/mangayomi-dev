@@ -3,7 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:mangayomi_core/models/chapter.dart';
-import 'package:mangayomi/modules/manga/reader/utils/decoded_image_budget.dart';
+import 'package:mangayomi_core/modules/manga/reader/utils/decoded_image_budget.dart';
 import 'package:mangayomi_core/models/page.dart';
 import 'package:mangayomi_core/services/get_chapter_pages.dart';
 

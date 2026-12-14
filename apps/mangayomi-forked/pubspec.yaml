@@ -164,11 +164,11 @@ flutter:
   config:
     enable-swift-package-manager: false
   uses-material-design: true
-  # On, because the build's own l10n target requires it and regenerates the
-  # committed output. That output still names the deprecated
-  # flutter_localizations delegates, so the app builds its delegate list itself
-  # (see main.dart) and the folder is excluded from analysis.
-  generate: true
+  # Off: the translations live in the core package now, with their own l10n.yaml.
+  # Generation from this root would write a second copy into
+  # .dart_tool/flutter_gen that names the deprecated flutter_localizations
+  # delegates. The committed output is regenerated from the package instead.
+  generate: false
 
   assets:
     - assets/

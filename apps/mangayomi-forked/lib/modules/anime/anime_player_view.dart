@@ -48,11 +48,11 @@ import 'package:mangayomi/modules/anime/widgets/mobile_player_controls_layout.da
 import 'package:mangayomi/modules/anime/widgets/subtitle_view.dart';
 import 'package:mangayomi/modules/anime/widgets/unified_settings_sheet.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
-import 'package:mangayomi/modules/more/settings/player/providers/player_audio_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/player/providers/player_decoder_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/player/providers/player_persistence_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/player/providers/player_audio_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/player/providers/player_decoder_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/player/providers/player_persistence_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
-import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/player/providers/player_state_provider.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';

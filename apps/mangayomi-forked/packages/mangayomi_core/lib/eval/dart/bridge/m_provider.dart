@@ -8,7 +8,7 @@ import 'package:http/http.dart' as http;
 import 'package:mangayomi_core/eval/model/filter.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/eval/model/m_provider.dart';
-import 'package:mangayomi/modules/browse/extension/providers/extension_preferences_providers.dart';
+import 'package:mangayomi_core/modules/browse/extension/providers/extension_preferences_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:mangayomi_core/utils/log/log.dart';

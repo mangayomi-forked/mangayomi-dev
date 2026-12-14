@@ -3,7 +3,7 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi/modules/manga/detail/chapter_bulk_actions.dart';
 import 'package:mangayomi/modules/manga/detail/providers/per_manga_tri_state_filter.dart';
-import 'package:mangayomi/modules/manga/download/providers/download_provider.dart';
+import 'package:mangayomi_core/modules/manga/download/providers/download_provider.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/download_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';

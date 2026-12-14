@@ -11,8 +11,8 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:mangayomi_core/models/track_search.dart';
-import 'package:mangayomi/modules/more/settings/track/myanimelist/model.dart';
-import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
+import 'package:mangayomi_core/modules/more/settings/track/myanimelist/model.dart';
+import 'package:mangayomi_core/modules/more/settings/track/providers/track_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/localized_message.dart';
 import 'package:mangayomi_core/services/discovery/service_availability.dart';

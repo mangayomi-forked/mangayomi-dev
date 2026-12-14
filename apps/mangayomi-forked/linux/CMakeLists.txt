@@ -132,10 +132,10 @@ install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/bundle/lib/libmtorrentserver.so" DEST
   COMPONENT Runtime)
 
 add_library(subsampling_scale_image_view SHARED
-  "${CMAKE_CURRENT_SOURCE_DIR}/../lib/ffi/image_decoder.cpp"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../packages/mangayomi_core/lib/ffi/image_decoder.cpp"
 )
 apply_standard_settings(subsampling_scale_image_view)
-target_include_directories(subsampling_scale_image_view PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../lib/ffi")
+target_include_directories(subsampling_scale_image_view PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../packages/mangayomi_core/lib/ffi")
 
 # Link dl library for runtime dynamic loading (dlopen)
 target_link_libraries(subsampling_scale_image_view PRIVATE ${CMAKE_DL_LIBS})

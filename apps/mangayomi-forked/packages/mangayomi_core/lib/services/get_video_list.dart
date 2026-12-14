@@ -5,9 +5,9 @@ import 'package:mangayomi_core/repositories/download_repository.dart';
 
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/video.dart';
-import 'package:mangayomi/modules/library/providers/file_scanner.dart';
-import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/modules/more/settings/player/providers/player_state_provider.dart';
+import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
+import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/modules/more/settings/player/providers/player_state_provider.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/services/downloaded_chapter.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';

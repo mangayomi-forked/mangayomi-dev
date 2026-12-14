@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/l10n/generated/app_localizations_en.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations_en.dart';
 
 void main() {
   test('uses the singular episode label only for one episode', () {

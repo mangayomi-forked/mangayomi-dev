@@ -1,4 +1,4 @@
-import 'package:mangayomi/l10n/generated/app_localizations.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/manga.dart';
 
 extension ItemTypeLocalization on ItemType {

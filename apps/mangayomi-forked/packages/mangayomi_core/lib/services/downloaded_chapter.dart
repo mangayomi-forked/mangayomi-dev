@@ -1,7 +1,7 @@
 import 'dart:io';
 
 import 'package:mangayomi_core/models/chapter.dart';
-import 'package:mangayomi/modules/library/providers/file_scanner.dart';
+import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/repositories/download_repository.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';

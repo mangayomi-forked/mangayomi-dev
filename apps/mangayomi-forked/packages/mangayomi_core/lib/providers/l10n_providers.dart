@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:mangayomi/l10n/generated/app_localizations.dart';
+import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 part 'l10n_providers.g.dart';
 
 @riverpod

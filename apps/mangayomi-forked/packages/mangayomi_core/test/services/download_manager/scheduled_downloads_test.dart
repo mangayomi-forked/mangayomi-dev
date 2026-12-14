@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/modules/manga/download/providers/download_gate.dart';
+import 'package:mangayomi_core/modules/manga/download/providers/download_gate.dart';
 
 void main() {
   test('scheduled downloads notify as they come and go', () {
