@@ -15,7 +15,11 @@ push to it.
   `lib/services/` outside work, `lib/repositories/` storage, `lib/eval/`
   extensions, `lib/providers/` shared state, `lib/utils/` and `lib/l10n/`
   strings, and the native bridge under `lib/ffi/` and `lib/src/rust/`. Flutter,
-  Riverpod, Isar.
+  Riverpod, Isar. It is a submodule of its own repository
+  (`mangayomi-core-package`, branch `main`): clone with
+  `git clone --recurse-submodules`, and commit a change there first, then the
+  pointer here. The app depends on it by path, never by a published version, so
+  the two halves are edited and tested together.
 - `lib/` is the interface half: the screens under `lib/modules/`, `main.dart`,
   `router`, and the platform folders. It depends on the package; the package
   never imports it, and a check enforces that.
