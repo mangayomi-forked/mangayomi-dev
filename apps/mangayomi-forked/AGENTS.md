@@ -20,8 +20,8 @@ push to it.
   `router`, and the platform folders. It depends on the package; the package
   never imports it, and a check enforces that.
 - Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
-  `hook/build.dart` compiles the image decoder, `packages/volume_controller` is
-  vendored.
+  `hook/build.dart` compiles the image decoder from `lib/native/image_decoder/`,
+  `packages/volume_controller` is vendored.
 - Generated code is committed and hand-edited, because the generators do not
   resolve against this Flutter. Stored models are read back by id: a new field
   takes the next id in declaration order, existing ids never move.
