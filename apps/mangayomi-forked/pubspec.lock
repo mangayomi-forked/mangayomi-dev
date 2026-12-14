@@ -1115,6 +1115,13 @@ packages:
       url: "https://github.com/mangayomi-forked/m_extension_server.git"
     source: git
     version: "0.1.2"
+  mangayomi_core:
+    dependency: "direct main"
+    description:
+      path: "packages/mangayomi_core"
+      relative: true
+    source: path
+    version: "0.1.0"
   marquee:
     dependency: "direct main"
     description:

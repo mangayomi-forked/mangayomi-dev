@@ -113,6 +113,8 @@ dependencies:
   cupertino_ui: ^1.0.2
   image: ^4.10.1
   flutter_foreground_task: ^9.2.2
+  mangayomi_core:
+    path: packages/mangayomi_core
 
 dependency_overrides:
   # The umbrella package still asks for the published platform implementations,
