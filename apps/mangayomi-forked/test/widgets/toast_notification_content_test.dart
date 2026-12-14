@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/modules/widgets/toast_notification_content.dart';
+import 'package:mangayomi_core/modules/widgets/toast_notification_content.dart';
 
 void main() {
   for (final width in <double>[320, 390, 430]) {

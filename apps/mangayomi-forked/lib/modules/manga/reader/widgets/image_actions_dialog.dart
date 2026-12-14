@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi_core/utils/manga_cover_actions.dart';
+import 'package:mangayomi/modules/widgets/manga_cover_actions.dart';
 import 'package:mangayomi_core/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi/modules/widgets/image_actions_sheet.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';

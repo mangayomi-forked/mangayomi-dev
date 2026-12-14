@@ -8,7 +8,7 @@ import 'package:mangayomi_core/services/fetch_item_sources.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/extension_update.dart';
 import 'package:mangayomi_core/services/fetch_sources_list.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/language.dart';

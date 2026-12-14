@@ -10,7 +10,7 @@ import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/manga/detail/manga_detail_main.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi/router/router.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/constant.dart';

@@ -41,7 +41,7 @@ import 'package:mangayomi/modules/anime/widgets/audio_section_widget.dart';
 import 'package:mangayomi/modules/anime/widgets/play_or_pause_button.dart';
 import 'package:mangayomi/modules/anime/widgets/player_settings_sections.dart';
 import 'package:mangayomi/modules/anime/widgets/subtitle_section_widget.dart';
-import 'package:mangayomi_core/utils/manga_cover_actions.dart';
+import 'package:mangayomi/modules/widgets/manga_cover_actions.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/btn_chapter_list_dialog.dart';
 import 'package:mangayomi/modules/anime/widgets/mobile.dart';
 import 'package:mangayomi/modules/anime/widgets/mobile_player_controls_layout.dart';

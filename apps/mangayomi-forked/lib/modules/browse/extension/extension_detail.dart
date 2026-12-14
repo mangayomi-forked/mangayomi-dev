@@ -14,7 +14,7 @@ import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/get_source_preference.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/language.dart';
 import 'package:url_launcher/url_launcher.dart';

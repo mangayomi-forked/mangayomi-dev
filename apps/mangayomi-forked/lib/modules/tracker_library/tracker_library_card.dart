@@ -5,7 +5,7 @@ import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi_core/models/track_search.dart';
 import 'package:mangayomi/modules/tracker_library/tracker_item_card.dart';
 import 'package:mangayomi/modules/widgets/bottom_text_widget.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 

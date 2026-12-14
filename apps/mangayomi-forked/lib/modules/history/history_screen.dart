@@ -14,7 +14,7 @@ import 'package:mangayomi_core/models/history.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi/modules/history/providers/isar_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/constant.dart';
 import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';

@@ -15,7 +15,7 @@ import 'package:mangayomi/router/router.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/services/get_popular.dart';
 import 'package:mangayomi_core/services/search.dart';
-import 'package:mangayomi_core/utils/cached_network.dart';
+import 'package:mangayomi/utils/cached_network.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/item_type_localization.dart';
 import 'package:mangayomi_core/utils/constant.dart';
