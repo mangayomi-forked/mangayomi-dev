@@ -1,22 +1,22 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/repositories/sync_preference_repository.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 import 'package:mangayomi/modules/more/settings/appearance/appearance_screen.dart'
     show SettingsSection;
 import 'package:mangayomi/modules/more/settings/sync/providers/sync_connection_status_provider.dart';
 import 'package:mangayomi/modules/more/settings/sync/providers/sync_progress_provider.dart';
 import 'package:mangayomi/modules/more/settings/sync/providers/sync_providers.dart';
-import 'package:mangayomi/utils/date.dart';
-import 'package:mangayomi/models/sync_preference.dart';
+import 'package:mangayomi_core/utils/date.dart';
+import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/services/sync_server.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/sync_server.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:mangayomi/services/external_browser.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
 
 class SyncScreen extends ConsumerWidget {

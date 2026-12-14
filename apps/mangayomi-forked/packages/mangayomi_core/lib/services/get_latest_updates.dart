@@ -1,9 +1,9 @@
-import 'package:mangayomi/eval/model/m_pages.dart';
-import 'package:mangayomi/models/source.dart';
+import 'package:mangayomi_core/eval/model/m_pages.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi/modules/more/settings/browse/providers/browse_state_provider.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/services/isolate_service.dart';
-import 'package:mangayomi/services/local_source_page.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/services/isolate_service.dart';
+import 'package:mangayomi_core/services/local_source_page.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'get_latest_updates.g.dart';
 

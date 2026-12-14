@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/utils/memory_probe.dart';
+import 'package:mangayomi_core/utils/memory_probe.dart';
 
 /// The probe itself, alive for the app's lifetime so a measurement survives
 /// navigating between screens, which is the whole point of taking one.

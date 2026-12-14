@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/http/m_client.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
 
 void main() {
   test('credentials are redacted whatever their casing', () {

@@ -1,4 +1,4 @@
-import 'package:mangayomi/models/settings.dart';
+import 'package:mangayomi_core/models/settings.dart';
 
 /// An ARGB colour as the `#AARRGGBB` string mpv's colour options take.
 String toMpvColor(int a, int r, int g, int b) {

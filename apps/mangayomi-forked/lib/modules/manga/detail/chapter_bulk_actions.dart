@@ -1,4 +1,4 @@
-import 'package:mangayomi/models/chapter.dart';
+import 'package:mangayomi_core/models/chapter.dart';
 
 /// Chooses one uniform state for the bulk read/unread action.
 ///

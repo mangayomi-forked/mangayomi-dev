@@ -3,11 +3,11 @@ import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/services/fetch_sources_list.dart';
-import 'package:mangayomi/services/http/m_client.dart';
-import 'package:mangayomi/utils/app_version.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/utils/app_version.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'check_for_update.g.dart';
 

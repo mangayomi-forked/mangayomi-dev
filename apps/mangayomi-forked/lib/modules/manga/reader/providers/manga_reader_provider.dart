@@ -1,6 +1,6 @@
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/repositories/chapter_repository.dart';
-import 'package:mangayomi/services/get_chapter_pages.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/repositories/chapter_repository.dart';
+import 'package:mangayomi_core/services/get_chapter_pages.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'manga_reader_provider.g.dart';
 

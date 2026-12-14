@@ -1,24 +1,24 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:bot_toast/bot_toast.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi/modules/manga/detail/providers/update_manga_detail_providers.dart';
 import 'package:mangayomi/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/security/providers/security_state_provider.dart';
-import 'package:mangayomi/providers/l10n_providers.dart';
-import 'package:mangayomi/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/repositories/category_repository.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/repositories/category_repository.dart';
 import 'package:mangayomi/modules/manga/download/providers/download_provider.dart';
-import 'package:mangayomi/repositories/chapter_repository.dart';
-import 'package:mangayomi/repositories/download_repository.dart';
-import 'package:mangayomi/repositories/manga_repository.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/services/background_work/background_work.dart';
-import 'package:mangayomi/services/library_update_rules.dart';
-import 'package:mangayomi/services/update_errors_provider.dart';
+import 'package:mangayomi_core/repositories/chapter_repository.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
+import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/background_work/background_work.dart';
+import 'package:mangayomi_core/services/library_update_rules.dart';
+import 'package:mangayomi_core/services/update_errors_provider.dart';
 
 /// Tracks whether a library update is running and lets the UI request its
 /// cancellation. The update loop checks [LibraryUpdateState.cancelRequested]

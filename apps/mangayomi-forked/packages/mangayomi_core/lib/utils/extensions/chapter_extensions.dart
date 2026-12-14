@@ -2,21 +2,21 @@ import 'dart:io';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi/repositories/download_repository.dart';
-import 'package:mangayomi/repositories/track_repository.dart';
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/manga.dart';
-import 'package:mangayomi/models/track.dart';
+import 'package:mangayomi_core/repositories/download_repository.dart';
+import 'package:mangayomi_core/repositories/track_repository.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/track.dart';
 import 'package:mangayomi/modules/manga/detail/providers/track_state_providers.dart';
 import 'package:mangayomi/modules/library/providers/file_scanner.dart';
 import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
-import 'package:mangayomi/utils/extensions/manga_extensions.dart';
+import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi/modules/more/settings/track/providers/track_providers.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/services/download_manager/download_isolate_pool.dart';
-import 'package:mangayomi/services/download_manager/m_downloader.dart';
-import 'package:mangayomi/utils/chapter_recognition.dart';
-import 'package:mangayomi/utils/extensions/string_extensions.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/services/download_manager/download_isolate_pool.dart';
+import 'package:mangayomi_core/services/download_manager/m_downloader.dart';
+import 'package:mangayomi_core/utils/chapter_recognition.dart';
+import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
 import 'package:path/path.dart' as p;
 
 extension ChapterExtension on Chapter {

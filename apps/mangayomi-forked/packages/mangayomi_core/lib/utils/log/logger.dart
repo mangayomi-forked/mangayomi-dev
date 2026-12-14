@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 

@@ -10,10 +10,10 @@ import 'package:extended_image_library/src/platform.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http_client_helper/http_client_helper.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/services/http/m_client.dart';
-import 'package:mangayomi/utils/avif.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/http/m_client.dart';
+import 'package:mangayomi_core/utils/avif.dart';
 import 'package:path/path.dart';
 import 'package:extended_image_library/src/network/extended_network_image_provider.dart'
     as image_provider;

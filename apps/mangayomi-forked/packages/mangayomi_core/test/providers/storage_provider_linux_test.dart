@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/providers/storage_provider.dart';
+import 'package:mangayomi_core/providers/storage_provider.dart';
 
 void main() {
   test('Linux documents fallback preserves the home directory location', () {

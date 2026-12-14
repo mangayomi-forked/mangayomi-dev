@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mangayomi/utils/memory_probe.dart';
-import 'package:mangayomi/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/memory_probe.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// A live readout of what the app is holding, for measuring on the device
 /// rather than guessing from a desktop.

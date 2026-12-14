@@ -1,10 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:mangayomi/core/navigation/app_navigator.dart';
-import 'package:mangayomi/eval/model/m_bridge.dart';
-import 'package:mangayomi/repositories/settings_repository.dart';
-import 'package:mangayomi/services/crash_report.dart';
-import 'package:mangayomi/utils/localized_message.dart';
-import 'package:mangayomi/utils/log/logger.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
+import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
+import 'package:mangayomi_core/utils/localized_message.dart';
+import 'package:mangayomi_core/utils/log/logger.dart';
 
 /// Keeps a caught error where it can be found later: in [CrashReports], which
 /// is always on, and in the verbose log when "Enable logs" is turned on.

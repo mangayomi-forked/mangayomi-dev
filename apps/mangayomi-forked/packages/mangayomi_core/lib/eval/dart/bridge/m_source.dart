@@ -1,5 +1,5 @@
 import 'package:d4rt/d4rt.dart';
-import 'package:mangayomi/eval/model/m_source.dart';
+import 'package:mangayomi_core/eval/model/m_source.dart';
 
 class MSourceBridge {
   final mSourceBridgedClass = BridgedClass(

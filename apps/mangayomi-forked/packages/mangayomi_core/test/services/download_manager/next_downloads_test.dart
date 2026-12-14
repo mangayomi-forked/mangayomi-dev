@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/models/chapter.dart';
-import 'package:mangayomi/models/download.dart';
-import 'package:mangayomi/services/download_manager/next_downloads.dart';
+import 'package:mangayomi_core/models/chapter.dart';
+import 'package:mangayomi_core/models/download.dart';
+import 'package:mangayomi_core/services/download_manager/next_downloads.dart';
 
 void main() {
   List<Chapter> episodes({int watched = 0}) => List.generate(

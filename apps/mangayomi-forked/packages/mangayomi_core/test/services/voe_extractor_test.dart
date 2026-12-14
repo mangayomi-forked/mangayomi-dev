@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:mangayomi/services/anime_extractors/voe_extractor.dart';
+import 'package:mangayomi_core/services/anime_extractors/voe_extractor.dart';
 
 void main() {
   test('extracts videos from the current encoded VOE payload', () async {

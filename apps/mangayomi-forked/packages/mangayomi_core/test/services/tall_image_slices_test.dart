@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/reader/tall_image_slices.dart';
+import 'package:mangayomi_core/services/reader/tall_image_slices.dart';
 
 void main() {
   test('an image shorter than the minimum comes back whole', () {

@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mangayomi/services/crash_native.dart';
-import 'package:mangayomi/services/crash_report.dart';
+import 'package:mangayomi_core/services/crash_native.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
 import 'package:path/path.dart' as p;
 
 /// A native crash is written by a signal handler in the run that died, and

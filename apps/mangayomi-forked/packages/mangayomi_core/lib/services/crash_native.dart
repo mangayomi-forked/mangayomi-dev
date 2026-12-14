@@ -2,7 +2,7 @@ import 'dart:ffi';
 import 'dart:io';
 
 import 'package:ffi/ffi.dart';
-import 'package:mangayomi/services/crash_report.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
 import 'package:path/path.dart' as p;
 
 /// The crashes Dart cannot see.
