@@ -38,10 +38,8 @@ jobs:
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
-      # The interface half may import the package, never the reverse. The
-      # script fails the run when an import crosses that boundary.
-      - name: Check package boundary
-        run: sh packages/mangayomi_core/tool/check_boundary.sh
+      # The interface half may import the package, never the reverse. That
+      # boundary is checked in the package's own CI, where the script lives.
 
   test:
     name: Test
@@ -66,43 +64,8 @@ jobs:
       - name: Run tests
         run: flutter test
 
-  # The package is a package of its own: the app's analysis_options.yaml
-  # excludes it and the app's tests do not reach its test/ folder, so nothing
-  # above checks its code. Both run from inside the package, where its own
-  # analysis_options.yaml applies -- analyzing from the root would skip it.
-  package:
-    name: Package
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      # The app's pub get does not leave a package config inside the package
-      # folder, so the package resolves on its own here.
-      - name: Install dependencies
-        working-directory: packages/mangayomi_core
-        run: flutter pub get
-
-      # Same thresholds as the app's analyze step: errors fail the run, infos
-      # and warnings only print.
-      - name: Analyze package
-        working-directory: packages/mangayomi_core
-        run: flutter analyze --no-fatal-infos --no-fatal-warnings
-
-      # These tests open a real Isar database and download its native core on
-      # first use, exactly like the app's tests. The C++ image decoder is built
-      # by the app root's hook/build.dart and is not built here; no package
-      # test decodes an image.
-      - name: Run package tests
-        working-directory: packages/mangayomi_core
-        run: flutter test
+  # The package is a repository of its own and carries its own CI; nothing
+  # about it is built or tested from this workflow.
 
 # The per-platform debug builds are disabled: they duplicate what the release
 # workflow does, cost six runner platforms per push, and this fork only ships
