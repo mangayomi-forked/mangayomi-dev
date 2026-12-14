@@ -169,7 +169,7 @@ jobs:
   build-ios-ipa:
     needs: version
     if: needs.version.outputs.skip != 'true'
-    runs-on: macos-15
+    runs-on: macos-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
