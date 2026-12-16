@@ -11,6 +11,7 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi/modules/library/providers/library_state_provider.dart';
+import 'package:mangayomi/modules/browse/widgets/source_code_error_banner.dart';
 import 'package:mangayomi/modules/manga/home/providers/genre_request_provider.dart';
 import 'package:mangayomi/modules/manga/home/providers/state_provider.dart';
 import 'package:mangayomi/modules/manga/home/widget/filter_widget.dart';
@@ -725,259 +726,286 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
           ),
         ),
       ),
-      body: _getManga!.isLoading
-          // Fetching a source page is the app's longest routine wait. Lay out
-          // the grid the covers will land in rather than a centred spinner;
-          // the list mode has no fixed cell shape to stand in for, so it keeps
-          // the spinner.
-          ? (displayType == DisplayType.list
-                ? const ProgressCenter()
-                : Consumer(
-                    builder: (context, ref, child) => CoverGridSkeleton(
-                      gridSize: ref.watch(
-                        libraryGridSizeStateProvider(itemType: source.itemType),
-                      ),
-                      childAspectRatio:
-                          displayType == DisplayType.comfortableGrid
-                          ? 0.642
-                          : 0.69,
-                    ),
-                  ))
-          : _getManga!.when(
-              data: (data) {
-                if (_hasNextPage) {
-                  if (!data!.hasNextPage) {
-                    if (mounted) {
-                      setState(() {
-                        _hasNextPage = false;
-                      });
-                    }
-                  }
-                }
-                if (_mangaList.isEmpty && data!.list.isNotEmpty) {
-                  _mangaList.addAll(data.list);
-                }
-                Widget buildProgressIndicator() {
-                  return !(data!.list.isNotEmpty &&
-                          (data.hasNextPage || _hasNextPage))
-                      ? Container()
-                      : _isLoading
-                      ? const Center(
-                          child: SizedBox(
-                            height: 100,
-                            width: 200,
-                            child: Center(child: CircularProgressIndicator()),
-                          ),
-                        )
-                      : Padding(
-                          padding: const EdgeInsets.all(4),
-                          child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(5),
+      body: Column(
+        children: [
+          SourceCodeErrorBanner(source: source),
+          Expanded(
+            child: _getManga!.isLoading
+                // Fetching a source page is the app's longest routine wait. Lay out
+                // the grid the covers will land in rather than a centred spinner;
+                // the list mode has no fixed cell shape to stand in for, so it keeps
+                // the spinner.
+                ? (displayType == DisplayType.list
+                      ? const ProgressCenter()
+                      : Consumer(
+                          builder: (context, ref, child) => CoverGridSkeleton(
+                            gridSize: ref.watch(
+                              libraryGridSizeStateProvider(
+                                itemType: source.itemType,
                               ),
                             ),
-                            onPressed: () {
-                              if (!_getManga!.isLoading) {
-                                if (mounted) {
-                                  setState(() {
-                                    _isLoading = true;
-                                  });
-                                }
-                                _loadMore().then((value) {
-                                  if (mounted && value != null) {
-                                    setState(() {
-                                      _mangaList.addAll(value.list);
-                                      _isLoading = false;
-                                    });
-                                  }
-                                });
-                              }
-                            },
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  l10n.load_more,
-                                  style: const TextStyle(
-                                    overflow: TextOverflow.ellipsis,
+                            childAspectRatio:
+                                displayType == DisplayType.comfortableGrid
+                                ? 0.642
+                                : 0.69,
+                          ),
+                        ))
+                : _getManga!.when(
+                    data: (data) {
+                      if (_hasNextPage) {
+                        if (!data!.hasNextPage) {
+                          if (mounted) {
+                            setState(() {
+                              _hasNextPage = false;
+                            });
+                          }
+                        }
+                      }
+                      if (_mangaList.isEmpty && data!.list.isNotEmpty) {
+                        _mangaList.addAll(data.list);
+                      }
+                      Widget buildProgressIndicator() {
+                        return !(data!.list.isNotEmpty &&
+                                (data.hasNextPage || _hasNextPage))
+                            ? Container()
+                            : _isLoading
+                            ? const Center(
+                                child: SizedBox(
+                                  height: 100,
+                                  width: 200,
+                                  child: Center(
+                                    child: CircularProgressIndicator(),
                                   ),
-                                  maxLines: 2,
                                 ),
-                                const Icon(Icons.arrow_forward_outlined),
-                              ],
-                            ),
-                          ),
-                        );
-                }
-
-                if (data!.list.isEmpty) {
-                  return Center(child: Text(l10n.no_result));
-                }
-                _length = source.isFullData!
-                    ? _fullDataLength
-                    : _mangaList.length;
-                _length = (_mangaList.length < _length
-                    ? _mangaList.length
-                    : _length);
-                final isComfortableGrid =
-                    displayType == DisplayType.comfortableGrid;
-                return Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Column(
-                    children: [
-                      Flexible(
-                        child: displayType == DisplayType.list
-                            ? SuperListViewWidget(
-                                controller: _scrollController,
-                                itemCount: _length + 1,
-                                itemBuilder: (context, index) {
-                                  if (index == _length) {
-                                    return buildProgressIndicator();
-                                  }
-                                  return MangaHomeImageCardListTile(
-                                    itemType: source.itemType,
-                                    manga: _mangaList[index],
-                                    source: source,
-                                    libraryManga:
-                                        _libraryIndex[_mangaList[index].name],
-                                  );
-                                },
                               )
-                            : Consumer(
-                                builder: (context, ref, child) {
-                                  final gridSize = ref.watch(
-                                    libraryGridSizeStateProvider(
-                                      itemType: source.itemType,
+                            : Padding(
+                                padding: const EdgeInsets.all(4),
+                                child: ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(5),
                                     ),
-                                  );
-
-                                  return GridViewWidget(
-                                    gridSize: gridSize,
-                                    controller: _scrollController,
-                                    itemCount: _length + 1,
-                                    childAspectRatio: isComfortableGrid
-                                        ? 0.642
-                                        : 0.69,
-                                    itemBuilder: (context, index) {
-                                      if (index == _length) {
-                                        return buildProgressIndicator();
+                                  ),
+                                  onPressed: () {
+                                    if (!_getManga!.isLoading) {
+                                      if (mounted) {
+                                        setState(() {
+                                          _isLoading = true;
+                                        });
                                       }
-                                      return MangaHomeImageCard(
-                                        autofocus:
-                                            isTv && index == 0 && !_isSearch,
-                                        itemType: source.itemType,
-                                        manga: _mangaList[index],
-                                        source: source,
-                                        isComfortableGrid: isComfortableGrid,
-                                        libraryManga:
-                                            _libraryIndex[_mangaList[index]
-                                                .name],
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-              error: (error, stackTrace) => Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(15),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Column(
+                                      _loadMore().then((value) {
+                                        if (mounted && value != null) {
+                                          setState(() {
+                                            _mangaList.addAll(value.list);
+                                            _isLoading = false;
+                                          });
+                                        }
+                                      });
+                                    }
+                                  },
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        l10n.load_more,
+                                        style: const TextStyle(
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                        maxLines: 2,
+                                      ),
+                                      const Icon(Icons.arrow_forward_outlined),
+                                    ],
+                                  ),
+                                ),
+                              );
+                      }
+
+                      if (data!.list.isEmpty) {
+                        return Center(child: Text(l10n.no_result));
+                      }
+                      _length = source.isFullData!
+                          ? _fullDataLength
+                          : _mangaList.length;
+                      _length = (_mangaList.length < _length
+                          ? _mangaList.length
+                          : _length);
+                      final isComfortableGrid =
+                          displayType == DisplayType.comfortableGrid;
+                      return Padding(
+                        padding: const EdgeInsets.only(top: 10),
+                        child: Column(
                           children: [
-                            IconButton(
-                              onPressed: () {
-                                if (_selectedIndex == 2 &&
-                                        (_isSearch && _query.isNotEmpty) ||
-                                    _isFiltering) {
-                                  ref.invalidate(
-                                    searchProvider(
-                                      source: source,
-                                      query: _query,
-                                      page: 1,
-                                      filterList: filters,
+                            Flexible(
+                              child: displayType == DisplayType.list
+                                  ? SuperListViewWidget(
+                                      controller: _scrollController,
+                                      itemCount: _length + 1,
+                                      itemBuilder: (context, index) {
+                                        if (index == _length) {
+                                          return buildProgressIndicator();
+                                        }
+                                        return MangaHomeImageCardListTile(
+                                          itemType: source.itemType,
+                                          manga: _mangaList[index],
+                                          source: source,
+                                          libraryManga:
+                                              _libraryIndex[_mangaList[index]
+                                                  .name],
+                                        );
+                                      },
+                                    )
+                                  : Consumer(
+                                      builder: (context, ref, child) {
+                                        final gridSize = ref.watch(
+                                          libraryGridSizeStateProvider(
+                                            itemType: source.itemType,
+                                          ),
+                                        );
+
+                                        return GridViewWidget(
+                                          gridSize: gridSize,
+                                          controller: _scrollController,
+                                          itemCount: _length + 1,
+                                          childAspectRatio: isComfortableGrid
+                                              ? 0.642
+                                              : 0.69,
+                                          itemBuilder: (context, index) {
+                                            if (index == _length) {
+                                              return buildProgressIndicator();
+                                            }
+                                            return MangaHomeImageCard(
+                                              autofocus:
+                                                  isTv &&
+                                                  index == 0 &&
+                                                  !_isSearch,
+                                              itemType: source.itemType,
+                                              manga: _mangaList[index],
+                                              source: source,
+                                              isComfortableGrid:
+                                                  isComfortableGrid,
+                                              libraryManga:
+                                                  _libraryIndex[_mangaList[index]
+                                                      .name],
+                                            );
+                                          },
+                                        );
+                                      },
                                     ),
-                                  );
-                                } else if (_selectedIndex == 1 &&
-                                    !_isSearch &&
-                                    _query.isEmpty) {
-                                  ref.invalidate(
-                                    getLatestUpdatesProvider(
-                                      source: source,
-                                      page: 1,
-                                    ),
-                                  );
-                                } else if (_selectedIndex == 0 &&
-                                    !_isSearch &&
-                                    _query.isEmpty) {
-                                  ref.invalidate(
-                                    getPopularProvider(source: source, page: 1),
-                                  );
-                                }
-                              },
-                              icon: const Icon(Icons.refresh),
                             ),
-                            Text(l10n.refresh),
                           ],
                         ),
-                        const SizedBox(width: 20),
-                        Column(
-                          children: [
-                            IconButton(
-                              onPressed: () async {
-                                final baseUrl = ref.watch(
-                                  sourceBaseUrlProvider(source: source),
-                                );
-                                Map<String, dynamic> data = {
-                                  'url': baseUrl,
-                                  'sourceId': source.id.toString(),
-                                  'title': '',
-                                  "hasCloudFlare":
-                                      source.hasCloudflare ?? false,
-                                };
-                                context.push("/mangawebview", extra: data);
-                              },
-                              icon: Icon(
-                                Icons.public,
-                                size: 22,
-                                color: context.secondaryColor,
+                      );
+                    },
+                    error: (error, stackTrace) => Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.all(15),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Column(
+                                children: [
+                                  IconButton(
+                                    onPressed: () {
+                                      if (_selectedIndex == 2 &&
+                                              (_isSearch &&
+                                                  _query.isNotEmpty) ||
+                                          _isFiltering) {
+                                        ref.invalidate(
+                                          searchProvider(
+                                            source: source,
+                                            query: _query,
+                                            page: 1,
+                                            filterList: filters,
+                                          ),
+                                        );
+                                      } else if (_selectedIndex == 1 &&
+                                          !_isSearch &&
+                                          _query.isEmpty) {
+                                        ref.invalidate(
+                                          getLatestUpdatesProvider(
+                                            source: source,
+                                            page: 1,
+                                          ),
+                                        );
+                                      } else if (_selectedIndex == 0 &&
+                                          !_isSearch &&
+                                          _query.isEmpty) {
+                                        ref.invalidate(
+                                          getPopularProvider(
+                                            source: source,
+                                            page: 1,
+                                          ),
+                                        );
+                                      }
+                                    },
+                                    icon: const Icon(Icons.refresh),
+                                  ),
+                                  Text(l10n.refresh),
+                                ],
                               ),
-                            ),
-                            Text(context.l10n.webview),
-                          ],
+                              const SizedBox(width: 20),
+                              Column(
+                                children: [
+                                  IconButton(
+                                    onPressed: () async {
+                                      final baseUrl = ref.watch(
+                                        sourceBaseUrlProvider(source: source),
+                                      );
+                                      Map<String, dynamic> data = {
+                                        'url': baseUrl,
+                                        'sourceId': source.id.toString(),
+                                        'title': '',
+                                        "hasCloudFlare":
+                                            source.hasCloudflare ?? false,
+                                      };
+                                      context.push(
+                                        "/mangawebview",
+                                        extra: data,
+                                      );
+                                    },
+                                    icon: Icon(
+                                      Icons.public,
+                                      size: 22,
+                                      color: context.secondaryColor,
+                                    ),
+                                  ),
+                                  Text(context.l10n.webview),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        // This screen keeps its own recovery actions above (refresh
+                        // with the right provider, and a webview for Cloudflare), so
+                        // only the cause is demoted here to match ErrorState.
+                        Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            error.toString(),
+                            textAlign: TextAlign.center,
+                            maxLines: 4,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall
+                                ?.copyWith(
+                                  color: context.textColor.withValues(
+                                    alpha: 0.7,
+                                  ),
+                                ),
+                          ),
                         ),
                       ],
                     ),
+                    loading: () =>
+                        const Center(child: CircularProgressIndicator()),
                   ),
-                  // This screen keeps its own recovery actions above (refresh
-                  // with the right provider, and a webview for Cloudflare), so
-                  // only the cause is demoted here to match ErrorState.
-                  Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Text(
-                      error.toString(),
-                      textAlign: TextAlign.center,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: context.textColor.withValues(alpha: 0.7),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              loading: () => const Center(child: CircularProgressIndicator()),
-            ),
+          ),
+        ],
+      ),
     );
   }
 }
