@@ -1,8 +1,9 @@
 name: Release Notes Forked
 
 # The changelog is written once a release exists, so the matching release-only
-# repository updates its own release message from it. This workflow only
-# validates the target and dispatches that repository's release-notes workflow.
+# repository syncs CHANGELOG.md into itself and updates its own release message
+# from it. This workflow only validates the target and dispatches that
+# repository's release-notes workflow.
 
 on:
   push:

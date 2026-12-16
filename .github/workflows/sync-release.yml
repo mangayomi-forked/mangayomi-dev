@@ -1,0 +1,67 @@
+name: Sync Release Repositories
+
+# Manual helper: syncs the app and core files from this commit into one or both
+# release-only repositories without building or creating a release. It only
+# dispatches each target repository's sync.yml workflow.
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Release repository to sync
+        required: true
+        type: choice
+        options:
+          - both
+          - mangayomi-forked
+          - mangayomi-forked-shiori
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+      SOURCE_SHA: ${{ github.sha }}
+      TARGET_INPUT: ${{ inputs.target }}
+    steps:
+      - name: Dispatch sync workflows
+        run: |
+          set -euo pipefail
+          case "$TARGET_INPUT" in
+            both)
+              repos=("mangayomi-forked/mangayomi-forked" "mangayomi-forked/mangayomi-forked-shiori")
+              ;;
+            mangayomi-forked)
+              repos=("mangayomi-forked/mangayomi-forked")
+              ;;
+            mangayomi-forked-shiori)
+              repos=("mangayomi-forked/mangayomi-forked-shiori")
+              ;;
+            *)
+              echo "error: unknown target '$TARGET_INPUT'; expected both, mangayomi-forked, or mangayomi-forked-shiori" >&2
+              exit 1
+              ;;
+          esac
+          for repo in "${repos[@]}"; do
+            repo_json="$(gh api "repos/$repo")" || {
+              echo "error: cannot access target repository $repo" >&2
+              exit 1
+            }
+            default_branch="$(printf '%s' "$repo_json" | jq -r '.default_branch // empty')"
+            if [ -z "$default_branch" ]; then
+              echo "error: target repository $repo has no default branch" >&2
+              exit 1
+            fi
+            gh workflow run sync.yml \
+              --repo "$repo" \
+              --ref "$default_branch" \
+              -f source_sha="$SOURCE_SHA"
+            echo "dispatched sync.yml on $repo@$default_branch for $SOURCE_SHA"
+          done
