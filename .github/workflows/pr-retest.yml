@@ -1,0 +1,285 @@
+name: PR Maintainer Retest
+
+on:
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: Pull request number to retest on the latest main
+        required: true
+        type: string
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ (github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/retest'))) && format('pr-gate-{0}', github.event.issue.number || inputs.pr_number) || format('pr-gate-ignore-{0}-{1}', github.event.issue.number, github.event.comment.id) }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    name: prepare retest
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'issue_comment' && github.event.issue.pull_request && startsWith(github.event.comment.body, '/retest')) }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+      statuses: write
+      checks: write
+    outputs:
+      authorized: ${{ steps.prep.outputs.authorized }}
+      pr_number: ${{ steps.prep.outputs.pr_number }}
+      head_sha: ${{ steps.prep.outputs.head_sha }}
+      main_sha: ${{ steps.prep.outputs.main_sha }}
+      class: ${{ steps.prep.outputs.class }}
+      apps: ${{ steps.prep.outputs.apps }}
+      touch_forked: ${{ steps.prep.outputs.touch_forked }}
+      touch_shiori: ${{ steps.prep.outputs.touch_shiori }}
+      out_of_date: ${{ steps.prep.outputs.out_of_date }}
+      extra_files_json: ${{ steps.prep.outputs.extra_files_json }}
+      workflows_touched: ${{ steps.prep.outputs.workflows_touched }}
+      warnings_json: ${{ steps.prep.outputs.warnings_json }}
+    steps:
+      - name: Checkout main for git comparisons (no PR code)
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve retest request and latest bot classification
+        id: prep
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          INPUT_PR: ${{ inputs.pr_number }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          COMMENT_USER_TYPE: ${{ github.event.comment.user.type }}
+          COMMENT_USER: ${{ github.event.comment.user.login }}
+          COMMENT_ASSOC: ${{ github.event.comment.author_association }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          set_gate_failure() {
+            local sha="$1" desc="$2"
+            desc="${desc:0:140}"
+            if gh api "repos/$REPO/statuses/$sha" -X POST \
+                -f state=failure -f context=merge-gate -f description="$desc" -f target_url="$TARGET_URL" >/dev/null 2>&1; then
+              return 0
+            fi
+            local id
+            id=$(gh api "repos/$REPO/commits/$sha/check-runs?check_name=merge-gate&filter=latest" --jq '.check_runs[0].id // empty' 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              gh api "repos/$REPO/check-runs/$id" -X PATCH -f status=completed -f conclusion=failure -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+            else
+              gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$sha" -f status=completed -f conclusion=failure -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+            fi
+          }
+
+          deny() {
+            echo "authorized=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          }
+
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            if [ "$COMMENT_USER_TYPE" = "Bot" ] || [ "$COMMENT_USER" = "github-actions[bot]" ]; then
+              deny
+            fi
+            body_trim=$(printf '%s' "$COMMENT_BODY" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')
+            case "$body_trim" in
+              /retest|/retest[[:space:]]*) ;;
+              *) deny ;;
+            esac
+            allowed=false
+            case "$COMMENT_ASSOC" in
+              OWNER|MEMBER|COLLABORATOR) allowed=true ;;
+            esac
+            if [ "$allowed" != "true" ]; then
+              perm=$(gh api "repos/$REPO/collaborators/$COMMENT_USER/permission" --jq '.permission // empty' 2>/dev/null || true)
+              if [ "$perm" = "admin" ] || [ "$perm" = "write" ]; then
+                allowed=true
+              fi
+            fi
+            if [ "$allowed" != "true" ]; then
+              deny
+            fi
+          else
+            pr_number="$INPUT_PR"
+          fi
+
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            pr_number="$ISSUE_NUMBER"
+          fi
+          case "$pr_number" in
+            ''|*[!0-9]*)
+              echo "::error::Invalid pull request number"
+              exit 1
+              ;;
+          esac
+
+          read -r pr_state pr_head_api < <(gh api "repos/$REPO/pulls/$pr_number" --jq '[.state, .head.sha] | @tsv' | tr '\t' ' ')
+          if [ "$pr_state" != "open" ]; then
+            echo "::error::Pull request #$pr_number is not open"
+            exit 1
+          fi
+
+          git fetch --no-tags origin "refs/pull/${pr_number}/head:refs/remotes/pr/head"
+          git fetch --no-tags origin "refs/heads/main:refs/remotes/origin/main"
+          head_sha=$(git rev-parse refs/remotes/pr/head)
+          main_sha=$(git rev-parse refs/remotes/origin/main)
+          if [ "$head_sha" != "$pr_head_api" ]; then
+            echo "::error::Pull request head changed during setup"
+            exit 1
+          fi
+
+          if git merge-base --is-ancestor "$main_sha" "$head_sha"; then
+            out_of_date=false
+          else
+            out_of_date=true
+          fi
+
+          marker_body=$(gh api --paginate "repos/$REPO/issues/$pr_number/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | awk '/<!-- mangayomi-pr-bot:v1:/{line=$0} END{print line}')
+          payload=$(printf '%s\n' "$marker_body" | sed -n 's/.*<!-- mangayomi-pr-bot:v1:\(.*\) -->.*/\1/p')
+          if [ -z "$payload" ] || ! printf '%s' "$payload" | jq -e . >/dev/null 2>&1; then
+            set_gate_failure "$head_sha" "no previous bot result; push a commit first"
+            echo "::error::No previous bot classification found for PR #$pr_number"
+            exit 1
+          fi
+
+          marker_head=$(printf '%s' "$payload" | jq -r '.head // empty')
+          if [ "$marker_head" != "$head_sha" ]; then
+            set_gate_failure "$head_sha" "bot result is for another commit; rerun PR check"
+            echo "::error::Latest bot result is for $marker_head, PR head is $head_sha"
+            exit 1
+          fi
+
+          pr_class=$(printf '%s' "$payload" | jq -r '.class // empty')
+          case "$pr_class" in
+            core|ui|other) ;;
+            *)
+              set_gate_failure "$head_sha" "unknown previous bot classification; push a commit first"
+              echo "::error::Unknown bot classification: $pr_class"
+              exit 1
+              ;;
+          esac
+
+          apps_csv=$(printf '%s' "$payload" | jq -r '(.apps // []) | join(",")')
+          touch_forked=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-forked")) != null')
+          touch_shiori=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-forked-shiori")) != null')
+          warnings_json=$(printf '%s' "$payload" | jq -c '.warnings // []')
+          extra_json=$(printf '%s' "$payload" | jq -c '.extra_paths // []')
+          workflows_touched=$(printf '%s' "$payload" | jq -r '(.workflows_touched // false)')
+
+          if [ "$pr_class" = "ui" ] && [ "$touch_forked" != "true" ] && [ "$touch_shiori" != "true" ]; then
+            set_gate_failure "$head_sha" "previous bot result has no touched app; push a commit first"
+            echo "::error::UI bot result has no touched apps"
+            exit 1
+          fi
+
+          {
+            echo "authorized=true"
+            echo "pr_number=$pr_number"
+            echo "head_sha=$head_sha"
+            echo "main_sha=$main_sha"
+            echo "class=$pr_class"
+            echo "apps=$apps_csv"
+            echo "touch_forked=$touch_forked"
+            echo "touch_shiori=$touch_shiori"
+            echo "out_of_date=$out_of_date"
+            printf 'extra_files_json=%s\n' "$extra_json"
+            echo "workflows_touched=$workflows_touched"
+            printf 'warnings_json=%s\n' "$warnings_json"
+          } >> "$GITHUB_OUTPUT"
+
+  gate-pending:
+    name: mark merge-gate pending
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      checks: write
+    steps:
+      - name: Set pending merge-gate status
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ needs.prepare.outputs.head_sha }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          desc="maintainer retest running"
+          if gh api "repos/$REPO/statuses/$HEAD_SHA" -X POST \
+              -f state=pending -f context=merge-gate -f description="$desc" -f target_url="$TARGET_URL" >/dev/null 2>&1; then
+            exit 0
+          fi
+          id=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=merge-gate&filter=latest" --jq '.check_runs[0].id // empty' 2>/dev/null || true)
+          if [ -n "$id" ]; then
+            gh api "repos/$REPO/check-runs/$id" -X PATCH -f status=in_progress -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+          else
+            gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$HEAD_SHA" -f status=in_progress -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+          fi
+
+  core:
+    name: core CI
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'core' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-core.yml
+    with:
+      base_ref: ${{ needs.prepare.outputs.main_sha }}
+      merge_ref: refs/pull/${{ needs.prepare.outputs.pr_number }}/head
+
+  forked:
+    name: forked CI
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'ui' && needs.prepare.outputs.touch_forked == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-forked.yml
+    with:
+      base_ref: ${{ needs.prepare.outputs.main_sha }}
+      merge_ref: refs/pull/${{ needs.prepare.outputs.pr_number }}/head
+
+  shiori:
+    name: shiori CI
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'ui' && needs.prepare.outputs.touch_shiori == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-shiori.yml
+    with:
+      base_ref: ${{ needs.prepare.outputs.main_sha }}
+      merge_ref: refs/pull/${{ needs.prepare.outputs.pr_number }}/head
+
+  merge-check:
+    name: merge check
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'other' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.main_sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify PR merges cleanly
+        shell: bash
+        env:
+          PR_NUMBER: ${{ needs.prepare.outputs.pr_number }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge --no-ff --no-edit FETCH_HEAD
+
