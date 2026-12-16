@@ -3,13 +3,19 @@
 <!-- What the change does and why. Link the issue it fixes, if any. -->
 <!-- A single PR may change apps and packages/mangayomi-core together. -->
 
+## This PR touches
+
+- [ ] `apps/mangayomi-forked/`
+- [ ] `apps/mangayomi-forked-shiori/`
+- [ ] `packages/mangayomi-core/`
+
 ## How it was tested
 
 <!-- Tests added or run for the touched projects, and the devices or platforms tried. -->
 
-## Interface changes
+## UI changes
 
-<!-- Delete this section if the change does not touch the interface. -->
+<!-- Delete this section if the change does not touch either app's interface. -->
 
 Screenshots, before and after, in light and dark:
 
@@ -17,7 +23,7 @@ Screenshots, before and after, in light and dark:
 | --- | --- |
 |  |  |
 
-Checked against [Shiori](../apps/mangayomi-forked-shiori/docs/design/DESIGN.md):
+For `mangayomi-forked-shiori` interface changes, checked against the [Shiori design](apps/mangayomi-forked-shiori/docs/design/DESIGN.md):
 
 - [ ] Built from a Shiori component where one exists (§ 6), not a raw Material widget.
 - [ ] Colours, type, spacing, radii and motion read from the tokens; any literal carries a `// shiori: <reason>`.

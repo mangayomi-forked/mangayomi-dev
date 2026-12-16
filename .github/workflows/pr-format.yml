@@ -1,0 +1,109 @@
+name: PR Format Check
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, ready_for_review]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+concurrency:
+  group: pr-format-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check PR format
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check PR body format
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+
+          LABEL="nonstandard-pr-format"
+          MARKER='<!-- mangayomi-pr-format-bot:v1 -->'
+
+          gh api "repos/$REPO/pulls/$PR_NUMBER" > pr.json
+
+          state=$(jq -r '.state // empty' pr.json)
+          if [ "$state" != "open" ]; then
+            echo "PR #$PR_NUMBER is '$state', not open; nothing to do."
+            exit 0
+          fi
+
+          jq -r '.body // ""' pr.json | tr -d '\r' > body.txt
+
+          comment_ids() {
+            gh api --paginate --slurp "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" \
+              | jq -r --arg marker "$MARKER" \
+                '.[][] | select(.user.login == "github-actions[bot]" and (.body | contains($marker))) | .id'
+          }
+
+          if grep -Eq '^##[[:space:]]+What this changes[[:space:]]*$' body.txt; then
+            echo "PR #$PR_NUMBER follows the pull request template."
+
+            gh api -X DELETE "repos/$REPO/issues/$PR_NUMBER/labels/$LABEL" >/dev/null 2>&1 || true
+            echo "Removed label '$LABEL' if it was present."
+
+            ids_output=$(comment_ids)
+            while IFS= read -r comment_id; do
+              [ -n "$comment_id" ] || continue
+              gh api -X DELETE "repos/$REPO/issues/comments/$comment_id" >/dev/null
+              echo "Deleted format reminder comment $comment_id."
+            done <<< "$ids_output"
+
+            exit 0
+          fi
+
+          echo "PR #$PR_NUMBER does not follow the pull request template."
+
+          if ! gh api --paginate --slurp "repos/$REPO/labels?per_page=100" \
+            | jq -e --arg label "$LABEL" '.[][] | select(.name == $label)' >/dev/null; then
+            gh api -X POST "repos/$REPO/labels" \
+              -f "name=$LABEL" \
+              -f "color=eab308" \
+              -f "description=PR does not follow the pull request template" >/dev/null
+            echo "Created label '$LABEL'."
+          fi
+
+          gh api -X POST "repos/$REPO/issues/$PR_NUMBER/labels" \
+            -f "labels[]=$LABEL" >/dev/null
+          echo "Added label '$LABEL' to PR #$PR_NUMBER."
+
+          {
+            printf 'This PR does not follow the pull request template. Add a `## What this changes` section and describe the change and why.\n'
+            printf '\n'
+            printf 'See [.github/pull_request_template.md](https://github.com/%s/blob/main/.github/pull_request_template.md).\n' "$REPO"
+            printf '\n'
+            printf '%s\n' "$MARKER"
+          } > comment.txt
+
+          jq -n --rawfile body comment.txt '{body: $body}' > payload.json
+
+          ids_output=$(comment_ids)
+          if [ -z "$ids_output" ]; then
+            gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" \
+              --input payload.json >/dev/null
+            echo "Posted format reminder comment."
+          else
+            first=""
+            while IFS= read -r comment_id; do
+              [ -n "$comment_id" ] || continue
+              if [ -z "$first" ]; then
+                first="$comment_id"
+                gh api -X PATCH "repos/$REPO/issues/comments/$first" \
+                  --input payload.json >/dev/null
+                echo "Updated format reminder comment $first."
+              else
+                gh api -X DELETE "repos/$REPO/issues/comments/$comment_id" >/dev/null
+                echo "Deleted duplicate format reminder comment $comment_id."
+              fi
+            done <<< "$ids_output"
+          fi

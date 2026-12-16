@@ -59,6 +59,22 @@ Warnings are posted for extra files (outside `apps/*/`, `packages/*/`, and
 - When a core PR passed with exactly one app failing, creates or appends to
   `[Keep-up forked]` or `[Keep-up Shiori]`.
 
+## PR Format Check (`pr-format.yml`)
+
+- Trigger: `pull_request_target` on `opened`, `edited`, `reopened`,
+  `ready_for_review`. It never checks out PR code and only calls the GitHub
+  API.
+- Reads the PR body with `jq` and treats it as standard when a line matches
+  `^##[[:space:]]+What this changes[[:space:]]*$`. Only that heading is
+  required; deleting the UI or Shiori sections, or leaving scope checkboxes
+  unticked, stays standard.
+- Nonstandard: creates the `nonstandard-pr-format` label if missing, adds it
+  to the PR, and posts a bot comment carrying the hidden marker
+  `<!-- mangayomi-pr-format-bot:v1 -->`. An existing marker comment from
+  `github-actions[bot]` is updated in place and duplicates are deleted.
+- Standard again: removes the label if present and deletes every bot comment
+  carrying the marker.
+
 ## Merge gate and ruleset
 
 - Repository ruleset requires the `merge-gate` status check, with no strict
@@ -75,8 +91,9 @@ Warnings are posted for extra files (outside `apps/*/`, `packages/*/`, and
 
 - Public repositories block `pull_request_target` by default.
 - The repository Actions policy `Allow PR automation triggers` allows
-  `pull_request_target` only for `.github/workflows/pr.yml` and
-  `.github/workflows/pr-keep-up.yml`.
+  `pull_request_target` only for `.github/workflows/pr.yml`,
+  `.github/workflows/pr-keep-up.yml`, and
+  `.github/workflows/pr-format.yml`.
 - Any new workflow using `pull_request_target` must be added to that policy.
 
 ## Bot comment marker
