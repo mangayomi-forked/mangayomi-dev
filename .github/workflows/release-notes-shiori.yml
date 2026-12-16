@@ -1,0 +1,73 @@
+name: Release Notes Shiori
+
+# The changelog is written once a release exists, so it is applied afterwards:
+# the newest `## Version X` section becomes the body of the newest release in
+# the release-only repository. A changelog that names a version with no
+# release yet fails this run immediately, because that means the section was
+# pushed before its release.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mangayomi-forked-shiori/CHANGELOG.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_REPO: mangayomi-forked/mangayomi-forked-shiori
+      CHANGELOG: apps/mangayomi-forked-shiori/CHANGELOG.md
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Apply the newest section to the newest release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^## Version ' "$CHANGELOG" | sed 's/^## Version //; s/+.*//' | tr -d '\r' | xargs || true)"
+          if [ -z "$version" ]; then
+            echo "error: $CHANGELOG has no '## Version X.Y.Z' section yet" >&2
+            exit 1
+          fi
+
+          body="$(mktemp)"
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$TARGET_REPO/releases?per_page=1")"
+          if [ "$code" != "200" ]; then
+            echo "error: release lookup for $TARGET_REPO returned HTTP $code" >&2
+            cat "$body" >&2 || true
+            exit 1
+          fi
+
+          if [ "$(jq 'length' "$body")" -eq 0 ]; then
+            echo "error: $TARGET_REPO has no release to attach $version to" >&2
+            exit 1
+          fi
+
+          tag="$(jq -r '.[0].tag_name // empty' "$body")"
+          if [ -z "$tag" ]; then
+            echo "error: newest release in $TARGET_REPO has no tag name" >&2
+            exit 1
+          fi
+
+          if [ "$tag" != "v$version" ]; then
+            echo "error: the changelog names $version but the newest release is $tag." >&2
+            echo "The section was pushed before its release exists; release it or fix the heading." >&2
+            exit 1
+          fi
+
+          awk -v want="$version" 'BEGIN{on=0} /^## /{on=($0=="## Version " want)} on' \
+            "$CHANGELOG" > notes.md
+          test -s notes.md
+
+          gh release edit "$tag" --repo "$TARGET_REPO" --notes-file notes.md
+          echo "release $tag updated from the $version section"

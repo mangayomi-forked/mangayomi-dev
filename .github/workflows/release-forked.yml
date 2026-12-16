@@ -1,0 +1,99 @@
+name: Release Forked
+
+# Starts the release-only repository's release workflow when the version in
+# the app pubspec changes. The release-only repository owns the build jobs;
+# this workflow only validates the version and dispatches it.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/mangayomi-forked/pubspec.yaml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-forked-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_REPO: mangayomi-forked/mangayomi-forked
+      APP_DIR: apps/mangayomi-forked
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^version:' "$APP_DIR/pubspec.yaml" | sed 's/^version: //; s/+.*//' | tr -d '\r' | xargs || true)"
+          if [ -z "$version" ]; then
+            echo "error: no version found in $APP_DIR/pubspec.yaml" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "version $version -> tag v$version"
+
+      - name: Preflight target repository
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo_json="$(gh api "repos/$TARGET_REPO")" || {
+            echo "error: cannot access target repository $TARGET_REPO" >&2
+            exit 1
+          }
+          default_branch="$(printf '%s' "$repo_json" | jq -r '.default_branch // empty')"
+          if [ -z "$default_branch" ]; then
+            echo "error: target repository $TARGET_REPO has no default branch" >&2
+            exit 1
+          fi
+          echo "DEFAULT_BRANCH=$default_branch" >> "$GITHUB_ENV"
+          echo "target $TARGET_REPO default branch $default_branch"
+
+      - name: Check existing release
+        id: release
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -euo pipefail
+          tag="$TAG"
+          body="$(mktemp)"
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$TARGET_REPO/releases/tags/$tag")"
+          case "$code" in
+            200)
+              echo "release $tag already exists in $TARGET_REPO; skipping"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              ;;
+            404)
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "error: release lookup for $tag returned HTTP $code" >&2
+              cat "$body" >&2 || true
+              exit 1
+              ;;
+          esac
+
+      - name: Dispatch release workflow
+        if: steps.release.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run release.yml \
+            --repo "$TARGET_REPO" \
+            --ref "$DEFAULT_BRANCH" \
+            -f source_sha="$GITHUB_SHA"
+          echo "dispatched release.yml on $TARGET_REPO@$DEFAULT_BRANCH for $GITHUB_SHA"
