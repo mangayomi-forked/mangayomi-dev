@@ -57,6 +57,21 @@ void main() {
     expect(await logFile().readAsString(), contains('before the switch'));
   });
 
+  test('keeps every line written in a tight loop', () async {
+    await AppLogger.init(enabled: true, directory: directory);
+    // Let the flush started by init get in flight, as it is in production
+    // when error handlers log.
+    await Future<void>.delayed(Duration.zero);
+    for (var i = 0; i < 200; i++) {
+      AppLogger.log('tight loop line $i');
+    }
+    await AppLogger.dispose();
+
+    final contents = await logFile().readAsString();
+    expect(contents, contains('tight loop line 0'));
+    expect(contents, contains('tight loop line 199'));
+  });
+
   test('keeps the errors the app already reports', () async {
     await AppLogger.init(enabled: true, directory: directory);
     recordError(
