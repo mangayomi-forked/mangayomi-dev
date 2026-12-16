@@ -197,7 +197,7 @@ jobs:
   forked:
     name: forked CI
     needs: [classify]
-    if: ${{ needs.classify.outputs.stale != 'true' && needs.classify.outputs.class == 'ui' && needs.classify.outputs.touch_forked == 'true' }}
+    if: ${{ needs.classify.outputs.stale != 'true' && (needs.classify.outputs.class == 'core' || needs.classify.outputs.touch_forked == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/ci-forked.yml
@@ -207,7 +207,7 @@ jobs:
   shiori:
     name: shiori CI
     needs: [classify]
-    if: ${{ needs.classify.outputs.stale != 'true' && needs.classify.outputs.class == 'ui' && needs.classify.outputs.touch_shiori == 'true' }}
+    if: ${{ needs.classify.outputs.stale != 'true' && (needs.classify.outputs.class == 'core' || needs.classify.outputs.touch_shiori == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/ci-shiori.yml
