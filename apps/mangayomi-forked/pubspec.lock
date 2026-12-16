@@ -1118,7 +1118,7 @@ packages:
   mangayomi_core:
     dependency: "direct main"
     description:
-      path: "packages/mangayomi_core"
+      path: "../../packages/mangayomi-core"
       relative: true
     source: path
     version: "1.0.0"
