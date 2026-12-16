@@ -1,8 +1,12 @@
 > 🔍 If you are looking for the app releases, check out [mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) or [mangayomi-forked-shiori](https://github.com/mangayomi-forked/mangayomi-forked-shiori).
 
+<p align="center">
+ <img width=180px height=180px src="./assets/icon.png"/>
+</p>
+
 # mangayomi-dev
 
-One development home for the Mangayomi apps and the core they share:
+One development home for the **2 Mangayomi apps** and the core they share:
 
 - `apps/mangayomi-forked/`: the fork on the framework it used before the
   Shiori rewrite.
