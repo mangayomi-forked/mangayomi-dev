@@ -8,6 +8,16 @@ on:
         required: false
         type: string
         default: ''
+      base_ref:
+        description: Base ref to check out before merging (optional)
+        required: false
+        type: string
+        default: ''
+      merge_ref:
+        description: Ref to merge into the checked out base (optional)
+        required: false
+        type: string
+        default: ''
   push:
     branches: [main]
     paths:
@@ -27,7 +37,39 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
-          ref: ${{ inputs.ref || github.sha }}
+          ref: ${{ inputs.base_ref || inputs.ref || github.sha }}
+          fetch-depth: ${{ inputs.merge_ref && 0 || 1 }}
+          persist-credentials: false
+
+      - name: Merge PR head onto base
+        if: ${{ inputs.merge_ref }}
+        shell: bash
+        env:
+          MERGE_REF: ${{ inputs.merge_ref }}
+        run: |
+          set -euo pipefail
+          summary_file="ci-summary-forked.txt"
+          if ! git fetch --no-tags origin "$MERGE_REF" > merge-fetch.log 2>&1; then
+            {
+              echo "FAIL"
+              echo "Failed stages: merge"
+              echo
+              echo "## merge"
+              echo "git fetch $MERGE_REF failed"
+              tail -n 10 merge-fetch.log
+            } > "$summary_file"
+            exit 1
+          fi
+          if ! git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge --no-ff --no-edit FETCH_HEAD > merge.log 2>&1; then
+            {
+              echo "FAIL"
+              echo "Failed stages: merge"
+              echo
+              echo "## merge"
+              tail -n 10 merge.log
+            } > "$summary_file"
+            exit 1
+          fi
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
