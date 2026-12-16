@@ -1,0 +1,216 @@
+name: PR Contribution Check
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-gate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  classify:
+    name: classify PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      stale: ${{ steps.classify.outputs.stale }}
+      class: ${{ steps.classify.outputs.class }}
+      apps: ${{ steps.classify.outputs.apps }}
+      touch_forked: ${{ steps.classify.outputs.touch_forked }}
+      touch_shiori: ${{ steps.classify.outputs.touch_shiori }}
+      head_sha: ${{ steps.classify.outputs.head_sha }}
+      main_sha: ${{ steps.classify.outputs.main_sha }}
+      up_to_date: ${{ steps.classify.outputs.up_to_date }}
+      extra_files_json: ${{ steps.classify.outputs.extra_files_json }}
+      workflows_touched: ${{ steps.classify.outputs.workflows_touched }}
+      warnings_json: ${{ steps.classify.outputs.warnings_json }}
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Classify effective PR diff
+        id: classify
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          EVENT_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          git fetch --no-tags origin "refs/pull/${PR_NUMBER}/head:refs/remotes/pr/head"
+          git fetch --no-tags origin "refs/heads/main:refs/remotes/origin/main"
+
+          head_sha=$(git rev-parse refs/remotes/pr/head)
+          main_sha=$(git rev-parse refs/remotes/origin/main)
+
+          if [ "$head_sha" != "$EVENT_HEAD" ]; then
+            echo "PR head advanced from $EVENT_HEAD to $head_sha; a newer run will report."
+            {
+              echo "stale=true"
+              echo "head_sha=$EVENT_HEAD"
+              echo "main_sha=$main_sha"
+              echo "class=other"
+              echo "apps="
+              echo "touch_forked=false"
+              echo "touch_shiori=false"
+              echo "up_to_date=false"
+              echo "extra_files_json=[]"
+              echo "workflows_touched=false"
+              echo "warnings_json=[]"
+            } >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          merge_base=$(git merge-base "$main_sha" "$head_sha")
+          mapfile -d '' -t changed < <(git diff -z --name-only --no-renames "$merge_base" "$head_sha")
+
+          core=false
+          forked=false
+          shiori=false
+          workflows=false
+          extra_files=()
+
+          for f in "${changed[@]}"; do
+            if [[ "$f" == packages/mangayomi-core/* ]]; then
+              core=true
+            fi
+            if [[ "$f" == apps/mangayomi-forked/* ]]; then
+              forked=true
+            fi
+            if [[ "$f" == apps/mangayomi-forked-shiori/* ]]; then
+              shiori=true
+            fi
+            if [[ "$f" == .github/workflows/* ]]; then
+              workflows=true
+            fi
+            if [[ ! "$f" =~ ^apps/[^/]+/ ]] && [[ ! "$f" =~ ^packages/[^/]+/ ]] && [[ "$f" != .github/workflows/* ]]; then
+              extra_files+=("$f")
+            fi
+          done
+
+          extra_sorted=()
+          if [ "${#extra_files[@]}" -gt 0 ]; then
+            mapfile -t extra_sorted < <(printf '%s\n' "${extra_files[@]}" | sed '/^$/d' | LC_ALL=C sort -u)
+          fi
+
+          if [ "${#extra_sorted[@]}" -gt 0 ]; then
+            extra_json=$(printf '%s\n' "${extra_sorted[@]}" | jq -R . | jq -sc .)
+          else
+            extra_json='[]'
+          fi
+
+          warnings_json=$(jq -cn --argjson extras "$extra_json" --argjson wf "$workflows" '
+            ([ $extras[] | "this commit touches \(.), needing a look." ]
+             + (if $wf then ["this change also touches github action file, needing human review"] else [] end))
+          ')
+
+          if $core; then
+            pr_class=core
+          elif $forked || $shiori; then
+            pr_class=ui
+          else
+            pr_class=other
+          fi
+
+          apps=()
+          if $forked; then
+            apps+=(mangayomi-forked)
+          fi
+          if $shiori; then
+            apps+=(mangayomi-forked-shiori)
+          fi
+          apps_csv=""
+          for app in "${apps[@]}"; do
+            if [ -n "$apps_csv" ]; then
+              apps_csv="${apps_csv},"
+            fi
+            apps_csv="${apps_csv}${app}"
+          done
+
+          if git merge-base --is-ancestor "$main_sha" "$head_sha"; then
+            up_to_date=true
+          else
+            up_to_date=false
+          fi
+
+          {
+            echo "stale=false"
+            echo "class=$pr_class"
+            echo "apps=$apps_csv"
+            echo "touch_forked=$forked"
+            echo "touch_shiori=$shiori"
+            echo "head_sha=$head_sha"
+            echo "main_sha=$main_sha"
+            echo "up_to_date=$up_to_date"
+            printf 'extra_files_json=%s\n' "$extra_json"
+            echo "workflows_touched=$workflows"
+            printf 'warnings_json=%s\n' "$warnings_json"
+          } >> "$GITHUB_OUTPUT"
+
+  gate-pending:
+    name: mark merge-gate pending
+    runs-on: ubuntu-latest
+    permissions:
+      statuses: write
+      checks: write
+    steps:
+      - name: Set pending merge-gate status
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          desc="PR checks running"
+          if gh api "repos/$REPO/statuses/$HEAD_SHA" -X POST \
+              -f state=pending -f context=merge-gate -f description="$desc" -f target_url="$TARGET_URL" >/dev/null 2>&1; then
+            exit 0
+          fi
+          id=$(gh api "repos/$REPO/commits/$HEAD_SHA/check-runs?check_name=merge-gate&filter=latest" --jq '.check_runs[0].id // empty' 2>/dev/null || true)
+          if [ -n "$id" ]; then
+            gh api "repos/$REPO/check-runs/$id" -X PATCH -f status=in_progress -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+          else
+            gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$HEAD_SHA" -f status=in_progress -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+          fi
+
+  core:
+    name: core CI
+    needs: [classify]
+    if: ${{ needs.classify.outputs.stale != 'true' && needs.classify.outputs.class == 'core' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-core.yml
+    with:
+      ref: refs/pull/${{ github.event.pull_request.number }}/head
+
+  forked:
+    name: forked CI
+    needs: [classify]
+    if: ${{ needs.classify.outputs.stale != 'true' && needs.classify.outputs.class == 'ui' && needs.classify.outputs.touch_forked == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-forked.yml
+    with:
+      ref: refs/pull/${{ github.event.pull_request.number }}/head
+
+  shiori:
+    name: shiori CI
+    needs: [classify]
+    if: ${{ needs.classify.outputs.stale != 'true' && needs.classify.outputs.class == 'ui' && needs.classify.outputs.touch_shiori == 'true' }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-shiori.yml
+    with:
+      ref: refs/pull/${{ github.event.pull_request.number }}/head
+
