@@ -31,6 +31,7 @@ class TrackScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10nLocalizations(context)!.tracking)),
       body: SingleChildScrollView(
+        padding: pageInsets(context),
         child: StreamBuilder(
           stream: trackRepository.watchAllWithSyncId(),
           builder: (context, snapshot) {

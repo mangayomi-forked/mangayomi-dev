@@ -7,7 +7,7 @@ import 'package:mangayomi_core/repositories/update_repository.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/update.dart';
 import 'package:mangayomi_core/models/manga.dart';
-import 'package:mangayomi/modules/updates/providers/updates_last_seen_provider.dart';
+import 'package:mangayomi_core/modules/updates/providers/updates_last_seen_provider.dart';
 import 'package:mangayomi/modules/updates/widgets/update_chapter_list_tile_widget.dart';
 import 'package:mangayomi/modules/updates/update_errors_screen.dart';
 import 'package:mangayomi_core/services/update_errors_provider.dart';
@@ -37,7 +37,7 @@ class _UpdatesScreenState extends BaseLibraryTabScreenState<UpdatesScreen> {
     // up to now stops being "new". Deferred, because initState runs inside the
     // build phase and a notifier write there is what Riverpod rejects.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) ref.read(updatesLastSeenProvider.notifier).markSeen();
+      if (mounted) ref.read(updatesLastSeenStateProvider.notifier).markSeen();
     });
   }
 

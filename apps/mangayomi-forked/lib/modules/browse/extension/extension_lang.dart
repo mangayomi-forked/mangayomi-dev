@@ -62,7 +62,7 @@ class ExtensionsLang extends ConsumerWidget {
           final labels = groups.keys.toList()..sort();
 
           return SuperListView.builder(
-            padding: tvPageInsets,
+            padding: pageInsets(context),
             itemCount: labels.length,
             itemBuilder: (context, index) {
               final label = labels[index];

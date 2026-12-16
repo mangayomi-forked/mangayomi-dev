@@ -76,7 +76,7 @@ class _PlayerAudioScreenState extends ConsumerState<PlayerAudioScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.video_audio)),
       body: SingleChildScrollView(
-        padding: tvPageInsets,
+        padding: pageInsets(context),
         child: Column(
           children: [
             ListTile(

@@ -114,7 +114,7 @@ class _ExtensionServerScreenState extends ConsumerState<ExtensionServerScreen> {
         ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(16).add(pageInsets(context)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

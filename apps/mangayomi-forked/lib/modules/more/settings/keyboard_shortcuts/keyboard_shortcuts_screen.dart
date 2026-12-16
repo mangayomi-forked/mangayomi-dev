@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/modules/more/settings/keyboard_shortcuts/key_bindings.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// The reader's and the player's keys, each rebound in place: tap a row,
 /// press the keys, and the row shows them.
@@ -132,7 +133,9 @@ class _KeyboardShortcutsScreenState
         focusNode: _focus,
         onKeyEvent: _onKey,
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.only(
+            bottom: 16,
+          ).add(pageInsets(context)),
           children: [
             section(l10n.player, PlayerShortcut.values),
             section(l10n.reader, ReaderShortcut.values),

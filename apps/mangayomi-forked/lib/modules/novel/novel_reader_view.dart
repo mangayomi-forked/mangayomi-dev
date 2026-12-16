@@ -9,8 +9,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/repositories/chapter_consolidation.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi/modules/anime/widgets/desktop.dart';
 import 'package:mangayomi/modules/manga/reader/mixins/reader_gestures.dart';
@@ -51,7 +53,9 @@ typedef DoubleClickAnimationListener = void Function();
 class NovelReaderView extends ConsumerWidget {
   final int chapterId;
   NovelReaderView({super.key, required this.chapterId});
-  late final Chapter chapter = chapterRepository.getById(chapterId);
+  late final Chapter chapter = chapterRepository.getById(
+    resolveChapterAlias(isar, chapterId),
+  );
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(getHtmlContentProvider(chapter: chapter));

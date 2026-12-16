@@ -100,7 +100,7 @@ class _RelatedScreenState extends State<RelatedScreen> {
               padding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 8,
-              ).add(tvPageInsets),
+              ).add(pageInsets(context)),
               itemCount: data!.length,
               separatorBuilder: (_, _) => const SizedBox(height: 4),
               itemBuilder: (context, index) =>

@@ -31,7 +31,7 @@ class GridViewWidget extends StatelessWidget {
             (isTv
                     ? const EdgeInsets.fromLTRB(12, 13, 12, 12)
                     : const EdgeInsets.only(top: 13))
-                .add(pageBottomInsets(context)),
+                .add(pageBottomInsets(context, systemBar: true)),
         controller: controller,
         gridDelegate: (gridSize == null || gridSize == 0)
             ? SliverGridDelegateWithMaxCrossAxisExtent(

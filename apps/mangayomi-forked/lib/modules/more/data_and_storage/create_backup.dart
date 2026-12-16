@@ -9,6 +9,7 @@ import 'package:mangayomi/modules/more/data_and_storage/providers/backup.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 
 class CreateBackup extends ConsumerStatefulWidget {
@@ -43,6 +44,7 @@ class _CreateBackupState extends ConsumerState<CreateBackup> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.create_backup)),
       body: SingleChildScrollView(
+        padding: pageInsets(context),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(

@@ -278,7 +278,9 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                 // scroll under the translucent bar, which is what gives it
                 // something to blur, and only the last one clears it.
                 SliverToBoxAdapter(
-                  child: SizedBox(height: pageBottomInsets(context).bottom),
+                  child: SizedBox(
+                    height: pageBottomInsets(context, systemBar: true).bottom,
+                  ),
                 ),
               ],
             ),

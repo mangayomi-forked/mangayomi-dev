@@ -39,7 +39,7 @@ mixin ChapterReaderSettingsMixin on ChapterControllerMixin {
   void setChapterBookmarked() {
     if (incognitoMode) return;
     final isBookmarked = getChapterBookmarked();
-    final chap = chapter;
+    final chap = chapterRepository.resolveForReading(chapter);
     chap.isBookmarked = !isBookmarked;
     chapterRepository.save(chap);
   }
@@ -48,7 +48,7 @@ mixin ChapterReaderSettingsMixin on ChapterControllerMixin {
   ///
   /// Reads directly from the database to ensure consistency.
   bool getChapterBookmarked() {
-    return chapterRepository.getById(chapter.id!).isBookmarked!;
+    return chapterRepository.resolveForReading(chapter).isBookmarked!;
   }
 
   // ---------------------------------------------------------------------------

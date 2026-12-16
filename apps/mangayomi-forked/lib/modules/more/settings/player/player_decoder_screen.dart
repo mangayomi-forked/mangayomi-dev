@@ -27,7 +27,7 @@ class _PlayerDecoderScreenState extends ConsumerState<PlayerDecoderScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.decoder)),
       body: SingleChildScrollView(
-        padding: tvPageInsets,
+        padding: pageInsets(context),
         child: Column(
           children: [
             SwitchListTile(

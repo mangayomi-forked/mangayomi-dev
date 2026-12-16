@@ -1,16 +1,23 @@
 import 'package:flutter/painting.dart';
 
 /// Shortens a source quality label like "1080p (Sub)" to "1080-sub"/"1080-dub".
+///
+/// Keeps a trailing duplicate suffix like "(2)" so two entries with the same
+/// resolution and tag stay distinguishable in the player.
 String shortQualityLabel(String raw) {
-  final lower = raw.toLowerCase();
+  final suffixMatch = RegExp(r'\s*\(\d+\)\s*$').firstMatch(raw);
+  final suffix = suffixMatch?.group(0)?.trim();
+  final base = suffixMatch == null ? raw : raw.substring(0, suffixMatch.start);
+  final lower = base.toLowerCase();
   final res = RegExp(r'(\d{3,4})\s*p?').firstMatch(lower)?.group(1);
   final tag = lower.contains('sub')
       ? 'sub'
       : lower.contains('dub')
       ? 'dub'
       : null;
-  if (res != null && tag != null) return '$res-$tag';
-  if (res != null) return '${res}p';
+  final separator = suffix == null ? '' : ' $suffix';
+  if (res != null && tag != null) return '$res-$tag$separator';
+  if (res != null) return '${res}p$separator';
   return raw;
 }
 

@@ -20,7 +20,9 @@ class SuperListViewWidget extends StatelessWidget {
     return Container(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: SuperListView.builder(
-        padding: const EdgeInsets.only(top: 13).add(pageBottomInsets(context)),
+        padding: const EdgeInsets.only(
+          top: 13,
+        ).add(pageBottomInsets(context, systemBar: true)),
         controller: controller,
         itemCount: itemCount,
         itemBuilder: itemBuilder,

@@ -10,7 +10,7 @@ import 'package:mangayomi_core/modules/more/providers/algorithm_weights_state_pr
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/general_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/library_update_restrictions_provider.dart';
-import 'package:mangayomi/modules/updates/providers/updates_last_seen_provider.dart';
+import 'package:mangayomi_core/providers/show_updates_badge_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/doh_provider_notifier.dart';
 import 'package:mangayomi_core/services/external_browser.dart';
@@ -68,7 +68,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     final showNavDoubleTapTooltip = ref.watch(
       showNavDoubleTapTooltipStateProvider,
     );
-    final showUpdatesBadge = ref.watch(showUpdatesBadgeProvider);
+    final showUpdatesBadge = ref.watch(showUpdatesBadgeStateProvider);
     final autoUpdateInterval = ref.watch(
       autoLibraryUpdateIntervalStateProvider,
     );
@@ -80,6 +80,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(l10n!.general)),
       body: SingleChildScrollView(
+        padding: pageInsets(context),
         child: Column(
           children: [
             ListTile(
@@ -548,7 +549,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               title: Text(l10n.new_chapters_on_updates_icon),
               subtitle: Text(l10n.new_chapters_on_updates_icon_info),
               onChanged: (value) =>
-                  ref.read(showUpdatesBadgeProvider.notifier).set(value),
+                  ref.read(showUpdatesBadgeStateProvider.notifier).set(value),
             ),
             SwitchListTile(
               value: enableDiscordRpc,

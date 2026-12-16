@@ -15,6 +15,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' as riv;
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi/main.dart';
+import 'package:mangayomi_core/database/isar.dart';
+import 'package:mangayomi_core/repositories/chapter_consolidation.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/repositories/custom_button_repository.dart';
 import 'package:mangayomi_core/models/chapter.dart';
@@ -41,7 +43,7 @@ import 'package:mangayomi/modules/anime/widgets/audio_section_widget.dart';
 import 'package:mangayomi/modules/anime/widgets/play_or_pause_button.dart';
 import 'package:mangayomi/modules/anime/widgets/player_settings_sections.dart';
 import 'package:mangayomi/modules/anime/widgets/subtitle_section_widget.dart';
-import 'package:mangayomi/modules/widgets/manga_cover_actions.dart';
+import 'package:mangayomi_core/utils/manga_cover_actions.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/btn_chapter_list_dialog.dart';
 import 'package:mangayomi/modules/anime/widgets/mobile.dart';
 import 'package:mangayomi/modules/anime/widgets/mobile_player_controls_layout.dart';
@@ -91,7 +93,9 @@ class AnimePlayerView extends riv.ConsumerStatefulWidget {
 }
 
 class _AnimePlayerViewState extends riv.ConsumerState<AnimePlayerView> {
-  late final Chapter episode = chapterRepository.getById(widget.episodeId);
+  late final Chapter episode = chapterRepository.getById(
+    resolveChapterAlias(isar, widget.episodeId),
+  );
   List<String> _infoHashList = [];
   bool desktopFullScreenPlayer = false;
   bool _episodeReplacementInProgress = false;

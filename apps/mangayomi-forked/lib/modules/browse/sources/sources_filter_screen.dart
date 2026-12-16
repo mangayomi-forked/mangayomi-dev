@@ -22,7 +22,7 @@ class SourcesFilterScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(l10n.sources)),
       body: Padding(
         // Same inset as the other TV list screens; zero off-TV.
-        padding: const EdgeInsets.only(top: 10).add(tvPageInsets),
+        padding: const EdgeInsets.only(top: 10).add(pageInsets(context)),
         child: StreamBuilder(
           stream: sourceRepository.watchWithCodeByItemType(itemType),
           builder: (context, snapshot) {

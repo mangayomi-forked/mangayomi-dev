@@ -384,13 +384,13 @@ class ChapterListTileWidget extends ConsumerWidget {
   ) async {
     switch (action) {
       case ChapterSwipeAction.toggleBookmark:
-        final chap = chapter;
-        chap.isBookmarked = !chap.isBookmarked!;
+        final chap = chapterRepository.resolveForReading(chapter);
+        chap.isBookmarked = !(chap.isBookmarked ?? false);
         await chapterRepository.save(chap);
         break;
       case ChapterSwipeAction.toggleRead:
-        final chap = chapter;
-        chap.isRead = !chap.isRead!;
+        final chap = chapterRepository.resolveForReading(chapter);
+        chap.isRead = !(chap.isRead ?? false);
         if (!chap.isRead!) {
           chap.lastPageRead = "1";
         }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/eval/model/source_preference.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
+import 'package:mangayomi/modules/browse/widgets/source_code_error_banner.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/modules/browse/extension/providers/extension_preferences_providers.dart';
 import 'package:mangayomi/modules/browse/extension/widgets/source_preference_widget.dart';
@@ -178,6 +179,8 @@ class _ExtensionDetailState extends ConsumerState<ExtensionDetail> {
                 ),
               ),
             ),
+            // In developer mode, what failed in the source's code.
+            SourceCodeErrorBanner(source: source),
             if (ref.watch(developerModeStateProvider))
               Padding(
                 padding: const EdgeInsets.all(8.0),
@@ -203,8 +206,10 @@ class _ExtensionDetailState extends ConsumerState<ExtensionDetail> {
                           source = res as Source;
                           sourcePreference = getSourcePreference(source: source)
                               .map(
-                                (e) =>
-                                    getSourcePreferenceEntry(e.key!, source.id!),
+                                (e) => getSourcePreferenceEntry(
+                                  e.key!,
+                                  source.id!,
+                                ),
                               )
                               .toList();
                         });

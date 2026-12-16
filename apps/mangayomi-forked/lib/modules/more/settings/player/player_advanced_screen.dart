@@ -27,7 +27,7 @@ class _PlayerAdvancedScreenState extends ConsumerState<PlayerAdvancedScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(context.l10n.advanced)),
       body: SingleChildScrollView(
-        padding: tvPageInsets,
+        padding: pageInsets(context),
         child: Column(
           children: [
             SwitchListTile(

@@ -400,7 +400,8 @@ class _ChapterListTileState extends State<ChapterListTile> {
                           isBookmarked = !isBookmarked;
                         });
                         chapterRepository.save(
-                          chapter..isBookmarked = isBookmarked,
+                          chapterRepository.resolveForReading(chapter)
+                            ..isBookmarked = isBookmarked,
                         );
                       },
                       child: Padding(

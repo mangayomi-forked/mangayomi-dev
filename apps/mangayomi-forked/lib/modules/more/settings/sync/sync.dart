@@ -40,6 +40,7 @@ class SyncScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.syncing)),
       body: SingleChildScrollView(
+        padding: pageInsets(context),
         child: StreamBuilder(
           stream: syncPreferenceRepository.watchAllWithSyncId(),
           builder: (context, snapshot) {

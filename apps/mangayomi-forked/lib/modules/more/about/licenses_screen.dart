@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/platform_utils.dart';
 
 /// Every package the app ships with, and the license texts that cover it.
 class _PackageLicenses {
@@ -48,6 +49,7 @@ class LicensesScreen extends StatelessWidget {
             return Center(child: Text(context.l10n.no_licenses_found));
           }
           return ListView(
+            padding: pageInsets(context),
             children: [
               Padding(
                 padding: EdgeInsets.all(15),
@@ -83,7 +85,9 @@ class _LicenseTextScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(package.name)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(
+          16,
+        ).add(pageBottomInsets(context, systemBar: true)),
         child: SelectableText(
           package.texts.join('\n\n${'-' * 40}\n\n'),
           style: Theme.of(context).textTheme.bodySmall,
