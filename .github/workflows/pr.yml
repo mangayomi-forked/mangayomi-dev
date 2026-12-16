@@ -214,3 +214,382 @@ jobs:
     with:
       ref: refs/pull/${{ github.event.pull_request.number }}/head
 
+  report:
+    name: report PR result
+    needs: [classify, core, forked, shiori]
+    if: ${{ always() && !cancelled() && needs.classify.result == 'success' && needs.classify.outputs.stale != 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      pull-requests: write
+      statuses: write
+      checks: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      RUN_ID: ${{ github.run_id }}
+      TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      TESTED_HEAD: ${{ needs.classify.outputs.head_sha }}
+      TESTED_MAIN: ${{ needs.classify.outputs.main_sha }}
+      PR_CLASS: ${{ needs.classify.outputs.class }}
+      APPS_CSV: ${{ needs.classify.outputs.apps }}
+      TOUCH_FORKED: ${{ needs.classify.outputs.touch_forked }}
+      TOUCH_SHIORI: ${{ needs.classify.outputs.touch_shiori }}
+      UP_TO_DATE: ${{ needs.classify.outputs.up_to_date }}
+      EXTRA_FILES_JSON: ${{ needs.classify.outputs.extra_files_json }}
+      WORKFLOWS_TOUCHED: ${{ needs.classify.outputs.workflows_touched }}
+      WARNINGS_JSON: ${{ needs.classify.outputs.warnings_json }}
+    steps:
+      - name: Evaluate results, comment, and set merge-gate
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          mkdir -p artifacts
+          if [ "$PR_CLASS" != "other" ]; then
+            for comp in core forked shiori; do
+              case "$comp" in
+                core)
+                  [ "$PR_CLASS" = "core" ] || continue
+                  ;;
+                forked)
+                  if [ "$PR_CLASS" != "core" ] && [ "$TOUCH_FORKED" != "true" ]; then
+                    continue
+                  fi
+                  ;;
+                shiori)
+                  if [ "$PR_CLASS" != "core" ] && [ "$TOUCH_SHIORI" != "true" ]; then
+                    continue
+                  fi
+                  ;;
+              esac
+              mkdir -p "artifacts/$comp"
+              gh run download "$RUN_ID" --repo "$REPO" --name "ci-summary-$comp" --dir "artifacts/$comp" >/dev/null 2>&1 || true
+            done
+          fi
+
+          summary_pass() {
+            local file="$1"
+            [ -f "$file" ] || return 1
+            local first
+            first=$(awk 'NR==1 { sub(/\r$/,""); print; exit }' "$file")
+            [ "$first" = "PASS" ]
+          }
+
+          failure_detail() {
+            local comp="$1" file="$2"
+            if [ ! -f "$file" ]; then
+              printf '%s (summary missing)' "$comp"
+              return 0
+            fi
+            if summary_pass "$file"; then
+              printf '%s (passed)' "$comp"
+              return 0
+            fi
+            local stages names detail
+            stages=$(awk '
+              s == "" && /^Failed stages:/ {
+                sub(/^Failed stages:[[:space:]]*/, "")
+                sub(/\r$/, "")
+                s = $0
+              }
+              END { print s }
+            ' "$file")
+            if [ -z "$stages" ]; then
+              stages="unknown stage"
+            fi
+            names=$(awk '
+              /^## / { sec = substr($0, 4); next }
+              sec == "test" {
+                sub(/\r$/, "")
+                if (length($0) > 0 && n < 3) {
+                  print substr($0, 1, 120)
+                  n++
+                }
+              }
+            ' "$file")
+            names=$(printf '%s' "$names" | tr '\n' ';' | sed 's/;$//; s/;/; /g')
+            detail="$comp [$stages]"
+            if [ -n "$names" ]; then
+              detail="$detail ($names)"
+            fi
+            printf '%s' "$detail"
+          }
+
+          declare -A comp_pass
+          comp_pass[core]=false
+          comp_pass[forked]=false
+          comp_pass[shiori]=false
+
+          eval_comp() {
+            local comp="$1"
+            if summary_pass "artifacts/$comp/ci-summary-$comp.txt"; then
+              comp_pass[$comp]=true
+            else
+              comp_pass[$comp]=false
+            fi
+          }
+
+          failed_apps=()
+          passed_apps=()
+          fail_details=()
+          core_failed=false
+          forked_failed=false
+          shiori_failed=false
+          core_detail=""
+          result=fail
+
+          if [ "$PR_CLASS" = "core" ]; then
+            eval_comp core
+            eval_comp forked
+            eval_comp shiori
+            if [ "${comp_pass[core]}" != "true" ]; then
+              core_failed=true
+              core_detail=$(failure_detail mangayomi-core "artifacts/core/ci-summary-core.txt")
+            fi
+            if [ "${comp_pass[forked]}" != "true" ]; then
+              forked_failed=true
+              failed_apps+=(mangayomi-forked)
+            else
+              passed_apps+=(mangayomi-forked)
+            fi
+            if [ "${comp_pass[shiori]}" != "true" ]; then
+              shiori_failed=true
+              failed_apps+=(mangayomi-forked-shiori)
+            else
+              passed_apps+=(mangayomi-forked-shiori)
+            fi
+            if $core_failed; then
+              result=fail
+            elif $forked_failed && $shiori_failed; then
+              result=fail
+            else
+              result=pass
+            fi
+          elif [ "$PR_CLASS" = "ui" ]; then
+            if [ "$TOUCH_FORKED" = "true" ]; then
+              eval_comp forked
+              if [ "${comp_pass[forked]}" = "true" ]; then
+                passed_apps+=(mangayomi-forked)
+              else
+                failed_apps+=(mangayomi-forked)
+                fail_details+=("$(failure_detail mangayomi-forked "artifacts/forked/ci-summary-forked.txt")")
+              fi
+            fi
+            if [ "$TOUCH_SHIORI" = "true" ]; then
+              eval_comp shiori
+              if [ "${comp_pass[shiori]}" = "true" ]; then
+                passed_apps+=(mangayomi-forked-shiori)
+              else
+                failed_apps+=(mangayomi-forked-shiori)
+                fail_details+=("$(failure_detail mangayomi-forked-shiori "artifacts/shiori/ci-summary-shiori.txt")")
+              fi
+            fi
+            if [ "${#failed_apps[@]}" -eq 0 ]; then
+              result=pass
+            else
+              result=fail
+            fi
+          else
+            result=other
+          fi
+
+          read -r pr_state current_head < <(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.state, .head.sha] | @tsv' | tr '\t' ' ')
+          if [ "$pr_state" != "open" ] || [ "$current_head" != "$TESTED_HEAD" ]; then
+            echo "PR closed or head changed; skipping stale report."
+            exit 0
+          fi
+          current_main=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
+          main_advanced=false
+          if [ "$current_main" != "$TESTED_MAIN" ]; then
+            main_advanced=true
+          fi
+          if $main_advanced; then
+            result=fail
+          fi
+
+          message=""
+          if [ "$PR_CLASS" = "core" ]; then
+            if $main_advanced; then
+              message="This change that includes core change is failing on main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              if [ "${#failed_apps[@]}" -eq 1 ]; then
+                if [ "${comp_pass[forked]}" = "true" ]; then
+                  pass_app="mangayomi-forked"
+                  fail_app="mangayomi-forked-shiori"
+                else
+                  pass_app="mangayomi-forked-shiori"
+                  fail_app="mangayomi-forked"
+                fi
+                message="This change that includes core change passes on ${pass_app}, fails on ${fail_app}. This is allowed, as we do not expect people to maintain all UI. After PR is merged, a Github Issue will be created so other UI will be aware of requirement to change."
+              else
+                message="This change that includes core change passes on ${TESTED_HEAD}, allow to merge on ${TESTED_MAIN}"
+              fi
+            elif $core_failed; then
+              message="This change that includes core change is failing on ${core_detail}"
+            elif $forked_failed && $shiori_failed; then
+              message="This change that includes core change will likely not work with either mangayomi-forked nor mangayomi-forked-shiori, please at least ensure one of them passes ci"
+            else
+              message="This change that includes core change is failing on unknown failure"
+            fi
+          elif [ "$PR_CLASS" = "ui" ]; then
+            if $main_advanced; then
+              message="This is a UI-side only change, ci failed at main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
+                app_phrase="mangayomi-forked & mangayomi-forked-shiori"
+              elif [ "$TOUCH_FORKED" = "true" ]; then
+                app_phrase="mangayomi-forked"
+              else
+                app_phrase="mangayomi-forked-shiori"
+              fi
+              message="This is a UI-side only change for the ${app_phrase} apps, run successful on ${TESTED_HEAD}. possible to merge on ${TESTED_MAIN}"
+            else
+              details=""
+              for d in "${fail_details[@]}"; do
+                if [ -n "$details" ]; then
+                  details="${details}; "
+                fi
+                details="${details}${d}"
+              done
+              if [ -z "$details" ]; then
+                details="unknown failure"
+              fi
+              message="This is a UI-side only change, ci failed at ${details}"
+            fi
+          else
+            message=""
+          fi
+
+          json_array() {
+            if [ "$#" -eq 0 ]; then
+              printf '[]'
+              return 0
+            fi
+            printf '%s\n' "$@" | jq -R . | jq -sc .
+          }
+
+          if [ -n "$APPS_CSV" ]; then
+            apps_json=$(printf '%s' "$APPS_CSV" | jq -Rc 'split(",")')
+          else
+            apps_json='[]'
+          fi
+          if [ "${#failed_apps[@]}" -gt 0 ]; then
+            failing_json=$(json_array "${failed_apps[@]}")
+          else
+            failing_json='[]'
+          fi
+          if [ "${#passed_apps[@]}" -gt 0 ]; then
+            passed_json=$(json_array "${passed_apps[@]}")
+          else
+            passed_json='[]'
+          fi
+
+          out_of_date=false
+          if [ "$UP_TO_DATE" != "true" ] || $main_advanced; then
+            out_of_date=true
+          fi
+
+          printf '%s' "$WARNINGS_JSON" | jq -r '.[]' > warnings.txt
+          marker_json=$(jq -cn \
+            --arg kind "pr" \
+            --arg mode "pr" \
+            --arg head "$TESTED_HEAD" \
+            --arg main "$TESTED_MAIN" \
+            --arg class "$PR_CLASS" \
+            --argjson apps "$apps_json" \
+            --arg result "$result" \
+            --argjson failing_apps "$failing_json" \
+            --argjson passed_apps "$passed_json" \
+            --argjson out_of_date "$out_of_date" \
+            --argjson extra_paths "$EXTRA_FILES_JSON" \
+            --argjson workflows_touched "$WORKFLOWS_TOUCHED" \
+            --argjson warnings "$WARNINGS_JSON" \
+            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
+          marker_json=$(printf '%s' "$marker_json" | sed 's/--/\\u002d\\u002d/g')
+
+          {
+            if [ -n "$message" ]; then
+              printf '%s\n' "$message"
+            fi
+            if [ -s warnings.txt ]; then
+              if [ -n "$message" ]; then
+                printf '\n'
+              fi
+              cat warnings.txt
+            fi
+            printf '\n<!-- mangayomi-pr-bot:v1:%s -->\n' "$marker_json"
+          } > body.md
+
+          set_gate() {
+            local sha="$1" state="$2" desc="$3"
+            desc="${desc:0:140}"
+            if gh api "repos/$REPO/statuses/$sha" -X POST \
+                -f state="$state" -f context=merge-gate -f description="$desc" -f target_url="$TARGET_URL" >/dev/null 2>&1; then
+              return 0
+            fi
+            local status conclusion rest_id
+            if [ "$state" = "pending" ]; then
+              status=in_progress
+              conclusion=""
+            else
+              status=completed
+              conclusion="$state"
+            fi
+            rest_id=$(gh api "repos/$REPO/commits/$sha/check-runs?check_name=merge-gate&filter=latest" --jq '.check_runs[0].id // empty' 2>/dev/null || true)
+            if [ -n "$rest_id" ]; then
+              if [ -n "$conclusion" ]; then
+                gh api "repos/$REPO/check-runs/$rest_id" -X PATCH -f status="$status" -f conclusion="$conclusion" -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+              else
+                gh api "repos/$REPO/check-runs/$rest_id" -X PATCH -f status="$status" -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+              fi
+            else
+              if [ -n "$conclusion" ]; then
+                gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$sha" -f status="$status" -f conclusion="$conclusion" -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+              else
+                gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$sha" -f status="$status" -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+              fi
+            fi
+          }
+
+          gate_ok=false
+          gate_desc=""
+          if [ "$PR_CLASS" = "other" ]; then
+            if [ "$UP_TO_DATE" = "true" ] && ! $main_advanced; then
+              gate_ok=true
+              gate_desc="no app or core changes; allowed to merge"
+            else
+              gate_ok=false
+              gate_desc="PR out of date with main or main advanced; retest required"
+            fi
+          elif [ "$result" = "pass" ]; then
+            if [ "$UP_TO_DATE" = "true" ] && ! $main_advanced; then
+              gate_ok=true
+              gate_desc="PR checks passed on main ${TESTED_MAIN:0:12}"
+            else
+              gate_ok=false
+              gate_desc="PR out of date with main; maintainer retest required"
+            fi
+          else
+            gate_ok=false
+            if $main_advanced; then
+              gate_desc="main advanced during test; retest required"
+            else
+              gate_desc="PR checks failed; see bot comment"
+            fi
+          fi
+
+          read -r final_state final_head < <(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.state, .head.sha] | @tsv' | tr '\t' ' ')
+          if [ "$final_state" != "open" ] || [ "$final_head" != "$TESTED_HEAD" ]; then
+            echo "PR closed or head changed before posting; skipping."
+            exit 0
+          fi
+
+          gh pr comment "$PR_NUMBER" --repo "$REPO" --body-file body.md >/dev/null
+          if $gate_ok; then
+            set_gate "$TESTED_HEAD" success "$gate_desc"
+          else
+            set_gate "$TESTED_HEAD" failure "$gate_desc"
+          fi
