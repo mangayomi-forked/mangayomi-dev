@@ -28,6 +28,7 @@ jobs:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           set -euo pipefail
 
@@ -35,6 +36,12 @@ jobs:
           payload=$(printf '%s\n' "$marker_body" | sed -n 's/.*<!-- mangayomi-pr-bot:v1:\(.*\) -->.*/\1/p')
           if [ -z "$payload" ] || ! printf '%s' "$payload" | jq -e . >/dev/null 2>&1; then
             echo "No bot marker found for PR #$PR_NUMBER; skipping keep-up issue."
+            exit 0
+          fi
+
+          marker_head=$(printf '%s' "$payload" | jq -r '.head // empty')
+          if [ "$marker_head" != "$PR_HEAD" ]; then
+            echo "Latest bot marker head '$marker_head' does not match merged PR head '$PR_HEAD'; skipping keep-up issue."
             exit 0
           fi
 
