@@ -1,3 +1,5 @@
+> 🌱 This a release repo that does not accept PR, Issues, or discussions. Please checkout [mangayomi-forked/mangayomi-dev](https://github.com/mangayomi-forked/mangayomi-dev) if you find a bug, would like to request for a feature, or would like to contribute to the project.
+
 <p align="center">
  <img width=180px height=180px src="assets/app_icons/icon_fork.png"/>
 </p>

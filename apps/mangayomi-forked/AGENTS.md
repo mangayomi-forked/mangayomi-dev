@@ -1,3 +1,5 @@
+[mangayomi-forked/mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) is a release only repo. Do not try to do edits here. If you want to contribute to this app, the development repo is [mangayomi-forked/mangayomi-forked-dev](https://github.com/mangayomi-forked/mangayomi-dev), and this repo's content can be find at [apps/mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-dev/tree/main/apps/mangayomi-forked). So clone that repo and do contribution there.
+
 # Mangayomi Forked
 
 A fork of the Mangayomi reader and watcher, on the framework it used before the
