@@ -25,6 +25,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+      issues: read
       statuses: write
       checks: write
     outputs:
