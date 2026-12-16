@@ -1,4 +1,4 @@
-name: Release Forked
+name: Release Mangayomi F
 
 # Starts the release-only repository's release workflow when the version in
 # the app pubspec changes. The release-only repository owns the build jobs;
@@ -8,7 +8,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/mangayomi-forked/pubspec.yaml'
+      - 'apps/mangayomi-f/pubspec.yaml'
   workflow_dispatch:
 
 permissions:
@@ -22,8 +22,8 @@ jobs:
   dispatch:
     runs-on: ubuntu-latest
     env:
-      TARGET_REPO: mangayomi-forked/mangayomi-forked
-      APP_DIR: apps/mangayomi-forked
+      TARGET_REPO: mangayomi-forked/mangayomi-f
+      APP_DIR: apps/mangayomi-f
     steps:
       - name: Checkout
         uses: actions/checkout@v5

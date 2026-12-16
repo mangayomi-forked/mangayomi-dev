@@ -1,4 +1,4 @@
-name: Forked CI
+name: Mangayomi F CI
 
 on:
   workflow_call:
@@ -21,7 +21,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/mangayomi-forked/**'
+      - 'apps/mangayomi-f/**'
       - 'packages/mangayomi-core/**'
       - '.github/workflows/ci-forked.yml'
 
@@ -83,7 +83,7 @@ jobs:
           set +e
           set -o pipefail
 
-          project_dir="apps/mangayomi-forked"
+          project_dir="apps/mangayomi-f"
           summary_file="ci-summary-forked.txt"
           work="$(mktemp -d)"
           blocks="$work/blocks"

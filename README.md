@@ -2,15 +2,15 @@
  <img width=180px height=180px src="./assets/icon.png"/>
 </p>
 
-> 🔍 If you are looking for the app releases, please check out [mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) or [mangayomi-forked-shiori](https://github.com/mangayomi-forked/mangayomi-forked-shiori).
+> 🔍 If you are looking for the app releases, please check out [Mangayomi F](https://github.com/mangayomi-forked/mangayomi-f) or [Mangayomi F Shiori](https://github.com/mangayomi-forked/mangayomi-f-shiori).
 
 # mangayomi-dev
 
 One development home for the **2 Mangayomi apps** and the core they share:
 
-- `apps/mangayomi-forked/`: the fork on the framework it used before the
+- `apps/mangayomi-f/`: the fork on the framework it used before the
   Shiori rewrite.
-- `apps/mangayomi-forked-shiori/`: the app on the Shiori interface.
+- `apps/mangayomi-f-shiori/`: the app on the Shiori interface.
 - `packages/mangayomi-core/`: the business half shared by both apps, holding
   models, services, storage, extension evaluation, shared state, utilities,
   translations, and the native bridge.
@@ -32,7 +32,7 @@ Flutter stable and Rust installed through `rustup` are required. Each project
 has its own `pubspec.yaml`; run commands inside the project directory:
 
 ```bash
-# inside apps/mangayomi-forked, apps/mangayomi-forked-shiori, or packages/mangayomi-core
+# inside apps/mangayomi-f, apps/mangayomi-f-shiori, or packages/mangayomi-core
 flutter pub get
 flutter analyze
 flutter test
@@ -60,7 +60,7 @@ for the full checks, CI, and release rules.
 
 ## Releasing
 
-`mangayomi-forked` and `mangayomi-forked-shiori` are release-only repositories:
+`mangayomi-f` and `mangayomi-f-shiori` are release-only repositories:
 they receive a flat copy of the corresponding directory under `apps/` from
 `main` when a release is built. A version bump in an app's `pubspec.yaml`
 triggers its release workflow. Source changes go here, never in the

@@ -1,4 +1,4 @@
-name: Release Notes Shiori
+name: Release Notes Mangayomi F Shiori
 
 # The changelog is written once a release exists, so the matching release-only
 # repository syncs CHANGELOG.md into itself and updates its own release message
@@ -9,7 +9,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/mangayomi-forked-shiori/CHANGELOG.md'
+      - 'apps/mangayomi-f-shiori/CHANGELOG.md'
   workflow_dispatch:
 
 permissions:
@@ -23,7 +23,7 @@ jobs:
   dispatch:
     runs-on: ubuntu-latest
     env:
-      TARGET_REPO: mangayomi-forked/mangayomi-forked-shiori
+      TARGET_REPO: mangayomi-forked/mangayomi-f-shiori
     steps:
       - name: Preflight target repository
         env:

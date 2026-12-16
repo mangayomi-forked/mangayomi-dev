@@ -1553,7 +1553,7 @@ packages:
       path: rust_builder
       ref: "95e037d580c87629011a6c562145e08531e8cd4a"
       resolved-ref: "95e037d580c87629011a6c562145e08531e8cd4a"
-      url: "https://github.com/mangayomi-forked/mangayomi-forked-legacy.git"
+      url: "https://github.com/mangayomi-forked/mangayomi-f.git"
     source: git
     version: "0.0.1"
   rxdart:
@@ -2031,7 +2031,7 @@ packages:
       path: "packages/volume_controller"
       ref: "95e037d580c87629011a6c562145e08531e8cd4a"
       resolved-ref: "95e037d580c87629011a6c562145e08531e8cd4a"
-      url: "https://github.com/mangayomi-forked/mangayomi-forked-legacy.git"
+      url: "https://github.com/mangayomi-forked/mangayomi-f.git"
     source: git
     version: "3.7.1"
   wakelock_plus:

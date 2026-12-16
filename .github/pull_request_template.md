@@ -5,8 +5,8 @@
 
 ## This PR touches
 
-- [ ] `apps/mangayomi-forked/`
-- [ ] `apps/mangayomi-forked-shiori/`
+- [ ] `apps/mangayomi-f/`
+- [ ] `apps/mangayomi-f-shiori/`
 - [ ] `packages/mangayomi-core/`
 
 ## How it was tested
@@ -23,7 +23,7 @@ Screenshots, before and after, in light and dark:
 | --- | --- |
 |  |  |
 
-For `mangayomi-forked-shiori` interface changes, checked against the [Shiori design](apps/mangayomi-forked-shiori/docs/design/DESIGN.md):
+For `mangayomi-f-shiori` interface changes, checked against the [Shiori design](apps/mangayomi-f-shiori/docs/design/DESIGN.md):
 
 - [ ] Built from a Shiori component where one exists (§ 6), not a raw Material widget.
 - [ ] Colours, type, spacing, radii and motion read from the tokens; any literal carries a `// shiori: <reason>`.

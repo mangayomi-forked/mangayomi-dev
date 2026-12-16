@@ -1,5 +1,5 @@
 name: 🐞 Issue report
-description: Report an issue in Mangayomi Forked, Mangayomi Shiori, or the shared core
+description: Report an issue in Mangayomi F, Mangayomi F Shiori, or the shared core
 labels: [Bug]
 body:
   - type: dropdown
@@ -8,8 +8,8 @@ body:
       label: App
       description: Which part of the project is affected?
       options:
-        - Mangayomi Forked
-        - Mangayomi Shiori
+        - Mangayomi F
+        - Mangayomi F Shiori
         - Shared core
     validations:
       required: true

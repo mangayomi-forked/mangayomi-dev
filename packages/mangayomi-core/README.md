@@ -10,8 +10,8 @@ page; it holds the work the screens do.
 ## In this monorepo
 
 Both apps consume this package by relative path from `pubspec.yaml`:
-`../../packages/mangayomi-core` (from `apps/mangayomi-forked/` and
-`apps/mangayomi-forked-shiori/`). It is shared by both apps from
+`../../packages/mangayomi-core` (from `apps/mangayomi-f/` and
+`apps/mangayomi-f-shiori/`). It is shared by both apps from
 `packages/mangayomi-core/`; edit it here, not through a submodule or a
 published version. Its checks:
 

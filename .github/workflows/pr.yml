@@ -83,10 +83,10 @@ jobs:
             if [[ "$f" == packages/mangayomi-core/* ]]; then
               core=true
             fi
-            if [[ "$f" == apps/mangayomi-forked/* ]]; then
+            if [[ "$f" == apps/mangayomi-f/* ]]; then
               forked=true
             fi
-            if [[ "$f" == apps/mangayomi-forked-shiori/* ]]; then
+            if [[ "$f" == apps/mangayomi-f-shiori/* ]]; then
               shiori=true
             fi
             if [[ "$f" == .github/workflows/* ]]; then
@@ -123,10 +123,10 @@ jobs:
 
           apps=()
           if $forked; then
-            apps+=(mangayomi-forked)
+            apps+=(mangayomi-f)
           fi
           if $shiori; then
-            apps+=(mangayomi-forked-shiori)
+            apps+=(mangayomi-f-shiori)
           fi
           apps_csv=""
           for app in "${apps[@]}"; do
@@ -351,15 +351,15 @@ jobs:
             fi
             if [ "${comp_pass[forked]}" != "true" ]; then
               forked_failed=true
-              failed_apps+=(mangayomi-forked)
+              failed_apps+=(mangayomi-f)
             else
-              passed_apps+=(mangayomi-forked)
+              passed_apps+=(mangayomi-f)
             fi
             if [ "${comp_pass[shiori]}" != "true" ]; then
               shiori_failed=true
-              failed_apps+=(mangayomi-forked-shiori)
+              failed_apps+=(mangayomi-f-shiori)
             else
-              passed_apps+=(mangayomi-forked-shiori)
+              passed_apps+=(mangayomi-f-shiori)
             fi
             if $core_failed; then
               result=fail
@@ -372,19 +372,19 @@ jobs:
             if [ "$TOUCH_FORKED" = "true" ]; then
               eval_comp forked
               if [ "${comp_pass[forked]}" = "true" ]; then
-                passed_apps+=(mangayomi-forked)
+                passed_apps+=(mangayomi-f)
               else
-                failed_apps+=(mangayomi-forked)
-                fail_details+=("$(failure_detail mangayomi-forked "artifacts/forked/ci-summary-forked.txt")")
+                failed_apps+=(mangayomi-f)
+                fail_details+=("$(failure_detail mangayomi-f "artifacts/forked/ci-summary-forked.txt")")
               fi
             fi
             if [ "$TOUCH_SHIORI" = "true" ]; then
               eval_comp shiori
               if [ "${comp_pass[shiori]}" = "true" ]; then
-                passed_apps+=(mangayomi-forked-shiori)
+                passed_apps+=(mangayomi-f-shiori)
               else
-                failed_apps+=(mangayomi-forked-shiori)
-                fail_details+=("$(failure_detail mangayomi-forked-shiori "artifacts/shiori/ci-summary-shiori.txt")")
+                failed_apps+=(mangayomi-f-shiori)
+                fail_details+=("$(failure_detail mangayomi-f-shiori "artifacts/shiori/ci-summary-shiori.txt")")
               fi
             fi
             if [ "${#failed_apps[@]}" -eq 0 ]; then
@@ -417,11 +417,11 @@ jobs:
             elif [ "$result" = "pass" ]; then
               if [ "${#failed_apps[@]}" -eq 1 ]; then
                 if [ "${comp_pass[forked]}" = "true" ]; then
-                  pass_app="mangayomi-forked"
-                  fail_app="mangayomi-forked-shiori"
+                  pass_app="mangayomi-f"
+                  fail_app="mangayomi-f-shiori"
                 else
-                  pass_app="mangayomi-forked-shiori"
-                  fail_app="mangayomi-forked"
+                  pass_app="mangayomi-f-shiori"
+                  fail_app="mangayomi-f"
                 fi
                 message="This change that includes core change passes on ${pass_app}, fails on ${fail_app}. This is allowed, as we do not expect people to maintain all UI. After PR is merged, a Github Issue will be created so other UI will be aware of requirement to change."
               else
@@ -430,13 +430,13 @@ jobs:
             elif $core_failed; then
               message="This change that includes core change is failing on ${core_detail}"
             elif $forked_failed && $shiori_failed; then
-              message="This change that includes core change will likely not work with either mangayomi-forked nor mangayomi-forked-shiori, please at least ensure one of them passes ci"
+              message="This change that includes core change will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
             else
               message="This change that includes core change is failing on unknown failure"
             fi
           elif [ "$PR_CLASS" = "ui" ]; then
             if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
-              ui_fail_prefix="This is a UI-side only change for the mangayomi-forked & mangayomi-forked-shiori apps"
+              ui_fail_prefix="This is a UI-side only change for the mangayomi-f & mangayomi-f-shiori apps"
             else
               ui_fail_prefix="This is a UI-side only change"
             fi
@@ -444,11 +444,11 @@ jobs:
               message="${ui_fail_prefix}, ci failed at main advanced during test; retest required"
             elif [ "$result" = "pass" ]; then
               if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
-                app_phrase="mangayomi-forked & mangayomi-forked-shiori"
+                app_phrase="mangayomi-f & mangayomi-f-shiori"
               elif [ "$TOUCH_FORKED" = "true" ]; then
-                app_phrase="mangayomi-forked"
+                app_phrase="mangayomi-f"
               else
-                app_phrase="mangayomi-forked-shiori"
+                app_phrase="mangayomi-f-shiori"
               fi
               message="This is a UI-side only change for the ${app_phrase} apps, run successful on ${TESTED_HEAD}. possible to merge on ${TESTED_MAIN}"
             else

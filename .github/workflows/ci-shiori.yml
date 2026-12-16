@@ -1,4 +1,4 @@
-name: Shiori CI
+name: Mangayomi F Shiori CI
 
 on:
   workflow_call:
@@ -21,7 +21,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'apps/mangayomi-forked-shiori/**'
+      - 'apps/mangayomi-f-shiori/**'
       - 'packages/mangayomi-core/**'
       - '.github/workflows/ci-shiori.yml'
 
@@ -83,7 +83,7 @@ jobs:
           set +e
           set -o pipefail
 
-          project_dir="apps/mangayomi-forked-shiori"
+          project_dir="apps/mangayomi-f-shiori"
           summary_file="ci-summary-shiori.txt"
           work="$(mktemp -d)"
           blocks="$work/blocks"

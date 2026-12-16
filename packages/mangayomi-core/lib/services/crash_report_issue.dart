@@ -19,7 +19,7 @@ Uri buildIssueUrl(
   required String appVersion,
   String? device,
   String? logs,
-  String repo = 'mangayomi-forked/mangayomi-forked',
+  String repo = 'mangayomi-forked/mangayomi-f',
 }) {
   if (!isReportableFailure(report)) {
     throw ArgumentError.value(

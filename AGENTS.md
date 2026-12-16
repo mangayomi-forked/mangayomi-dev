@@ -5,9 +5,9 @@ Monorepo instructions for `mangayomi-dev`. Each app directory keeps its own
 
 ## Layout
 
-- `apps/mangayomi-forked/`: the fork on the framework it used before the
+- `apps/mangayomi-f/`: the fork on the framework it used before the
   Shiori rewrite.
-- `apps/mangayomi-forked-shiori/`: the app on the Shiori interface.
+- `apps/mangayomi-f-shiori/`: the app on the Shiori interface.
 - `packages/mangayomi-core/`: the business half shared by both apps:
   `lib/models/` stored models, `lib/services/` outside work,
   `lib/repositories/` storage, `lib/eval/` extensions, `lib/providers/` shared
@@ -27,8 +27,8 @@ released.
 
 ## Checks
 
-In each touched project directory (`apps/mangayomi-forked/`,
-`apps/mangayomi-forked-shiori/`, `packages/mangayomi-core/`):
+In each touched project directory (`apps/mangayomi-f/`,
+`apps/mangayomi-f-shiori/`, `packages/mangayomi-core/`):
 
 ```bash
 flutter pub get
@@ -43,7 +43,7 @@ sh packages/mangayomi-core/tool/check_boundary.sh
 ```
 
 Tests mirror the sources under each project's `test/`. The Shiori architecture
-suite (`apps/mangayomi-forked-shiori/test/core/architecture/architecture_test.dart`)
+suite (`apps/mangayomi-f-shiori/test/core/architecture/architecture_test.dart`)
 enforces app/core boundaries and runs the core boundary script. Never cut a
 release build locally.
 
@@ -69,14 +69,14 @@ passed. The changelog is written after the release exists, as its own commit. A
 changelog change dispatches the release-only repository's `release-notes`
 workflow, which syncs `CHANGELOG.md` into that repository and updates its own
 release message. Running `Sync Release Repositories` manually syncs app and core
-files into one or both release-only repositories (`both`, `mangayomi-forked`,
-or `mangayomi-forked-shiori`) without building or creating a release. A
+files into one or both release-only repositories (`both`, `mangayomi-f`,
+or `mangayomi-f-shiori`) without building or creating a release. A
 repository secret named `RELEASE_TOKEN` must exist on this repository with
 permission only to trigger workflows (dispatch) in both release-only
 repositories.
 
 The workflow copies the app directory flat into its release-only repository
-(`mangayomi-forked` or `mangayomi-forked-shiori`). Release-only repositories are
+(`mangayomi-f` or `mangayomi-f-shiori`). Release-only repositories are
 generated from `main`; never edit them by hand.
 
 Android is signed with the fork's own key, kept in repository secrets and
@@ -91,7 +91,7 @@ own libraries; the `.deb` and `.rpm` take `mpv` from the system.
   takes the next id in declaration order, existing ids never move.
 - Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
   `hook/build.dart` compiles the image decoder from `lib/native/image_decoder/`.
-  `apps/mangayomi-forked/packages/volume_controller` is vendored.
+  `apps/mangayomi-f/packages/volume_controller` is vendored.
 - Shiori extras: `packages/shiori/` is the design system,
   `packages/mangayomi_sync/` the shared sync format,
   `packages/remote_webview_interceptor/` the sentinel web view, and `server/`

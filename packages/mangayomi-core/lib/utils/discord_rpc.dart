@@ -46,9 +46,9 @@ class DiscordRPC {
     required this.applicationId,
     this.autoRetry = true,
     this.retryDelayInSeconds = 10,
-    this.appName = 'Mangayomi Forked',
-    this.repoLabel = 'Get Mangayomi Forked',
-    this.repoUrl = 'https://github.com/mangayomi-forked/mangayomi-forked',
+    this.appName = 'Mangayomi F',
+    this.repoLabel = 'Get Mangayomi F',
+    this.repoUrl = 'https://github.com/mangayomi-forked/mangayomi-f',
   }) {
     activity = RpcActivity(
       assets: RPCAssets(largeImage: "app-icon", largeText: appName),

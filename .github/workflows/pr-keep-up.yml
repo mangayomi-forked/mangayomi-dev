@@ -55,12 +55,12 @@ jobs:
             exit 0
           fi
 
-          if [ "$failing_app" = "mangayomi-forked" ]; then
+          if [ "$failing_app" = "mangayomi-f" ]; then
             title="[Keep-up forked]"
-            passing_app="mangayomi-forked-shiori"
-          elif [ "$failing_app" = "mangayomi-forked-shiori" ]; then
+            passing_app="mangayomi-f-shiori"
+          elif [ "$failing_app" = "mangayomi-f-shiori" ]; then
             title="[Keep-up Shiori]"
-            passing_app="mangayomi-forked"
+            passing_app="mangayomi-f"
           else
             echo "Unexpected failing app '$failing_app'; skipping keep-up issue."
             exit 0

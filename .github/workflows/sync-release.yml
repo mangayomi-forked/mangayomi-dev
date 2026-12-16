@@ -13,8 +13,8 @@ on:
         type: choice
         options:
           - both
-          - mangayomi-forked
-          - mangayomi-forked-shiori
+          - mangayomi-f
+          - mangayomi-f-shiori
 
 permissions:
   contents: read
@@ -36,16 +36,16 @@ jobs:
           set -euo pipefail
           case "$TARGET_INPUT" in
             both)
-              repos=("mangayomi-forked/mangayomi-forked" "mangayomi-forked/mangayomi-forked-shiori")
+              repos=("mangayomi-forked/mangayomi-f" "mangayomi-forked/mangayomi-f-shiori")
               ;;
-            mangayomi-forked)
-              repos=("mangayomi-forked/mangayomi-forked")
+            mangayomi-f)
+              repos=("mangayomi-forked/mangayomi-f")
               ;;
-            mangayomi-forked-shiori)
-              repos=("mangayomi-forked/mangayomi-forked-shiori")
+            mangayomi-f-shiori)
+              repos=("mangayomi-forked/mangayomi-f-shiori")
               ;;
             *)
-              echo "error: unknown target '$TARGET_INPUT'; expected both, mangayomi-forked, or mangayomi-forked-shiori" >&2
+              echo "error: unknown target '$TARGET_INPUT'; expected both, mangayomi-f, or mangayomi-f-shiori" >&2
               exit 1
               ;;
           esac
