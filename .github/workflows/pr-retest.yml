@@ -241,7 +241,7 @@ jobs:
   forked:
     name: forked CI
     needs: [prepare]
-    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'ui' && needs.prepare.outputs.touch_forked == 'true' }}
+    if: ${{ needs.prepare.outputs.authorized == 'true' && (needs.prepare.outputs.class == 'core' || needs.prepare.outputs.touch_forked == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/ci-forked.yml
@@ -252,7 +252,7 @@ jobs:
   shiori:
     name: shiori CI
     needs: [prepare]
-    if: ${{ needs.prepare.outputs.authorized == 'true' && needs.prepare.outputs.class == 'ui' && needs.prepare.outputs.touch_shiori == 'true' }}
+    if: ${{ needs.prepare.outputs.authorized == 'true' && (needs.prepare.outputs.class == 'core' || needs.prepare.outputs.touch_shiori == 'true') }}
     permissions:
       contents: read
     uses: ./.github/workflows/ci-shiori.yml
