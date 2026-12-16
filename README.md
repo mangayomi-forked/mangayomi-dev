@@ -1,3 +1,5 @@
+> If you are looking for the app releases, check out [mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) or [mangayomi-forked-shiori](https://github.com/mangayomi-forked/mangayomi-forked-shiori).
+
 # mangayomi-dev
 
 One development home for the Mangayomi apps and the core they share:
