@@ -7,7 +7,21 @@ bridge.
 The app depends on this package and owns every screen. Nothing here renders a
 page; it holds the work the screens do.
 
-For any App using this core, It is recommended to add this as a submodule and use file path in pub.spec. For your convenience to testing.
+## In this monorepo
+
+Both apps consume this package by relative path from `pubspec.yaml`:
+`../../packages/mangayomi-core` (from `apps/mangayomi-forked/` and
+`apps/mangayomi-forked-shiori/`). It is shared by both apps from
+`packages/mangayomi-core/`; edit it here, not through a submodule or a
+published version. Its checks:
+
+```bash
+cd packages/mangayomi-core
+flutter pub get
+flutter analyze
+flutter test
+sh tool/check_boundary.sh
+```
 
 ## License
 

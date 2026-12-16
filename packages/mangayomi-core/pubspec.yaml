@@ -2,7 +2,7 @@ name: mangayomi_core
 description: Business half of the Mangayomi app.
 publish_to: none
 version: 1.0.0
-repository: https://github.com/mangayomi-forked/mangayomi-core-package
+repository: https://github.com/mangayomi-forked/mangayomi-dev
 
 environment:
   sdk: ^3.13.5

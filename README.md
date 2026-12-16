@@ -1,0 +1,71 @@
+# mangayomi-dev
+
+One development home for the Mangayomi apps and the core they share:
+
+- `apps/mangayomi-forked/`: the fork on the framework it used before the
+  Shiori rewrite.
+- `apps/mangayomi-forked-shiori/`: the app on the Shiori interface.
+- `packages/mangayomi-core/`: the business half shared by both apps, holding
+  models, services, storage, extension evaluation, shared state, utilities,
+  translations, and the native bridge.
+
+Both apps depend on the core by relative path
+(`../../packages/mangayomi-core`), never by a published version. There are no
+submodules.
+
+## Clone
+
+```bash
+git clone https://github.com/mangayomi-forked/mangayomi-dev.git
+cd mangayomi-dev
+```
+
+## Building and checks
+
+Flutter stable and Rust installed through `rustup` are required. Each project
+has its own `pubspec.yaml`; run commands inside the project directory:
+
+```bash
+# inside apps/mangayomi-forked, apps/mangayomi-forked-shiori, or packages/mangayomi-core
+flutter pub get
+flutter analyze
+flutter test
+```
+
+The core boundary check runs from the repository root:
+
+```bash
+sh packages/mangayomi-core/tool/check_boundary.sh
+```
+
+To build an app locally, run `flutter build linux --debug` from its directory.
+See each app's `README.md` for the Linux system packages.
+
+## Contributing
+
+Work lands on `main` as a single pull request. Because the core is a relative
+path dependency, one pull request can change `packages/mangayomi-core/` and
+either or both apps together; keep core changes compatible with both apps. Use
+conventional commit messages.
+
+CI runs analyzer and tests for both apps and the core, plus the core boundary
+check. The required `merge-gate` check must pass before merge. See `AGENTS.md`
+for the full checks, CI, and release rules.
+
+## Releasing
+
+`mangayomi-forked` and `mangayomi-forked-shiori` are release-only repositories:
+they receive a flat copy of the corresponding directory under `apps/` from
+`main` when a release is built. A version bump in an app's `pubspec.yaml`
+triggers its release workflow. Source changes go here, never in the
+release-only repositories.
+
+## Extensions
+
+Neither app ships sources. Add extension repositories against our
+[mirror](https://github.com/mangayomi-forked/mangayomi-extensions), or explore
+[keiyoushi's extensions](https://github.com/keiyoushi/extensions).
+
+## License
+
+Apache-2.0. Each project keeps its own `LICENSE` and original copyright notice.

@@ -23,7 +23,7 @@ flowchart TD
     UI["4. Presentation Layer (lib/modules/**, lib/router/**, lib/main.dart)"]
     STATE["3. Application / Shared State Layer (lib/providers/**)"]
     DATA["2. Data & Domain Services Layer (lib/repositories/**, lib/services/**, lib/eval/**)"]
-    CORE["1. Core & Models Layer (mangayomi_core submodule lib/models/**; app lib/utils/**, lib/l10n/**)"]
+    CORE["1. Core & Models Layer (mangayomi_core package at ../../packages/mangayomi-core/lib/models/**; app lib/utils/**, lib/l10n/**)"]
 
     UI --> STATE
     UI --> DATA
@@ -33,9 +33,9 @@ flowchart TD
     DATA --> CORE
 ```
 
-### Layer 1: Core & Models (`packages/mangayomi_core/lib/models/`, `lib/utils/`, `lib/l10n/`)
-- **Data Models Submodule:** Data models, Isar collection schemas, and serialization (`fromJson`/`toJson`) now live in the `mangayomi_core` package at `packages/mangayomi_core` (its own repository, branch `main`). The app layers sit above it and import models only as `package:mangayomi_core/models/...`. The app must never recreate `lib/models/` or reach into `packages/mangayomi_core/` by filesystem path.
-- **Boundary Checked Both Ways:** The app never edits the core package, and the core package never imports the app. `test/core/architecture/architecture_test.dart` enforces the app side (models only via package URI, no `lib/models/`) and runs `packages/mangayomi_core/tool/check_boundary.sh` for the core side (core never imports `package:mangayomi/`).
+### Layer 1: Core & Models (`../../packages/mangayomi-core/lib/models/`, `lib/utils/`, `lib/l10n/`)
+- **Data Models Package:** Data models, Isar collection schemas, and serialization (`fromJson`/`toJson`) now live in the shared `mangayomi_core` package at `../../packages/mangayomi-core` (part of the `mangayomi-dev` monorepo, shared with the legacy fork). The app layers sit above it and import models only as `package:mangayomi_core/models/...`. The app must never recreate `lib/models/` or reach into `../../packages/mangayomi-core/` by filesystem path; core changes are made in `packages/mangayomi-core/` and can land in the same pull request as app changes.
+- **Boundary Checked Both Ways:** The core package never imports the app. `test/core/architecture/architecture_test.dart` enforces the app side (models only via package URI, no `lib/models/`) and runs `../../packages/mangayomi-core/tool/check_boundary.sh` for the core side (core never imports `package:mangayomi/`).
 - **Responsibility:** Pure data structures, Isar collection schemas, serialization (`fromJson`/`toJson`), pure formatting/parsing utilities, and localization strings.
 - **Allowed Imports:** Dart/Flutter SDK primitives, third-party data packages (`isar_community`, `collection`, `path`).
 - **Forbidden Imports:**
@@ -100,7 +100,7 @@ flowchart TD
 
 ### Rule 2: Zero `lib/modules/` Imports in Lower Layers
 If a class, enum, model, or provider is needed by `lib/services/` or `lib/repositories/`, **it does not belong in `lib/modules/`**:
-- Shared data models belong in the `mangayomi_core` package (`packages/mangayomi_core/lib/models/`).
+- Shared data models belong in the `mangayomi_core` package (`../../packages/mangayomi-core/lib/models/`).
 - Shared state providers belong in `lib/providers/`.
 - Shared domain/archive/file logic belongs in `lib/services/`.
 
@@ -145,5 +145,5 @@ This test suite statically inspects all `.dart` files under `lib/` and fails imm
 6. Sibling media modules (`manga`, `anime`, `novel`) import each other directly.
 7. Direct Isar database access (`db.dart`) is imported outside `lib/repositories/` and bootstrap.
 8. Any module file in `lib/modules/` exceeds the 1,400-line ceiling.
-9. `lib/models/` is recreated, or any app file imports models outside `package:mangayomi_core/models/...` (including filesystem paths into `packages/mangayomi_core/`).
-10. The `mangayomi_core` boundary checker (`packages/mangayomi_core/tool/check_boundary.sh`) fails, i.e. the core package reaches back into the app.
+9. `lib/models/` is recreated, or any app file imports models outside `package:mangayomi_core/models/...` (including filesystem paths into `../../packages/mangayomi-core/`).
+10. The `mangayomi_core` boundary checker (`../../packages/mangayomi-core/tool/check_boundary.sh`) fails, i.e. the core package reaches back into the app.

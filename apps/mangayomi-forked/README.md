@@ -15,15 +15,16 @@ the code from before the rewrite, with the fixes and features that landed after
 it brought back by hand. It is not the original project and has no connection
 to it.
 
-## Branches
+## Source and releases
 
-| Branch | What it is |
-|--------|------------|
-| `legacy-ff` | The app on its last framework. This is the branch that is built and worked on. |
-| `rewritten` | The newer code as it stood when the original repository disappeared. Kept as a reference for cherry-picking; it is not built. |
+Source development lives in [mangayomi-dev](https://github.com/mangayomi-forked/mangayomi-dev),
+under `apps/mangayomi-forked/`, sharing the core package at
+`packages/mangayomi-core/` with the Shiori app. The release-only
+`mangayomi-forked` repository receives a flat copy of this app directory from
+`main` when a release is built.
 
 ## Extensions
-The app ships with no sources. Add the repository against our [mirror](https://github.com/mangayomi-forked/mangayomi-extensions). 
+The app ships with no sources. Add the repository against our [mirror](https://github.com/mangayomi-forked/mangayomi-extensions).
 You can also explore [keiyoushi's extension](https://github.com/keiyoushi/extensions).
 
 ## Building
@@ -33,7 +34,8 @@ needs `clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
 libsoup-3.0-dev libsecret-1-dev libepoxy-dev libmpv-dev patchelf`.
 
 ```bash
-git clone --recurse-submodules https://github.com/mangayomi-forked/mangayomi-forked.git
+git clone https://github.com/mangayomi-forked/mangayomi-dev.git
+cd mangayomi-dev/apps/mangayomi-forked
 flutter pub get
 flutter build linux --debug
 ```

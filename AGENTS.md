@@ -1,0 +1,107 @@
+# mangayomi-dev
+
+Monorepo instructions for `mangayomi-dev`. Each app directory keeps its own
+`AGENTS.md` for app-specific layout.
+
+## Layout
+
+- `apps/mangayomi-forked/`: the fork on the framework it used before the
+  Shiori rewrite.
+- `apps/mangayomi-forked-shiori/`: the app on the Shiori interface.
+- `packages/mangayomi-core/`: the business half shared by both apps:
+  `lib/models/` stored models, `lib/services/` outside work,
+  `lib/repositories/` storage, `lib/eval/` extensions, `lib/providers/` shared
+  state, `lib/utils/` and `lib/l10n/` strings, and the native bridge under
+  `lib/ffi/` and `lib/src/rust/`. Flutter, Riverpod, Isar.
+- Both app `pubspec.yaml` files consume the core by relative path:
+  `../../packages/mangayomi-core`. The app depends on it by path, never by a
+  published version. The core never imports the app; the app imports core by
+  package URI only and never reaches into core by filesystem path.
+- There are no submodules; do not add one.
+- `.github/` at the repository root owns all workflows and templates. Do not
+  add app-local `.github/` directories or workflow files.
+
+`main` is the only development branch. Source for both apps and the core lands
+there; app directories are copied flat into the release-only repositories when
+released.
+
+## Checks
+
+In each touched project directory (`apps/mangayomi-forked/`,
+`apps/mangayomi-forked-shiori/`, `packages/mangayomi-core/`):
+
+```bash
+flutter pub get
+flutter analyze
+flutter test
+```
+
+From the repository root, also run the core boundary check:
+
+```bash
+sh packages/mangayomi-core/tool/check_boundary.sh
+```
+
+Tests mirror the sources under each project's `test/`. The Shiori architecture
+suite (`apps/mangayomi-forked-shiori/test/core/architecture/architecture_test.dart`)
+enforces app/core boundaries and runs the core boundary script. Never cut a
+release build locally.
+
+## CI
+
+Root workflows in `.github/workflows/` run analyzer and tests for both apps and
+the core, plus the core boundary check. The sync-server workflow checks
+`apps/mangayomi-forked-shiori/server/`, its `packages/mangayomi_sync/` and
+`rust/sync_host/` when they change.
+
+Pull request automation validates PRs and the required `merge-gate` check
+aggregates the required jobs; `merge-gate` must be green before merge.
+Documentation-only changes skip the build and test jobs.
+
+## Releasing
+
+Releases run from root workflows on `main`. To release an app, put the version
+in two places in that app directory: `version:` in `pubspec.yaml`, which names
+the artifacts, and the constant in `lib/utils/app_version.dart`, which is what
+the running app reports. Ordinary work never touches either version. A version
+in `pubspec.yaml` that has no release yet (or a `v*` tag, or a manual run)
+starts the release build: every platform is built, and the release and tag are
+created only if every job passed. The changelog is written after the release
+exists, as its own commit.
+
+The workflow copies the app directory flat into its release-only repository
+(`mangayomi-forked` or `mangayomi-forked-shiori`). Release-only repositories are
+generated from `main`; never edit them by hand.
+
+Android is signed with the fork's own key, kept in repository secrets and
+backed up outside the repository; losing it forces every installed user to
+reinstall. Windows, macOS and iOS builds are unsigned. The AppImage bundles its
+own libraries; the `.deb` and `.rpm` take `mpv` from the system.
+
+## App-specific facts
+
+- Generated code is committed and hand-edited, because the generators do not
+  resolve against this Flutter. Stored models are read back by id: a new field
+  takes the next id in declaration order, existing ids never move.
+- Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
+  `hook/build.dart` compiles the image decoder from `lib/native/image_decoder/`.
+  `apps/mangayomi-forked/packages/volume_controller` is vendored.
+- Shiori extras: `packages/shiori/` is the design system,
+  `packages/mangayomi_sync/` the shared sync format,
+  `packages/remote_webview_interceptor/` the sentinel web view, and `server/`
+  the sync server.
+- Platform folders (`android/`, `ios/`, `linux/`, `macos/`, `windows/`) stay
+  with each app.
+
+## Commits
+
+Conventional commits (`feat`, `fix`, `ci`, `chore`, `test`, `docs`). Subject is
+the code or area and a short phrase, reasoning in the body, one concern per
+commit, no version bump. `README.md`, `AGENTS.md` and `CHANGELOG.md` need
+approval before pushing.
+
+## Never
+
+No `ignore:`, `ignore_for_file:` or `@Suppress`; fix the cause. No secrets in
+the repository. Do not reintroduce submodules, app-local `.github/` folders, or
+hand-edited release-only repositories.
