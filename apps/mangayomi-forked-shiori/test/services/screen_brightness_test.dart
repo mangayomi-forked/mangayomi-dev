@@ -4,7 +4,7 @@ import 'package:mangayomi_core/services/screen_brightness.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.kodjodevf.mangayomi.screen_brightness');
+  const channel = MethodChannel('com.mangayomi.forked.screen_brightness');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

@@ -30,7 +30,7 @@ class MainActivity: FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.libmtorrentserver",
+            "com.mangayomi.forked.libmtorrentserver",
             StandardMethodCodec.INSTANCE,
             flutterEngine.dartExecutor.binaryMessenger.makeBackgroundTaskQueue()
         ).setMethodCallHandler { call, result ->
@@ -52,7 +52,7 @@ class MainActivity: FlutterFragmentActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.apk_install",
+            "com.mangayomi.forked.apk_install",
             StandardMethodCodec.INSTANCE,
             flutterEngine.dartExecutor.binaryMessenger.makeBackgroundTaskQueue()
         ).setMethodCallHandler { call, result ->
@@ -70,7 +70,7 @@ class MainActivity: FlutterFragmentActivity() {
 
         volumeKeysChannel = MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.volume_keys"
+            "com.mangayomi.forked.volume_keys"
         ).also { channel ->
             channel.setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -91,7 +91,7 @@ class MainActivity: FlutterFragmentActivity() {
         // setting is left alone and comes back with "reset".
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.screen_brightness"
+            "com.mangayomi.forked.screen_brightness"
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "set" -> {
@@ -132,7 +132,7 @@ class MainActivity: FlutterFragmentActivity() {
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
-            "com.kodjodevf.mangayomi.device",
+            "com.mangayomi.forked.device",
             StandardMethodCodec.INSTANCE
         ).setMethodCallHandler { call, result ->
             when (call.method) {

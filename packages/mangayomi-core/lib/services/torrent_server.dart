@@ -194,7 +194,7 @@ class MTorrentServer {
         int port = 0;
         if (isMobile) {
           const channel = MethodChannel(
-            'com.kodjodevf.mangayomi.libmtorrentserver',
+            'com.mangayomi.forked.libmtorrentserver',
           );
           port = await channel.invokeMethod('start', {"config": config});
         } else {

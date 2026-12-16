@@ -4,7 +4,7 @@ import 'package:mangayomi_core/services/volume_keys.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('com.kodjodevf.mangayomi.volume_keys');
+  const channel = MethodChannel('com.mangayomi.forked.volume_keys');
   final messenger =
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
 

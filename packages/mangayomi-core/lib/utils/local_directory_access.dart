@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 class LocalDirectoryAccess {
   static const _channel = MethodChannel(
-    'com.kodjodevf.mangayomi.local_directory_access',
+    'com.mangayomi.forked.local_directory_access',
   );
 
   static Future<String?> pickDirectory() async {

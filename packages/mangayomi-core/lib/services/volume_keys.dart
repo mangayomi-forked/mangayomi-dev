@@ -14,7 +14,7 @@ import 'package:flutter/services.dart';
 class VolumeKeys {
   VolumeKeys._();
 
-  static const _channel = MethodChannel('com.kodjodevf.mangayomi.volume_keys');
+  static const _channel = MethodChannel('com.mangayomi.forked.volume_keys');
 
   static void Function(bool up)? _onPress;
 

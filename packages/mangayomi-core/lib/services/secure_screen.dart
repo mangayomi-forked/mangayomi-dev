@@ -24,7 +24,6 @@ abstract final class SecureScreen {
   static const _channels = [
     'com.mangayomi.shiori.secure_screen',
     'com.mangayomi.forked.secure_screen',
-    'com.kodjodevf.mangayomi.secure_screen',
   ];
 
   static bool _secure = false;

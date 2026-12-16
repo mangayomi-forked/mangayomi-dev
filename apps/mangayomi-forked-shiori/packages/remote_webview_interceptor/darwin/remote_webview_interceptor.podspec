@@ -6,9 +6,9 @@ Pod::Spec.new do |s|
 Routes the http and https requests of selected WKWebViews through a URL scheme
 handler, so the app can answer them itself or load them from the network.
                        DESC
-  s.homepage         = 'https://github.com/kodjodevf/mangayomi'
+  s.homepage         = 'https://github.com/mangayomi-forked/mangayomi-dev'
   s.license          = { :type => 'Apache-2.0' }
-  s.author           = { 'Mangayomi' => 'kodjodevf@users.noreply.github.com' }
+  s.author           = { 'mangayomi-forked' => '106313632+MenaHere@users.noreply.github.com' }
   s.source           = { :path => '.' }
   s.source_files     = 'Classes/**/*.swift'
   s.ios.dependency 'Flutter'
