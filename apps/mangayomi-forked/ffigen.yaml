@@ -1,10 +1,10 @@
 # Run with `flutter pub run ffigen --config ffigen.yaml`.
 name: TorrentLibrary
-description: Bindings to `packages/mangayomi_core/lib/ffi/libmtorrentserver.h`.
-output: 'packages/mangayomi_core/lib/ffi/generated_bindings.dart'
+description: Bindings to `../../packages/mangayomi-core/lib/ffi/libmtorrentserver.h`.
+output: '../../packages/mangayomi-core/lib/ffi/generated_bindings.dart'
 headers:
   entry-points:
-    - 'packages/mangayomi_core/lib/ffi/libmtorrentserver.h'
+    - '../../packages/mangayomi-core/lib/ffi/libmtorrentserver.h'
 preamble: |
   // ignore_for_file: always_specify_types
   // ignore_for_file: camel_case_types
