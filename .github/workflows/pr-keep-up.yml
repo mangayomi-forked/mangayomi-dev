@@ -1,0 +1,79 @@
+name: PR Post-Merge Keep-Up Issue
+
+on:
+  pull_request_target:
+    types: [closed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-keep-up-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  keep-up:
+    name: create keep-up issue
+    if: ${{ github.event.pull_request.merged == true }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: read
+    steps:
+      - name: Create or update keep-up issue
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: |
+          set -euo pipefail
+
+          marker_body=$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | awk '/<!-- mangayomi-pr-bot:v1:/{line=$0} END{print line}')
+          payload=$(printf '%s\n' "$marker_body" | sed -n 's/.*<!-- mangayomi-pr-bot:v1:\(.*\) -->.*/\1/p')
+          if [ -z "$payload" ] || ! printf '%s' "$payload" | jq -e . >/dev/null 2>&1; then
+            echo "No bot marker found for PR #$PR_NUMBER; skipping keep-up issue."
+            exit 0
+          fi
+
+          pr_class=$(printf '%s' "$payload" | jq -r '.class // empty')
+          result=$(printf '%s' "$payload" | jq -r '.result // empty')
+          failing_len=$(printf '%s' "$payload" | jq -r '(.failing_apps // []) | length')
+          failing_app=$(printf '%s' "$payload" | jq -r '(.failing_apps // [])[0] // empty')
+
+          if [ "$pr_class" != "core" ] || [ "$result" != "pass" ] || [ "$failing_len" -ne 1 ]; then
+            echo "No keep-up issue needed for PR #$PR_NUMBER."
+            exit 0
+          fi
+
+          if [ "$failing_app" = "mangayomi-forked" ]; then
+            title="[Keep-up forked]"
+            passing_app="mangayomi-forked-shiori"
+          elif [ "$failing_app" = "mangayomi-forked-shiori" ]; then
+            title="[Keep-up Shiori]"
+            passing_app="mangayomi-forked"
+          else
+            echo "Unexpected failing app '$failing_app'; skipping keep-up issue."
+            exit 0
+          fi
+
+          printf '%s' "$payload" | jq -r '(.warnings // [])[]' > warnings.txt
+
+          {
+            printf 'PR #%s (%s) was merged after passing CI on %s and failing CI on %s. Please update %s to match the core change.\n' \
+              "$PR_NUMBER" "$PR_TITLE" "$passing_app" "$failing_app" "$failing_app"
+            printf '\nMerged PR: %s\n' "$PR_URL"
+            if [ -s warnings.txt ]; then
+              printf '\n'
+              cat warnings.txt
+            fi
+          } > body.md
+
+          existing=$(gh issue list --repo "$REPO" --state open --limit 100 --json number,title | jq -r --arg t "$title" '[.[] | select(.title == $t) | .number][0] // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$REPO" --body-file body.md >/dev/null
+          else
+            gh issue create --repo "$REPO" --title "$title" --body-file body.md >/dev/null
+          fi

@@ -1,0 +1,56 @@
+name: PR Merge Gate On Main Advance
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+  checks: write
+
+concurrency:
+  group: pr-main-stale
+  cancel-in-progress: true
+
+jobs:
+  stale:
+    name: close merge-gate on open PRs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark merge-gate failed for every open PR head
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          MAIN_SHA: ${{ github.event.after || github.sha }}
+          TARGET_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+
+          set_gate_failure() {
+            local sha="$1" desc="$2"
+            desc="${desc:0:140}"
+            if gh api "repos/$REPO/statuses/$sha" -X POST \
+                -f state=failure -f context=merge-gate -f description="$desc" -f target_url="$TARGET_URL" >/dev/null 2>&1; then
+              return 0
+            fi
+            local id
+            id=$(gh api "repos/$REPO/commits/$sha/check-runs?check_name=merge-gate&filter=latest" --jq '.check_runs[0].id // empty' 2>/dev/null || true)
+            if [ -n "$id" ]; then
+              gh api "repos/$REPO/check-runs/$id" -X PATCH -f status=completed -f conclusion=failure -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+            else
+              gh api "repos/$REPO/check-runs" -X POST -f name=merge-gate -f head_sha="$sha" -f status=completed -f conclusion=failure -f "output[title]=merge-gate" -f "output[summary]=$desc" >/dev/null
+            fi
+          }
+
+          desc="main advanced to ${MAIN_SHA:0:12}; rerun required"
+          mapfile -t prs < <(gh pr list --repo "$REPO" --state open --limit 500 --json number,headRefOid --jq '.[] | "\(.number) \(.headRefOid)"')
+          for row in "${prs[@]}"; do
+            [ -n "$row" ] || continue
+            read -r _num sha <<< "$row"
+            if [ -n "$sha" ]; then
+              set_gate_failure "$sha" "$desc"
+            fi
+          done
