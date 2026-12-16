@@ -5,6 +5,20 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-beta.1
+
+### [2026-12-16]
+
+#### Added
+
+- Developer mode shows a source's code error on the source screen itself, with details to copy or fix in the code editor.
+
+#### Fixed
+
+- The startup error screen explains what to try, recent updates and the updates badge stay in sync with what was seen, and desktop window size and position are saved reliably.
+- Restoring a backup keeps device-local settings such as updates last-seen state and library category selections.
+- The source home, reader, extension and settings screens follow the shared core.
+
 ## Version 1.0.0-beta
 
 ### [2026-12-14]

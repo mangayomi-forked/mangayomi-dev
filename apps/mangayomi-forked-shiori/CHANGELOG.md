@@ -3,6 +3,16 @@
 All notable changes to this project are documented here, in the format from
 [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## Unreleased
+
+## Version 1.0.0-alpha.1
+
+### [2026-12-16]
+
+#### Fixed
+
+- Turning on logs no longer crashes the logger or floods the terminal with repeated errors when log lines arrive quickly.
+
 ## Version 1.0.0-alpha
 
 ### [2026-12-16]
