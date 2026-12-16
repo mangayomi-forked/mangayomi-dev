@@ -1,8 +1,8 @@
-> 🔍 If you are looking for the app releases, check out [mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) or [mangayomi-forked-shiori](https://github.com/mangayomi-forked/mangayomi-forked-shiori).
-
 <p align="center">
  <img width=180px height=180px src="./assets/icon.png"/>
 </p>
+
+> 🔍 If you are looking for the app releases, please check out [mangayomi-forked](https://github.com/mangayomi-forked/mangayomi-forked) or [mangayomi-forked-shiori](https://github.com/mangayomi-forked/mangayomi-forked-shiori).
 
 # mangayomi-dev
 
