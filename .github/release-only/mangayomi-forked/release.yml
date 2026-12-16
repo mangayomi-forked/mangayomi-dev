@@ -180,6 +180,8 @@ jobs:
       - name: Commit and push sync
         id: commit
         if: steps.plan.outputs.skip != 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -190,8 +192,7 @@ jobs:
           else
             git commit -m "chore: sync app from mangayomi-dev"
           fi
-          branch="$(git rev-parse --abbrev-ref HEAD)"
-          git push origin "HEAD:refs/heads/$branch"
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
           echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build-android-apks:
@@ -670,6 +671,7 @@ jobs:
 
 
   publish-release:
+    if: needs.prepare.outputs.skip != 'true'
     needs:
       - prepare
       - build-android-apks
