@@ -50,9 +50,7 @@ release build locally.
 ## CI
 
 Root workflows in `.github/workflows/` run analyzer and tests for both apps and
-the core, plus the core boundary check. The sync-server workflow checks
-`apps/mangayomi-forked-shiori/server/`, its `packages/mangayomi_sync/` and
-`rust/sync_host/` when they change.
+the core, plus the core boundary check.
 
 Pull request automation validates PRs and the required `merge-gate` check
 aggregates the required jobs; `merge-gate` must be green before merge.
