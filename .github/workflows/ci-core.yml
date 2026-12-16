@@ -1,0 +1,169 @@
+name: Core CI
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check out
+        required: false
+        type: string
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'packages/mangayomi-core/**'
+      - '.github/workflows/ci-core.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: core check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref || github.sha }}
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Run checks
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+
+          project_dir="packages/mangayomi-core"
+          summary_file="ci-summary-core.txt"
+          work="$(mktemp -d)"
+          blocks="$work/blocks"
+          : > "$blocks"
+          failed_stages=()
+          summary_written=0
+
+          extract_tail() {
+            tail -n "$2" "$1" | sed '/^[[:space:]]*$/d'
+          }
+
+          finalize_summary() {
+            if [ "$summary_written" -eq 1 ]; then
+              summary_written=1
+              return 0
+            fi
+            if [ "${#failed_stages[@]}" -eq 0 ]; then
+              printf 'PASS\n' > "$summary_file"
+            else
+              local joined="" stage
+              for stage in "${failed_stages[@]}"; do
+                if [ -n "$joined" ]; then
+                  joined="$joined, "
+                fi
+                joined="$joined$stage"
+              done
+              {
+                echo "FAIL"
+                echo "Failed stages: $joined"
+                echo
+                cat "$blocks"
+              } > "$summary_file"
+            fi
+            summary_written=1
+          }
+
+          trap 'finalize_summary || true' EXIT
+
+          record_failure() {
+            local stage="$1"
+            local detail_file="$2"
+            local max_lines=10
+            local line_count
+            failed_stages+=("$stage")
+            line_count="$(awk 'END { print NR }' "$detail_file")"
+            {
+              echo "## $stage"
+              if [ "$line_count" -eq 0 ]; then
+                echo "(no output captured)"
+              else
+                head -n "$max_lines" "$detail_file"
+                if [ "$line_count" -gt "$max_lines" ]; then
+                  echo "(truncated)"
+                fi
+              fi
+              echo
+            } >> "$blocks"
+          }
+
+          echo "::group::flutter pub get ($project_dir)"
+          (cd "$project_dir" && flutter pub get) 2>&1 | tee "$work/pub-get.log"
+          pub_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$pub_rc" -ne 0 ]; then
+            extract_tail "$work/pub-get.log" 10 > "$work/pub-get.detail"
+            record_failure "pub get" "$work/pub-get.detail"
+            finalize_summary
+            cat "$summary_file"
+            exit 1
+          fi
+
+          echo "::group::flutter analyze ($project_dir)"
+          (cd "$project_dir" && flutter analyze --no-fatal-infos --no-fatal-warnings) 2>&1 | tee "$work/analyze.log"
+          analyze_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$analyze_rc" -ne 0 ]; then
+            grep -iE '(^|[^A-Za-z])error([^A-Za-z]|$)' "$work/analyze.log" > "$work/analyze.detail"
+            if [ ! -s "$work/analyze.detail" ]; then
+              extract_tail "$work/analyze.log" 10 > "$work/analyze.detail"
+            fi
+            record_failure "analyze" "$work/analyze.detail"
+          fi
+
+          echo "::group::boundary check ($project_dir)"
+          (cd "$project_dir" && sh tool/check_boundary.sh) 2>&1 | tee "$work/boundary.log"
+          boundary_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$boundary_rc" -ne 0 ]; then
+            sed '/^[[:space:]]*$/d' "$work/boundary.log" > "$work/boundary.detail"
+            record_failure "boundary" "$work/boundary.detail"
+          fi
+
+          echo "::group::flutter test ($project_dir)"
+          (cd "$project_dir" && flutter test --reporter expanded) 2>&1 | tee "$work/test.log"
+          test_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$test_rc" -ne 0 ]; then
+            grep -F '[E]' "$work/test.log" \
+              | sed -E 's/^[0-9:]+ [+-][0-9]+([[:space:]]+[+-][0-9]+)*: //' \
+              | sed -E 's/[[:space:]]*\[E\][[:space:]]*$//' \
+              | awk '!seen[$0]++' > "$work/test.detail"
+            if [ ! -s "$work/test.detail" ]; then
+              extract_tail "$work/test.log" 10 > "$work/test.detail"
+            fi
+            record_failure "test" "$work/test.detail"
+          fi
+
+          finalize_summary
+          cat "$summary_file"
+
+          if [ "${#failed_stages[@]}" -gt 0 ]; then
+            exit 1
+          fi
+          exit 0
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-summary-core
+          path: ci-summary-core.txt
+          if-no-files-found: error
