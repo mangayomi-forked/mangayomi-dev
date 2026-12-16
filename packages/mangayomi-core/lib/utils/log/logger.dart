@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:io';
 
 import 'package:mangayomi_core/providers/storage_provider.dart';
@@ -16,10 +17,12 @@ class AppLogger {
   static String? _path;
   static IOSink? _sink;
   static bool _busy = false;
+  static bool _closing = false;
 
-  // One in-flight flush at a time: a second flush while one is running throws
-  // "StreamSink is bound to a stream".
-  static Future<void> _flushing = Future.value();
+  // Lines are written and flushed one at a time by a single drain: the sink
+  // throws "StreamSink is bound to a stream" when add and flush overlap.
+  static final Queue<String> _queue = Queue<String>();
+  static Future<void>? _draining;
 
   // Startup errors are raised before the settings are read, so they are held
   // here until init decides whether to write them. Bounded so a disabled
@@ -93,7 +96,7 @@ class AppLogger {
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}:${now.second.toString().padLeft(2, '0')}';
 
     final logMessage = '[$timestamp][${logLevel.toString()}] $message';
-    if (_sink == null) {
+    if (_sink == null || _closing) {
       if (_pending.length >= _maxPending) _pending.removeAt(0);
       _pending.add(logMessage);
       return;
@@ -102,25 +105,61 @@ class AppLogger {
   }
 
   static void _write(String line) {
+    if (_closing) return;
     final sink = _sink;
     if (sink == null) return;
-    sink.writeln(line);
-    // Flushed per line: on desktop the process ends without running dispose(),
-    // so anything still buffered would be lost with the session it describes.
-    _flushing = _flushing.then((_) => sink.flush()).catchError((_) {});
+    _queue.add(line);
+    _draining ??= _drain(sink);
+  }
+
+  static Future<void> _drain(IOSink sink) async {
+    try {
+      while (_queue.isNotEmpty) {
+        if (!identical(_sink, sink)) break;
+        final line = _queue.removeFirst();
+        sink.writeln(line);
+        // Flushed per line: on desktop the process ends without running
+        // dispose(), so anything still buffered would be lost with the
+        // session it describes.
+        await sink.flush();
+      }
+    } catch (_) {
+      // A broken sink must not turn logging into an error loop: drop the
+      // queued lines and detach it.
+      if (identical(_sink, sink)) {
+        _queue.clear();
+        _sink = null;
+        try {
+          await sink.close();
+        } catch (_) {}
+      }
+    } finally {
+      _draining = null;
+      final current = _sink;
+      if (!_closing &&
+          current != null &&
+          !identical(current, sink) &&
+          _queue.isNotEmpty) {
+        _draining = _drain(current);
+      }
+    }
   }
 
   static Future<void> dispose() async {
     final sink = _sink;
     if (sink == null || _busy) return;
     _busy = true;
+    _closing = true;
     try {
-      await _flushing;
-      await sink.close();
+      final draining = _draining;
+      if (draining != null) await draining;
+      if (identical(_sink, sink)) await sink.close();
     } catch (_) {
       // Everything logged is already on disk from the per-line flush.
     } finally {
       _sink = null;
+      _queue.clear();
+      _closing = false;
       _busy = false;
     }
   }
@@ -143,7 +182,6 @@ class AppLogger {
       return false;
     }
     _sink = sink;
-    _flushing = Future.value();
     _path = file.path;
     return true;
   }
