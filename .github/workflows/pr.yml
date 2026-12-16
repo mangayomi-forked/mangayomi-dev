@@ -435,8 +435,13 @@ jobs:
               message="This change that includes core change is failing on unknown failure"
             fi
           elif [ "$PR_CLASS" = "ui" ]; then
+            if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
+              ui_fail_prefix="This is a UI-side only change for the mangayomi-forked & mangayomi-forked-shiori apps"
+            else
+              ui_fail_prefix="This is a UI-side only change"
+            fi
             if $main_advanced; then
-              message="This is a UI-side only change, ci failed at main advanced during test; retest required"
+              message="${ui_fail_prefix}, ci failed at main advanced during test; retest required"
             elif [ "$result" = "pass" ]; then
               if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
                 app_phrase="mangayomi-forked & mangayomi-forked-shiori"
@@ -457,7 +462,7 @@ jobs:
               if [ -z "$details" ]; then
                 details="unknown failure"
               fi
-              message="This is a UI-side only change, ci failed at ${details}"
+              message="${ui_fail_prefix}, ci failed at ${details}"
             fi
           else
             message=""
