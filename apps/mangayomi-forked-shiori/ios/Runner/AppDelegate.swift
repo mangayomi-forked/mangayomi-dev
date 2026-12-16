@@ -9,7 +9,7 @@ import UniformTypeIdentifiers
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate, UIDocumentPickerDelegate, UIAdaptivePresentationControllerDelegate {
   private var activeBackgroundTasks: [String: UIBackgroundTaskIdentifier] = [:]
   private let localDirectoryBookmarksKey =
-    "com.kodjodevf.mangayomi.local_directory_bookmarks"
+    "com.mangayomi.forked.local_directory_bookmarks"
   private var localDirectoryPickerResult: FlutterResult?
   private weak var localDirectoryPickerController: UIDocumentPickerViewController?
   private var activeSecurityScopedUrls: [String: URL] = [:]
@@ -39,7 +39,7 @@ import UniformTypeIdentifiers
     let messenger = engineBridge.applicationRegistrar.messenger()
 
     let mChannel = FlutterMethodChannel(
-      name: "com.kodjodevf.mangayomi.libmtorrentserver",
+      name: "com.mangayomi.forked.libmtorrentserver",
       binaryMessenger: messenger
     )
     mChannel.setMethodCallHandler({
@@ -61,7 +61,7 @@ import UniformTypeIdentifiers
     })
 
     let backgroundTaskChannel = FlutterMethodChannel(
-      name: "com.kodjodevf.mangayomi.background_task",
+      name: "com.mangayomi.forked.background_task",
       binaryMessenger: messenger
     )
     backgroundTaskChannel.setMethodCallHandler({
@@ -99,7 +99,7 @@ import UniformTypeIdentifiers
     })
 
     let volumeChannel = FlutterMethodChannel(
-      name: "com.kodjodevf.mangayomi.volume_keys",
+      name: "com.mangayomi.forked.volume_keys",
       binaryMessenger: messenger
     )
     volumeKeysChannel = volumeChannel
@@ -118,7 +118,7 @@ import UniformTypeIdentifiers
     })
 
     let brightnessChannel = FlutterMethodChannel(
-      name: "com.kodjodevf.mangayomi.screen_brightness",
+      name: "com.mangayomi.forked.screen_brightness",
       binaryMessenger: messenger
     )
     brightnessChannel.setMethodCallHandler({
@@ -147,7 +147,7 @@ import UniformTypeIdentifiers
     })
 
     let localDirectoryChannel = FlutterMethodChannel(
-      name: "com.kodjodevf.mangayomi.local_directory_access",
+      name: "com.mangayomi.forked.local_directory_access",
       binaryMessenger: messenger
     )
     localDirectoryChannel.setMethodCallHandler({

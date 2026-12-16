@@ -107,7 +107,7 @@ bool? get debugIsTvOverride => _isTvOverride;
 Future<void> initIsTv() async {
   if (!Platform.isAndroid) return;
   try {
-    const channel = MethodChannel('com.kodjodevf.mangayomi.device');
+    const channel = MethodChannel('com.mangayomi.forked.device');
     _isTvDetected = (await channel.invokeMethod<bool>('isTv')) ?? false;
   } catch (_) {
     _isTvDetected = false;
