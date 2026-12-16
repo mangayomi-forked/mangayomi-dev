@@ -66,6 +66,10 @@ they receive a flat copy of the corresponding directory under `apps/` from
 triggers its release workflow. Source changes go here, never in the
 release-only repositories.
 
+Running `Sync Release Repositories` manually syncs an app and the core into one
+or both release-only repositories without building a release. Changelog changes
+sync the release repository's `CHANGELOG.md` and update its release message.
+
 ## Extensions
 
 Neither app ships sources. Add extension repositories against our
