@@ -1,0 +1,87 @@
+name: Release Notes
+
+# Started by workflow_dispatch from mangayomi-dev with a commit SHA. It reads
+# that app's changelog from the public monorepo at that exact commit and
+# updates this repository's newest release with the newest version section,
+# using this repository's own token.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full commit SHA from mangayomi-dev
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.repository }}-release-notes
+  cancel-in-progress: false
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch changelog from mangayomi-dev
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          if ! grep -Eq '^[0-9a-f]{40}$' <<< "$SOURCE_SHA"; then
+            echo "error: source_sha must be a full 40-character lowercase hex commit SHA" >&2
+            exit 1
+          fi
+          curl -fsSL "https://raw.githubusercontent.com/mangayomi-forked/mangayomi-dev/$SOURCE_SHA/apps/mangayomi-forked/CHANGELOG.md" \
+            -o CHANGELOG.md
+          if [ ! -s CHANGELOG.md ]; then
+            echo "error: apps/mangayomi-forked/CHANGELOG.md missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
+
+      - name: Apply the newest section to the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^## Version ' CHANGELOG.md | sed 's/^## Version //; s/+.*//' | tr -d '\r' | xargs || true)"
+          if [ -z "$version" ]; then
+            echo "error: CHANGELOG.md has no '## Version X.Y.Z' section yet" >&2
+            exit 1
+          fi
+
+          body="$(mktemp)"
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=1")"
+          if [ "$code" != "200" ]; then
+            echo "error: release lookup for $GITHUB_REPOSITORY returned HTTP $code" >&2
+            cat "$body" >&2 || true
+            exit 1
+          fi
+
+          if [ "$(jq 'length' "$body")" -eq 0 ]; then
+            echo "error: $GITHUB_REPOSITORY has no release to attach $version to" >&2
+            exit 1
+          fi
+
+          tag="$(jq -r '.[0].tag_name // empty' "$body")"
+          if [ -z "$tag" ]; then
+            echo "error: newest release in $GITHUB_REPOSITORY has no tag name" >&2
+            exit 1
+          fi
+
+          if [ "$tag" != "v$version" ]; then
+            echo "error: the changelog names $version but the newest release is $tag." >&2
+            echo "The section was pushed before its release exists; release it or fix the heading." >&2
+            exit 1
+          fi
+
+          awk -v want="$version" 'BEGIN{on=0} /^## /{on=($0=="## Version " want)} on' \
+            CHANGELOG.md > notes.md
+          test -s notes.md
+
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file notes.md
+          echo "release $tag updated from the $version section"

@@ -65,10 +65,11 @@ the running app reports. Ordinary work never touches either version. A version
 in `pubspec.yaml` that has no release yet starts the release workflow, which
 dispatches the matching release-only repository; a manual run retries it. Every
 platform is built there, and the release and tag are created only if every job
-passed. The changelog is written after the release exists, as its own commit.
-A repository secret named `RELEASE_TOKEN` must exist on this repository with
-permission to dispatch workflows and edit releases in both release-only
-repositories.
+passed. The changelog is written after the release exists, as its own commit. A
+changelog change dispatches the release-only repository's `release-notes`
+workflow, which updates that repository's own release message. A repository
+secret named `RELEASE_TOKEN` must exist on this repository with permission only
+to trigger workflows (dispatch) in both release-only repositories.
 
 The workflow copies the app directory flat into its release-only repository
 (`mangayomi-forked` or `mangayomi-forked-shiori`). Release-only repositories are
