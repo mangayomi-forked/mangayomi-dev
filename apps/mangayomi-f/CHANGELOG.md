@@ -5,6 +5,22 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-rc
+
+### [2026-12-17]
+
+#### Changed
+
+- The app reports itself as version 1.0.0-rc.
+- Android builds use the latest stable build tools and the newer plugin build style, including the bundled volume plugin.
+- Shiori uses the shared core native bridge instead of its own copy, and its add-repository dialog cleans up after it closes.
+
+#### Fixed
+
+- Refreshing the repository list after a change no longer loops, while the source refresh still happens automatically.
+- The Security settings rows for lock delay, hiding notification content and secure screen use the standard side spacing again, so their switches no longer sit against the screen edge.
+- The manga reader top bar is tall enough for the title and chapter line without crowding the bottom edge.
+
 ## Version 1.0.0-beta.1
 
 ### [2026-12-16]
