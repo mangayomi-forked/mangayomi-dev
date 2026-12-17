@@ -129,20 +129,32 @@ jobs:
             exit 1
           fi
 
-          git fetch --no-tags origin "refs/pull/${pr_number}/head:refs/remotes/pr/head"
-          git fetch --no-tags origin "refs/heads/main:refs/remotes/origin/main"
-          head_sha=$(git rev-parse refs/remotes/pr/head)
-          main_sha=$(git rev-parse refs/remotes/origin/main)
-          if [ "$head_sha" != "$pr_head_api" ]; then
+          head_sha="$pr_head_api"
+          main_sha=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha' 2>/dev/null || true)
+          if [ -z "$main_sha" ]; then
+            echo "::error::Could not resolve main commit"
+            exit 1
+          fi
+
+          pr_head_current=$(gh api "repos/$REPO/pulls/$pr_number" --jq '.head.sha' 2>/dev/null || true)
+          if [ "$pr_head_current" != "$head_sha" ]; then
             echo "::error::Pull request head changed during setup"
             exit 1
           fi
 
-          if git merge-base --is-ancestor "$main_sha" "$head_sha"; then
-            out_of_date=false
-          else
-            out_of_date=true
-          fi
+          compare_status=$(gh api "repos/$REPO/compare/${main_sha}...${head_sha}" --jq '.status' 2>/dev/null || true)
+          case "$compare_status" in
+            ahead|identical)
+              out_of_date=false
+              ;;
+            behind|diverged)
+              out_of_date=true
+              ;;
+            *)
+              echo "::error::Could not compare main to pull request head: ${compare_status:-unknown status}"
+              exit 1
+              ;;
+          esac
 
           marker_body=$(gh api --paginate "repos/$REPO/issues/$pr_number/comments?per_page=100" --jq '.[] | select(.user.login == "github-actions[bot]") | .body' | awk '/<!-- mangayomi-pr-bot:v1:/{line=$0} END{print line}')
           payload=$(printf '%s\n' "$marker_body" | sed -n 's/.*<!-- mangayomi-pr-bot:v1:\(.*\) -->.*/\1/p')
