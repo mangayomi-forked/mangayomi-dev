@@ -53,7 +53,6 @@ import 'package:mangayomi_core/utils/language.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:media_kit/media_kit.dart';
-import 'package:media_kit/generated/libmpv/bindings.dart' as generated;
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:mangayomi/modules/anime/utils/always_on_top.dart';
 import 'package:mangayomi/modules/anime/utils/mpv_subtitle_options.dart';
@@ -374,61 +373,31 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   late final double? rememberedVolume = _rememberVolume
       ? settingsRepository.current.playerVolume
       : null;
+  late final Map<String, String> _initialMpvOptions = {
+    if (debandingType == DebandingType.cpu) "vf": "gradfun=radius=12",
+    if (debandingType == DebandingType.gpu) "deband": "yes",
+    if (useYUV420P) "vf": "format=yuv420p",
+    if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
+    if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
+    "volume-max": "${volumeBoostCap + 100}",
+    if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
+    ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
+    // On a desktop the volume is the player's own; a phone's is the
+    // system's, which the mobile controls restore.
+    if (isDesktop && rememberedVolume != null)
+      "volume": "${rememberedVolume!.round()}",
+    if (audioChannel != AudioChannel.reverseStereo)
+      "audio-channels": audioChannel.mpvName,
+    if (audioChannel == AudioChannel.reverseStereo)
+      "af": audioChannel.mpvName,
+    if (useLibass)
+      ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
+  };
   late final Player _player = Player(
     configuration: PlayerConfiguration(
       libass: useLibass,
       config: true,
       configDir: useMpvConfig ? widget.mpvDirectory?.path ?? "" : "",
-      options: {
-        if (debandingType == DebandingType.cpu) "vf": "gradfun=radius=12",
-        if (debandingType == DebandingType.gpu) "deband": "yes",
-        if (useYUV420P) "vf": "format=yuv420p",
-        if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
-        if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
-        "volume-max": "${volumeBoostCap + 100}",
-        if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
-        ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
-        // On a desktop the volume is the player's own; a phone's is the
-        // system's, which the mobile controls restore.
-        if (isDesktop && rememberedVolume != null)
-          "volume": "${rememberedVolume!.round()}",
-        if (audioChannel != AudioChannel.reverseStereo)
-          "audio-channels": audioChannel.mpvName,
-        if (audioChannel == AudioChannel.reverseStereo)
-          "af": audioChannel.mpvName,
-        if (useLibass)
-          ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
-      },
-      observeProperties: {
-        "user-data/aniyomi/show_text": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/toggle_ui": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/show_panel": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/software_keyboard":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/set_button_title":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/reset_button_title":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/toggle_button": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/switch_episode":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/pause": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_by": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_to": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_by_with_text":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_to_with_text":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/launch_int_picker":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/mangayomi/chapter_titles":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/mangayomi/current_chapter":
-            generated.mpv_format.MPV_FORMAT_INT64,
-        "user-data/mangayomi/selected_shader":
-            generated.mpv_format.MPV_FORMAT_NODE,
-      },
-      eventHandler: handleMpvEvents,
     ),
   );
   late final hwdecMode = ref.read(hwdecModeStateProvider());
@@ -647,6 +616,14 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     }
   }
 
+  Future<void> _preparePlayer() async {
+    await applyMpvInitialOptions(_initialMpvOptions);
+    if (!mounted) return;
+    await observeMpvProperties();
+    if (!mounted) return;
+    await loadAndroidFont();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -671,21 +648,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
             : "libmpv",
       ),
     );
-    // Picture-in-Picture is still off, but the reason has changed.
-    //
-    // It was disabled because the second UIScene PiP creates re-entered
-    // didFinishLaunchingWithOptions and re-ran plugin registration, which
-    // segfaulted connectivity_plus. That cause is now gone: the app is on the
-    // UIScene lifecycle and registration happens once per engine in
-    // didInitializeImplicitFlutterEngine.
-    //
-    // What blocks it now is the media_kit fork. The old call was
-    // `_controller.enableAutoPictureInPicture()`, and that method no longer
-    // exists: the fork moved PiP onto `VideoController.pictureInPicture`, a
-    // PictureInPictureController with `isSupported()` and
-    // `start(handle:, videoSize:, autoEnter:)` taking a native libmpv handle.
-    // Re-enabling means porting to that API and testing on a device, so it is
-    // deliberately left for its own change. See closed #757.
     // If player is being launched the first time,
     // use global "Use Fullscreen" setting.
     // Else (if user already watches an episode and just changes it),
@@ -743,7 +705,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     _completed;
     // ignore: unnecessary_statements
     _currentTotalDurationSub;
-    loadAndroidFont().then((_) {
+    _preparePlayer().then((_) {
       if (!mounted) return;
       _openMedia(_video.value!, _streamController.getCurrentPosition());
       if (widget.isTorrent) {
@@ -873,6 +835,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         _currentTotalDurationSub.cancel(),
         if (_tracksSub != null) _tracksSub!.cancel(),
         if (_trackSub != null) _trackSub!.cancel(),
+        unobserveMpvProperties(),
       ],
       beforeDisposePlayer: Platform.isWindows
           ? () => Future<void>.delayed(const Duration(milliseconds: 250))
@@ -1023,7 +986,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
       children: [
         if (_videoTextureVisible)
           Video(
-            pip: const PipConfig(autoEnter: true),
             subtitleViewConfiguration: SubtitleViewConfiguration(
               visible: false,
               style: subtileTextStyle(ref),

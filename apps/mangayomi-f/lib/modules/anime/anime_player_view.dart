@@ -295,61 +295,55 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
   late final double? rememberedVolume = _rememberVolume
       ? settingsRepository.current.playerVolume
       : null;
+  late final Map<String, String> _initialMpvOptions = {
+    if (debandingType == DebandingType.cpu) "vf": "gradfun=radius=12",
+    if (debandingType == DebandingType.gpu) "deband": "yes",
+    if (useYUV420P) "vf": "format=yuv420p",
+    if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
+    if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
+    "volume-max": "${volumeBoostCap + 100}",
+    if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
+    ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
+    // A desktop's volume is the player's own; a phone's is the system's,
+    // which its controls restore.
+    if (isDesktop && rememberedVolume != null)
+      "volume": "${rememberedVolume!.round()}",
+    if (audioChannel != AudioChannel.reverseStereo)
+      "audio-channels": audioChannel.mpvName,
+    if (audioChannel == AudioChannel.reverseStereo)
+      "af": audioChannel.mpvName,
+    if (useLibass)
+      ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
+  };
+  static const _mpvNodeProperties = <String>[
+    "user-data/aniyomi/show_text",
+    "user-data/aniyomi/toggle_ui",
+    "user-data/aniyomi/show_panel",
+    "user-data/aniyomi/software_keyboard",
+    "user-data/aniyomi/set_button_title",
+    "user-data/aniyomi/reset_button_title",
+    "user-data/aniyomi/toggle_button",
+    "user-data/aniyomi/switch_episode",
+    "user-data/aniyomi/pause",
+    "user-data/aniyomi/seek_by",
+    "user-data/aniyomi/seek_to",
+    "user-data/aniyomi/seek_by_with_text",
+    "user-data/aniyomi/seek_to_with_text",
+    "user-data/aniyomi/launch_int_picker",
+    "user-data/mangayomi/chapter_titles",
+    "user-data/mangayomi/selected_shader",
+  ];
+  static const _mpvCurrentChapterProperty =
+      "user-data/mangayomi/current_chapter";
+  static const _mpvObservedProperties = <String>[
+    ..._mpvNodeProperties,
+    _mpvCurrentChapterProperty,
+  ];
   late final Player _player = Player(
     configuration: PlayerConfiguration(
       libass: useLibass,
       config: true,
       configDir: useMpvConfig ? widget.mpvDirectory?.path ?? "" : "",
-      options: {
-        if (debandingType == DebandingType.cpu) "vf": "gradfun=radius=12",
-        if (debandingType == DebandingType.gpu) "deband": "yes",
-        if (useYUV420P) "vf": "format=yuv420p",
-        if (audioPreferredLang.isNotEmpty) "alang": audioPreferredLang,
-        if (enableAudioPitchCorrection) "audio-pitch-correction": "yes",
-        "volume-max": "${volumeBoostCap + 100}",
-        if (audioDelayMs != 0) "audio-delay": "${audioDelayMs / 1000}",
-        ...videoFilterOptions(ref.read(videoFiltersStateProvider)),
-        // A desktop's volume is the player's own; a phone's is the system's,
-        // which its controls restore.
-        if (isDesktop && rememberedVolume != null)
-          "volume": "${rememberedVolume!.round()}",
-        if (audioChannel != AudioChannel.reverseStereo)
-          "audio-channels": audioChannel.mpvName,
-        if (audioChannel == AudioChannel.reverseStereo)
-          "af": audioChannel.mpvName,
-        if (useLibass)
-          ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
-      },
-      observeProperties: {
-        "user-data/aniyomi/show_text": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/toggle_ui": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/show_panel": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/software_keyboard":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/set_button_title":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/reset_button_title":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/toggle_button": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/switch_episode":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/pause": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_by": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_to": generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_by_with_text":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/seek_to_with_text":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/aniyomi/launch_int_picker":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/mangayomi/chapter_titles":
-            generated.mpv_format.MPV_FORMAT_NODE,
-        "user-data/mangayomi/current_chapter":
-            generated.mpv_format.MPV_FORMAT_INT64,
-        "user-data/mangayomi/selected_shader":
-            generated.mpv_format.MPV_FORMAT_NODE,
-      },
-      eventHandler: _handleMpvEvents,
     ),
   );
   late final hwdecMode = ref.read(hwdecModeStateProvider());
@@ -476,38 +470,93 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     }
   }
 
-  Future<void> _handleMpvEvents(Pointer<generated.mpv_event> event) async {
-    try {
-      if (event.ref.event_id ==
-          generated.mpv_event_id.MPV_EVENT_PROPERTY_CHANGE) {
-        final prop = event.ref.data.cast<generated.mpv_event_property>();
-        final propName = prop.ref.name.cast<Utf8>().toDartString();
+  Future<void> _applyInitialMpvOptions() async {
+    final nativePlayer = _player.platform;
+    if (nativePlayer is! NativePlayer) return;
+    for (final MapEntry(:key, :value) in _initialMpvOptions.entries) {
+      if (!mounted) return;
+      try {
+        await nativePlayer.setProperty(key, value);
+      } catch (e) {
         if (kDebugMode) {
-          if (propName.startsWith("user-data/")) {
-            print("DEBUG 00: $propName - ${prop.ref.format}");
-          }
+          debugPrint(e.toString());
         }
-        if (propName.startsWith("user-data/") &&
-            prop.ref.format == generated.mpv_format.MPV_FORMAT_NODE) {
-          final value = prop.ref.data.cast<generated.mpv_node>();
-          _handleMpvNodeEvents(propName, value);
-        } else if (propName.startsWith("user-data/") &&
-            prop.ref.format == generated.mpv_format.MPV_FORMAT_INT64) {
-          final value = prop.ref.data.cast<Int64>().value;
-          _handleMpvNumberEvents(propName, value);
-        }
-      }
-    } catch (e) {
-      if (kDebugMode) {
-        debugPrint(e.toString());
       }
     }
   }
 
-  String? _readMpvString(Pointer<generated.mpv_node> value) {
-    if (value.ref.format != generated.mpv_format.MPV_FORMAT_STRING) return null;
-    final text = value.ref.u.string.cast<Utf8>().toDartString();
-    return text.isEmpty ? null : text;
+  Future<void> _observeMpvProperties() async {
+    final nativePlayer = _player.platform;
+    if (nativePlayer is! NativePlayer) return;
+    for (final property in _mpvObservedProperties) {
+      if (!mounted) return;
+      try {
+        await nativePlayer.observeProperty(property, (value) async {
+          _handleMpvPropertyChange(property, value);
+        });
+      } catch (e) {
+        if (kDebugMode) {
+          debugPrint(e.toString());
+        }
+        return;
+      }
+    }
+  }
+
+  Future<void> _unobserveMpvProperties() async {
+    final platform = _player.platform;
+    if (platform is! NativePlayer) return;
+    for (final property in _mpvObservedProperties) {
+      try {
+        await platform.unobserveProperty(
+          property,
+          waitForInitialization: false,
+        );
+      } catch (_) {}
+    }
+  }
+
+  void _handleMpvPropertyChange(String property, String value) {
+    if (property == _mpvCurrentChapterProperty) {
+      final number = _decodeObservedMpvInt(value);
+      if (number == null) return;
+      unawaited(
+        _handleMpvNumberEvents(property, number).catchError(_recordMpvError),
+      );
+      return;
+    }
+    final text = _decodeObservedMpvString(value);
+    unawaited(_handleMpvNodeEvents(property, text).catchError(_recordMpvError));
+  }
+
+  String? _decodeObservedMpvString(String raw) {
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! String) return null;
+      return decoded.isEmpty ? null : decoded;
+    } on FormatException {
+      return raw;
+    }
+  }
+
+  int? _decodeObservedMpvInt(String raw) {
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is num) return decoded.toInt();
+      if (decoded is String) return int.tryParse(decoded.trim());
+    } on FormatException {
+      return int.tryParse(raw.trim());
+    }
+    return null;
+  }
+
+  void _recordMpvError(Object error, StackTrace stack) {
+    if (kDebugMode) {
+      debugPrint(error.toString());
+      debugPrint(stack.toString());
+    }
   }
 
   Future<void> _seekTo(int absoluteSeconds) async {
@@ -521,14 +570,10 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     await _seekTo(pos);
   }
 
-  Future<void> _handleMpvNodeEvents(
-    String propName,
-    Pointer<generated.mpv_node> value,
-  ) async {
+  Future<void> _handleMpvNodeEvents(String propName, String? text) async {
     final nativePlayer = _player.platform as NativePlayer;
     switch (propName.substring(10)) {
       case "aniyomi/show_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         botToast(
           text,
@@ -543,7 +588,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/show_text", "");
         break;
       case "aniyomi/toggle_ui":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           // WIP
@@ -557,7 +601,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/toggle_ui", "");
         break;
       case "aniyomi/show_panel":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           // WIP
@@ -573,7 +616,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/show_panel", "");
         break;
       case "aniyomi/software_keyboard":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           // WIP
@@ -587,7 +629,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/software_keyboard", "");
         break;
       case "aniyomi/set_button_title":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = _customButton.value;
         if (temp == null) break;
@@ -595,7 +636,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/set_button_title", "");
         break;
       case "aniyomi/reset_button_title":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = _customButton.value;
         if (temp == null) break;
@@ -603,7 +643,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/reset_button_title", "");
         break;
       case "aniyomi/toggle_button":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = _customButton.value;
         if (temp == null) break;
@@ -621,7 +660,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/toggle_button", "");
         break;
       case "aniyomi/switch_episode":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           case "n":
@@ -634,7 +672,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/switch_episode", "");
         break;
       case "aniyomi/pause":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           case "pause":
@@ -650,21 +687,18 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/pause", "");
         break;
       case "aniyomi/seek_by":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = int.parse(text.replaceAll("\"", ""));
         await _seekBy(data);
         nativePlayer.setProperty("user-data/aniyomi/seek_by", "");
         break;
       case "aniyomi/seek_to":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = int.parse(text.replaceAll("\"", ""));
         await _seekTo(data);
         nativePlayer.setProperty("user-data/aniyomi/seek_to", "");
         break;
       case "aniyomi/seek_by_with_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         await _seekBy(int.parse(data[0].replaceAll("\"", "")));
@@ -672,7 +706,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/seek_by_with_text", "");
         break;
       case "aniyomi/seek_to_with_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         await _seekTo(int.parse(data[0].replaceAll("\"", "")));
@@ -680,7 +713,6 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/seek_to_with_text", "");
         break;
       case "aniyomi/launch_int_picker":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         final start = int.parse(data[2]);
@@ -754,23 +786,20 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
         nativePlayer.setProperty("user-data/aniyomi/launch_int_picker", "");
         break;
       case "mangayomi/chapter_titles":
-        if (value.ref.format == generated.mpv_format.MPV_FORMAT_STRING) {
-          final text = value.ref.u.string.cast<Utf8>().toDartString();
-          final data = jsonDecode(text) as List<dynamic>;
-          _chapterMarks.value = data
-              .map(
-                (e) => (
-                  e["title"] as String,
-                  e["timestamp"] is double
-                      ? (e["timestamp"] as double).toInt() * 1000
-                      : (e["timestamp"] as int) * 1000,
-                ),
-              )
-              .toList();
-        }
+        if (text == null) break;
+        final data = jsonDecode(text) as List<dynamic>;
+        _chapterMarks.value = data
+            .map(
+              (e) => (
+                e["title"] as String,
+                e["timestamp"] is double
+                    ? (e["timestamp"] as double).toInt() * 1000
+                    : (e["timestamp"] as int) * 1000,
+              ),
+            )
+            .toList();
         break;
       case "mangayomi/selected_shader":
-        final text = _readMpvString(value);
         _selectedShader.value = text ?? '';
         break;
     }
@@ -1027,6 +1056,14 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     ref.read(audioDelayStateProvider.notifier).set(delayMs);
   }
 
+  Future<void> _preparePlayer() async {
+    await _applyInitialMpvOptions();
+    if (!mounted) return;
+    await _observeMpvProperties();
+    if (!mounted) return;
+    await _loadAndroidFont();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1050,21 +1087,6 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
             : "libmpv",
       ),
     );
-    // Picture-in-Picture is still off, but the reason has changed.
-    //
-    // It was disabled because the second UIScene PiP creates re-entered
-    // didFinishLaunchingWithOptions and re-ran plugin registration, which
-    // segfaulted connectivity_plus. That cause is now gone: the app is on the
-    // UIScene lifecycle and registration happens once per engine in
-    // didInitializeImplicitFlutterEngine.
-    //
-    // What blocks it now is the media_kit fork. The old call was
-    // `_controller.enableAutoPictureInPicture()`, and that method no longer
-    // exists: the fork moved PiP onto `VideoController.pictureInPicture`, a
-    // PictureInPictureController with `isSupported()` and
-    // `start(handle:, videoSize:, autoEnter:)` taking a native libmpv handle.
-    // Re-enabling means porting to that API and testing on a device, so it is
-    // deliberately left for its own change. See closed #757.
     // If player is being launched the first time,
     // use global "Use Fullscreen" setting.
     // Else (if user already watches an episode and just changes it),
@@ -1127,12 +1149,12 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     _completed;
     // ignore: unnecessary_statements
     _currentTotalDurationSub;
-    _loadAndroidFont().then((_) {
-      // Loading the subtitle font writes a file, so this callback can arrive
-      // after the reader has already left. Everything below it touches the
-      // player, and media_kit asserts "[Player] has been disposed" the moment
-      // it is used after dispose. That is #925. The torrent branch further
-      // down already checked for this; the path everyone takes did not.
+    _preparePlayer().then((_) {
+      // Preparing writes a file, so this callback can arrive after the reader
+      // has already left. Everything below it touches the player, and
+      // media_kit asserts "[Player] has been disposed" the moment it is used
+      // after dispose. That is #925. The torrent branch further down already
+      // checked for this; the path everyone takes did not.
       if (!mounted) return;
       _openMedia(_video.value!, _streamController.getCurrentPosition());
       if (widget.isTorrent) {
@@ -1675,6 +1697,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         _currentTotalDurationSub.cancel(),
         if (_tracksSub != null) _tracksSub!.cancel(),
         if (_trackSub != null) _trackSub!.cancel(),
+        _unobserveMpvProperties(),
       ],
       beforeDisposePlayer: Platform.isWindows
           ? () => Future<void>.delayed(const Duration(milliseconds: 250))
@@ -2856,7 +2879,6 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
       children: [
         if (_videoTextureVisible)
           Video(
-            pip: const PipConfig(autoEnter: true),
             subtitleViewConfiguration: SubtitleViewConfiguration(
               visible: false,
               style: subtileTextStyle(ref),

@@ -5,7 +5,6 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:ffi/ffi.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
@@ -65,59 +64,121 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
     }
   }
 
-  Future<void> handleMpvEvents(Pointer<generated.mpv_event> event) async {
-    try {
-      if (event.ref.event_id ==
-          generated.mpv_event_id.MPV_EVENT_PROPERTY_CHANGE) {
-        final prop = event.ref.data.cast<generated.mpv_event_property>();
-        final propName = prop.ref.name.cast<Utf8>().toDartString();
-        if (kDebugMode) {
-          if (propName.startsWith("user-data/")) {
-            print("DEBUG 00: $propName - ${prop.ref.format}");
-          }
-        }
-        if (propName.startsWith("user-data/") &&
-            prop.ref.format == generated.mpv_format.MPV_FORMAT_NODE) {
-          final value = prop.ref.data.cast<generated.mpv_node>();
-          // Not awaited. media_kit reads the next mpv event only once this
-          // handler returns, and several of these seek, pause or push an
-          // episode: each waits for mpv's reply, which arrives as one of
-          // those next events. Awaiting them froze the player for good, on
-          // the skip button among others. Each reads its event before its
-          // first await, while the event is still the current one.
-          unawaited(
-            _handleMpvNodeEvents(propName, value).catchError(_recordMpvError),
-          );
-        } else if (propName.startsWith("user-data/") &&
-            prop.ref.format == generated.mpv_format.MPV_FORMAT_INT64) {
-          final value = prop.ref.data.cast<Int64>().value;
-          unawaited(
-            _handleMpvNumberEvents(propName, value).catchError(_recordMpvError),
-          );
-        }
+  static const _mpvNodeProperties = <String>[
+    "user-data/aniyomi/show_text",
+    "user-data/aniyomi/toggle_ui",
+    "user-data/aniyomi/show_panel",
+    "user-data/aniyomi/software_keyboard",
+    "user-data/aniyomi/set_button_title",
+    "user-data/aniyomi/reset_button_title",
+    "user-data/aniyomi/toggle_button",
+    "user-data/aniyomi/switch_episode",
+    "user-data/aniyomi/pause",
+    "user-data/aniyomi/seek_by",
+    "user-data/aniyomi/seek_to",
+    "user-data/aniyomi/seek_by_with_text",
+    "user-data/aniyomi/seek_to_with_text",
+    "user-data/aniyomi/launch_int_picker",
+    "user-data/mangayomi/chapter_titles",
+    "user-data/mangayomi/selected_shader",
+  ];
+  static const _mpvCurrentChapterProperty =
+      "user-data/mangayomi/current_chapter";
+  static const _mpvObservedProperties = <String>[
+    ..._mpvNodeProperties,
+    _mpvCurrentChapterProperty,
+  ];
+
+  Future<void> applyMpvInitialOptions(Map<String, String> options) async {
+    final platform = mpvBridgePlayer.platform;
+    if (platform is! NativePlayer) return;
+    for (final MapEntry(:key, :value) in options.entries) {
+      if (!mounted) return;
+      try {
+        await platform.setProperty(key, value);
+      } catch (e, s) {
+        recordError(e, stack: s, source: 'mpv_initial_options');
       }
-    } catch (e, s) {
-      _recordMpvError(e, s);
     }
+  }
+
+  Future<void> observeMpvProperties() async {
+    final platform = mpvBridgePlayer.platform;
+    if (platform is! NativePlayer) return;
+    for (final property in _mpvObservedProperties) {
+      if (!mounted) return;
+      try {
+        await platform.observeProperty(property, (value) async {
+          _handleMpvPropertyChange(property, value);
+        });
+      } catch (e, s) {
+        _recordMpvError(e, s);
+        return;
+      }
+    }
+  }
+
+  Future<void> unobserveMpvProperties() async {
+    final platform = mpvBridgePlayer.platform;
+    if (platform is! NativePlayer) return;
+    for (final property in _mpvObservedProperties) {
+      try {
+        await platform.unobserveProperty(
+          property,
+          waitForInitialization: false,
+        );
+      } catch (_) {}
+    }
+  }
+
+  void _handleMpvPropertyChange(String property, String value) {
+    if (property == _mpvCurrentChapterProperty) {
+      final number = _decodeObservedMpvInt(value);
+      if (number == null) return;
+      unawaited(
+        _handleMpvNumberEvents(property, number).catchError(_recordMpvError),
+      );
+      return;
+    }
+    final text = _decodeObservedMpvString(value);
+    // Not awaited. media_kit reads the next mpv event only once this listener
+    // returns, and several of these seek, pause or push an episode: each waits
+    // for mpv's reply, which arrives as one of those next events. Awaiting
+    // them froze the player for good, on the skip button among others. Each
+    // reads its text before its first await.
+    unawaited(_handleMpvNodeEvents(property, text).catchError(_recordMpvError));
+  }
+
+  String? _decodeObservedMpvString(String raw) {
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is! String) return null;
+      return decoded.isEmpty ? null : decoded;
+    } on FormatException {
+      return raw;
+    }
+  }
+
+  int? _decodeObservedMpvInt(String raw) {
+    if (raw.isEmpty) return null;
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is num) return decoded.toInt();
+      if (decoded is String) return int.tryParse(decoded.trim());
+    } on FormatException {
+      return int.tryParse(raw.trim());
+    }
+    return null;
   }
 
   void _recordMpvError(Object error, StackTrace stack) =>
       recordError(error, stack: stack, source: 'mpv_event');
 
-  String? _readMpvString(Pointer<generated.mpv_node> value) {
-    if (value.ref.format != generated.mpv_format.MPV_FORMAT_STRING) return null;
-    final text = value.ref.u.string.cast<Utf8>().toDartString();
-    return text.isEmpty ? null : text;
-  }
-
-  Future<void> _handleMpvNodeEvents(
-    String propName,
-    Pointer<generated.mpv_node> value,
-  ) async {
+  Future<void> _handleMpvNodeEvents(String propName, String? text) async {
     final nativePlayer = mpvBridgePlayer.platform as NativePlayer;
     switch (propName.substring(10)) {
       case "aniyomi/show_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         botToast(
           text,
@@ -132,22 +193,18 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/show_text", "");
         break;
       case "aniyomi/toggle_ui":
-        final text = _readMpvString(value);
         if (text == null) break;
         nativePlayer.setProperty("user-data/aniyomi/toggle_ui", "");
         break;
       case "aniyomi/show_panel":
-        final text = _readMpvString(value);
         if (text == null) break;
         nativePlayer.setProperty("user-data/aniyomi/show_panel", "");
         break;
       case "aniyomi/software_keyboard":
-        final text = _readMpvString(value);
         if (text == null) break;
         nativePlayer.setProperty("user-data/aniyomi/software_keyboard", "");
         break;
       case "aniyomi/set_button_title":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = mpvCustomButton.value;
         if (temp == null) break;
@@ -155,7 +212,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/set_button_title", "");
         break;
       case "aniyomi/reset_button_title":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = mpvCustomButton.value;
         if (temp == null) break;
@@ -163,7 +219,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/reset_button_title", "");
         break;
       case "aniyomi/toggle_button":
-        final text = _readMpvString(value);
         if (text == null) break;
         final temp = mpvCustomButton.value;
         if (temp == null) break;
@@ -181,7 +236,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/toggle_button", "");
         break;
       case "aniyomi/switch_episode":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           case "n":
@@ -200,7 +254,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/switch_episode", "");
         break;
       case "aniyomi/pause":
-        final text = _readMpvString(value);
         if (text == null) break;
         switch (text) {
           case "pause":
@@ -216,21 +269,18 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/pause", "");
         break;
       case "aniyomi/seek_by":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = int.parse(text.replaceAll("\"", ""));
         await mpvSeekBy(data);
         nativePlayer.setProperty("user-data/aniyomi/seek_by", "");
         break;
       case "aniyomi/seek_to":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = int.parse(text.replaceAll("\"", ""));
         await mpvSeekTo(data);
         nativePlayer.setProperty("user-data/aniyomi/seek_to", "");
         break;
       case "aniyomi/seek_by_with_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         await mpvSeekBy(int.parse(data[0].replaceAll("\"", "")));
@@ -238,7 +288,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/seek_by_with_text", "");
         break;
       case "aniyomi/seek_to_with_text":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         await mpvSeekTo(int.parse(data[0].replaceAll("\"", "")));
@@ -246,7 +295,6 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/seek_to_with_text", "");
         break;
       case "aniyomi/launch_int_picker":
-        final text = _readMpvString(value);
         if (text == null) break;
         final data = text.split("|");
         final start = int.parse(data[2]);
@@ -304,23 +352,20 @@ mixin AnimeMpvBridgeMixin<T extends riv.ConsumerStatefulWidget>
         nativePlayer.setProperty("user-data/aniyomi/launch_int_picker", "");
         break;
       case "mangayomi/chapter_titles":
-        if (value.ref.format == generated.mpv_format.MPV_FORMAT_STRING) {
-          final text = value.ref.u.string.cast<Utf8>().toDartString();
-          final data = jsonDecode(text) as List<dynamic>;
-          mpvChapterMarks.value = data
-              .map(
-                (e) => (
-                  e["title"] as String,
-                  e["timestamp"] is double
-                      ? (e["timestamp"] as double).toInt() * 1000
-                      : (e["timestamp"] as int) * 1000,
-                ),
-              )
-              .toList();
-        }
+        if (text == null) break;
+        final data = jsonDecode(text) as List<dynamic>;
+        mpvChapterMarks.value = data
+            .map(
+              (e) => (
+                e["title"] as String,
+                e["timestamp"] is double
+                    ? (e["timestamp"] as double).toInt() * 1000
+                    : (e["timestamp"] as int) * 1000,
+              ),
+            )
+            .toList();
         break;
       case "mangayomi/selected_shader":
-        final text = _readMpvString(value);
         mpvSelectedShader.value = text ?? '';
         break;
     }
