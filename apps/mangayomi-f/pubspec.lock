@@ -643,8 +643,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: b64d2e3a8b2bf3b32ab4c3acef34a11636d5b87f
-      resolved-ref: b64d2e3a8b2bf3b32ab4c3acef34a11636d5b87f
+      ref: "92b06db0314b72f492009167f5b3f70e71d44c2b"
+      resolved-ref: "92b06db0314b72f492009167f5b3f70e71d44c2b"
       url: "https://github.com/mangayomi-forked/flutter_qjs.git"
     source: git
     version: "0.0.1"
@@ -1110,8 +1110,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: HEAD
-      resolved-ref: ccbb1d8c721dd17657585933fec9e76e3f3da2ce
+      ref: c7459f2929a43b3f4c2fce5ff55e34bc9fff0584
+      resolved-ref: c7459f2929a43b3f4c2fce5ff55e34bc9fff0584
       url: "https://github.com/mangayomi-forked/m_extension_server.git"
     source: git
     version: "0.1.2"
