@@ -334,7 +334,7 @@ static void perform_bmp_autocrop(ImageDecoderContext* ctx) {
         return;
     }
 
-    unsigned char* temp_buf = (unsigned char*)malloc(dest_w * dest_h * 4);
+    unsigned char* temp_buf = (unsigned char*)malloc((size_t)dest_w * (size_t)dest_h * 4);
     if (!temp_buf) {
         ctx->crop_left = 0;
         ctx->crop_top = 0;
@@ -390,7 +390,7 @@ static void perform_apple_autocrop(ImageDecoderContext* ctx) {
     int thumb_w = (int)CGImageGetWidth(thumb);
     int thumb_h = (int)CGImageGetHeight(thumb);
 
-    unsigned char* temp_buf = (unsigned char*)malloc(thumb_w * thumb_h * 4);
+    unsigned char* temp_buf = (unsigned char*)malloc((size_t)thumb_w * (size_t)thumb_h * 4);
     if (!temp_buf) {
         CGImageRelease(thumb);
         ctx->crop_left = 0;
@@ -686,7 +686,7 @@ static void perform_android_autocrop(ImageDecoderContext* ctx) {
 
     pAImageDecoder_setAndroidBitmapFormat(decoder, 1);
 
-    unsigned char* temp_buf = (unsigned char*)malloc(thumb_w * thumb_h * 4);
+    unsigned char* temp_buf = (unsigned char*)malloc((size_t)thumb_w * (size_t)thumb_h * 4);
     if (!temp_buf) {
         pAImageDecoder_delete(decoder);
         ctx->crop_left = 0;
@@ -982,7 +982,7 @@ static void perform_win_autocrop(ImageDecoderContext* ctx) {
         return;
     }
 
-    unsigned char* temp_buf = (unsigned char*)malloc(thumb_w * thumb_h * 4);
+    unsigned char* temp_buf = (unsigned char*)malloc((size_t)thumb_w * (size_t)thumb_h * 4);
     if (!temp_buf) {
         converter->Release();
         ctx->crop_left = 0;
