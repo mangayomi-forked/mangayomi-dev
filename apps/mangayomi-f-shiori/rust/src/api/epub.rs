@@ -156,7 +156,10 @@ fn extract_resources_from_archive<R: Read + Seek>(
             .by_index(i)
             .map_err(|e| format!("Cannot read archive entry: {}", e))?;
 
-        let name = file.name().to_string();
+        let name = file
+            .name()
+            .map_err(|e| format!("Cannot read archive entry name: {}", e))?
+            .to_string();
 
         if name.ends_with(".css") {
             let mut content = Vec::new();
