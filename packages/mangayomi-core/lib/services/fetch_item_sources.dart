@@ -18,7 +18,7 @@ Future<void> fetchItemSourcesList(
   required ItemType itemType,
 }) async {
   if (!(ref.watch(checkForExtensionsUpdateStateProvider) || reFresh)) return;
-  final repos = ref.watch(extensionsRepoStateProvider(itemType));
+  final repos = ref.read(extensionsRepoStateProvider(itemType));
   final androidProxyServer = ref.watch(androidProxyServerStateProvider);
 
   if (id != null) {
