@@ -10,6 +10,8 @@ import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/crash_report.dart';
+import 'package:mangayomi_core/services/fetch_item_sources.dart';
 
 void main() {
   late Directory databaseDirectory;
@@ -91,6 +93,37 @@ void main() {
     expect(
       settings.novelExtensionsRepo!.single.jsonUrl,
       'https://example.com/novel.json',
+    );
+  });
+
+  test('changing repos while sources are watched records no cycle', () async {
+    final container = ProviderContainer();
+    addTearDown(container.dispose);
+    final sub = container.listen(
+      fetchItemSourcesListProvider(
+        id: null,
+        reFresh: true,
+        itemType: ItemType.manga,
+      ),
+      (_, _) {},
+      fireImmediately: true,
+    );
+    addTearDown(sub.close);
+
+    await container
+        .read(extensionsRepoStateProvider(ItemType.manga).notifier)
+        .set([
+          Repo(name: 'Community', jsonUrl: 'https://example.com/manga.json'),
+        ]);
+    await Future<void>.delayed(const Duration(milliseconds: 200));
+
+    expect(
+      CrashReports.reports.where(
+        (r) =>
+            r.source == 'browse_state_provider' &&
+            r.error.contains('CircularDependencyError'),
+      ),
+      isEmpty,
     );
   });
 

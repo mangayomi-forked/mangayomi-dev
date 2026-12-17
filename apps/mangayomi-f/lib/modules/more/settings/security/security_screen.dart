@@ -175,7 +175,6 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
 
             if (appLockEnabled)
               ListTile(
-                contentPadding: EdgeInsets.zero,
                 title: Text(l10n.lock_after),
                 subtitle: Text(
                   _delayLabel(appLockDelay),
@@ -189,7 +188,6 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
 
             if (Platform.isAndroid)
               SwitchListTile(
-                contentPadding: EdgeInsets.zero,
                 value: ref.watch(hideNotificationContentStateProvider),
                 title: const Text('Hide notification content'),
                 subtitle: Text(
@@ -207,7 +205,6 @@ class _SecurityScreenState extends ConsumerState<SecurityScreen> {
 
             if (Platform.isAndroid)
               ListTile(
-                contentPadding: EdgeInsets.zero,
                 title: const Text('Secure screen'),
                 subtitle: Text(
                   '${_secureScreenLabel(ref.watch(secureScreenStateProvider))}'

@@ -72,13 +72,17 @@ class ReaderAppBar extends ConsumerWidget {
     final fullScreenReader = ref.watch(fullScreenReaderStateProvider);
     final isLocalArchive = chapter.manga.value?.isLocalArchive ?? false;
 
-    double height = isVisible
-        ? Platform.isIOS
-              ? 120.0
-              : !fullScreenReader && !isDesktop
-              ? 55.0
-              : 80.0
-        : 0.0;
+    final topInset = MediaQuery.paddingOf(context).top;
+    final double toolbarHeight;
+    if (Platform.isIOS) {
+      // iOS keeps its taller, status-bar-aware bar.
+      toolbarHeight = 120.0 - topInset;
+    } else if (!fullScreenReader && !isDesktop) {
+      toolbarHeight = 72.0;
+    } else {
+      toolbarHeight = 80.0;
+    }
+    final double height = isVisible ? toolbarHeight + topInset : 0.0;
 
     return Positioned(
       top: 0,
@@ -87,40 +91,42 @@ class ReaderAppBar extends ConsumerWidget {
         height: height,
         curve: Curves.ease,
         duration: const Duration(milliseconds: 300),
-        child: PreferredSize(
-          preferredSize: Size.fromHeight(height),
-          child: AppBar(
-            centerTitle: false,
-            automaticallyImplyLeading: false,
-            titleSpacing: 0,
-            leading: BackButton(onPressed: onBackPressed),
-            title: _buildTitle(context),
-            actions: _buildActions(context, isLocalArchive),
-            backgroundColor: backgroundColor(context),
-          ),
+        child: AppBar(
+          centerTitle: false,
+          automaticallyImplyLeading: false,
+          titleSpacing: 0,
+          toolbarHeight: toolbarHeight,
+          leading: BackButton(onPressed: onBackPressed),
+          title: _buildTitle(),
+          actions: _buildActions(context, isLocalArchive),
+          backgroundColor: backgroundColor(context),
         ),
       ),
     );
   }
 
-  Widget _buildTitle(BuildContext context) {
-    return ListTile(
-      dense: true,
-      title: SizedBox(
-        width: context.width(0.8),
-        child: Text(
-          '$mangaName ',
-          style: const TextStyle(fontWeight: FontWeight.bold),
-          overflow: TextOverflow.ellipsis,
-        ),
-      ),
-      subtitle: SizedBox(
-        width: context.width(0.8),
-        child: Text(
-          chapterTitle,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
-          overflow: TextOverflow.ellipsis,
-        ),
+  Widget _buildTitle() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            mangaName,
+            style: const TextStyle(fontWeight: FontWeight.bold),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          const SizedBox(height: 2),
+          Text(
+            chapterTitle,
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ],
       ),
     );
   }
