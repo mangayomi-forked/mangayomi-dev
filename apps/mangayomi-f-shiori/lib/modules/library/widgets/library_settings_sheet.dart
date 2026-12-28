@@ -11,6 +11,7 @@ import 'package:mangayomi_core/modules/library/providers/library_source_badge_pr
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_filter_list_tile_widget.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_sort_list_tile_widget.dart';
 import 'package:mangayomi/modules/widgets/custom_draggable_tabbar.dart';
+import 'package:mangayomi/modules/widgets/grid_size_slider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 
@@ -367,7 +368,7 @@ class _DisplayTab extends ConsumerWidget {
           ),
 
           // Grid size
-          _GridSizeSlider(itemType: itemType),
+          GridSizeSlider(itemType: itemType),
 
           // Badges section
           _SectionLabel(l10n.badges),
@@ -551,33 +552,4 @@ class _SectionLabel extends StatelessWidget {
     ),
     child: ShioriGroupLabel(title),
   );
-}
-
-// ─── Grid Size Slider ─────────────────────────────────────────────────────────
-
-class _GridSizeSlider extends ConsumerWidget {
-  final ItemType itemType;
-  const _GridSizeSlider({required this.itemType});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final gridSize =
-        ref.watch(libraryGridSizeStateProvider(itemType: itemType)) ?? 0;
-    final notifier = ref.read(
-      libraryGridSizeStateProvider(itemType: itemType).notifier,
-    );
-    return ShioriSliderRow(
-      title: context.l10n.grid_size,
-      value: gridSize.toDouble(),
-      min: 0,
-      max: 7,
-      divisions: 7,
-      // 0 lets the screen width decide.
-      valueLabel: (v) => v == 0
-          ? context.l10n.default0
-          : context.l10n.n_per_row(v.round().toString()),
-      onChanged: (v) => notifier.set(v.round()),
-      onChangeEnd: (v) => notifier.set(v.round(), end: true),
-    );
-  }
 }

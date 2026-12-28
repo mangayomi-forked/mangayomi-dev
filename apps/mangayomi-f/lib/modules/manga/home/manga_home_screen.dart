@@ -30,6 +30,7 @@ import 'package:mangayomi/modules/library/widgets/search_text_form_field.dart';
 import 'package:mangayomi/modules/manga/home/widget/mangas_card_selector.dart';
 import 'package:mangayomi/modules/widgets/cover_grid_skeleton.dart';
 import 'package:mangayomi/modules/widgets/gridview_widget.dart';
+import 'package:mangayomi/modules/widgets/grid_size_slider.dart';
 import 'package:mangayomi/modules/widgets/manga_image_card_widget.dart';
 import 'package:mangayomi_core/utils/global_style.dart';
 import 'package:mangayomi_core/utils/item_type_localization.dart';
@@ -313,6 +314,31 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
       ? true
       : ref.watch(supportsLatestProvider(source: source));
   late final filterList = isLocal ? [] : getFilterList(source: source);
+  Future<void> _pickTvGridSize() async {
+    final gridSize =
+        ref.read(libraryGridSizeStateProvider(itemType: source.itemType)) ?? 0;
+    final picked = await showTvMenu(
+      context,
+      title: context.l10n.grid_size,
+      options: [
+        for (var i = 0; i <= 7; i++)
+          TvMenuOption(
+            i == 0
+                ? context.l10n.default0
+                : context.l10n.n_per_row(i.toString()),
+            selected: gridSize == i,
+          ),
+      ],
+    );
+    if (picked != null) {
+      ref
+          .read(
+            libraryGridSizeStateProvider(itemType: source.itemType).notifier,
+          )
+          .set(picked, end: true);
+    }
+  }
+
   Future<void> _onSourceOverflow(int value) async {
     if (value == 0) {
       final baseUrl = ref.read(sourceBaseUrlProvider(source: source));
@@ -476,9 +502,13 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                       context.l10n.list,
                       selected: current == DisplayType.list,
                     ),
+                    TvMenuOption(context.l10n.grid_size),
                   ],
                 );
-                if (picked != null) {
+                if (picked == order.length) {
+                  if (!mounted) return;
+                  await _pickTvGridSize();
+                } else if (picked != null) {
                   ref
                       .read(mangaHomeDisplayTypeStateProvider.notifier)
                       .setMangaHomeDisplayType(order[picked]);
@@ -532,6 +562,10 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                     value: 3,
                     child: Text(context.l10n.saved_searches),
                   ),
+                  PopupMenuItem<int>(
+                    value: 4,
+                    child: Text(context.l10n.grid_size),
+                  ),
                 ];
               },
               onSelected: (value) async {
@@ -559,6 +593,8 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                   _promptSaveSearch();
                 } else if (value == 3) {
                   _showSavedSearches();
+                } else if (value == 4) {
+                  showGridSizeDialog(context, source.itemType);
                 }
               },
             ),

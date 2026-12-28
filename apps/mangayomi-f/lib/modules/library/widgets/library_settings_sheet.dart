@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
@@ -9,6 +8,7 @@ import 'package:mangayomi/modules/library/providers/library_source_badge_provide
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_filter_list_tile_widget.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_sort_list_tile_widget.dart';
 import 'package:mangayomi/modules/widgets/custom_draggable_tabbar.dart';
+import 'package:mangayomi/modules/widgets/grid_size_slider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
@@ -488,7 +488,7 @@ class _DisplayTab extends ConsumerWidget {
           ),
 
           // Grid size
-          _GridSizeSlider(itemType: itemType),
+          GridSizeSlider(itemType: itemType),
 
           // Badges section
           Padding(
@@ -634,70 +634,6 @@ class _DisplayTab extends ConsumerWidget {
               ),
             ),
           ],
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Grid Size Slider ─────────────────────────────────────────────────────────
-
-class _GridSizeSlider extends ConsumerWidget {
-  final ItemType itemType;
-  const _GridSizeSlider({required this.itemType});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final gridSize =
-        ref.watch(libraryGridSizeStateProvider(itemType: itemType)) ?? 0;
-    return Padding(
-      padding: const EdgeInsets.only(left: 8, right: 8, top: 10),
-      child: Row(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Column(
-              children: [
-                Text(context.l10n.grid_size),
-                Text(
-                  gridSize == 0
-                      ? context.l10n.default0
-                      : context.l10n.n_per_row(gridSize.toString()),
-                ),
-              ],
-            ),
-          ),
-          Flexible(
-            flex: 7,
-            child: SliderTheme(
-              data: SliderTheme.of(context).copyWith(
-                overlayShape: const RoundSliderOverlayShape(overlayRadius: 5.0),
-              ),
-              child: Slider(
-                min: 0.0,
-                max: 7,
-                divisions: 7,
-                value: gridSize.toDouble(),
-                onChanged: (value) {
-                  HapticFeedback.vibrate();
-                  ref
-                      .read(
-                        libraryGridSizeStateProvider(itemType: itemType)
-                            .notifier,
-                      )
-                      .set(value.toInt());
-                },
-                onChangeEnd: (value) {
-                  ref
-                      .read(
-                        libraryGridSizeStateProvider(itemType: itemType)
-                            .notifier,
-                      )
-                      .set(value.toInt(), end: true);
-                },
-              ),
-            ),
-          ),
         ],
       ),
     );
