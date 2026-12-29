@@ -77,7 +77,14 @@ jobs:
               echo "skip=true" >> "$GITHUB_OUTPUT"
               ;;
             404)
-              echo "skip=false" >> "$GITHUB_OUTPUT"
+              existing="$(gh api "repos/$TARGET_REPO/releases?per_page=100" \
+                --jq ".[] | select(.tag_name == \"$tag\" or (.tag_name | startswith(\"$tag+\"))) | .tag_name" | head -n 1)"
+              if [ -n "$existing" ]; then
+                echo "release $existing matches $tag in $TARGET_REPO; skipping"
+                echo "skip=true" >> "$GITHUB_OUTPUT"
+              else
+                echo "skip=false" >> "$GITHUB_OUTPUT"
+              fi
               ;;
             *)
               echo "error: release lookup for $tag returned HTTP $code" >&2
