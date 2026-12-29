@@ -262,7 +262,7 @@ jobs:
       - name: Install Android SDK platform 37
         run: |
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
-          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"
 
       - name: build android apks (split per ABI)
         run: |
