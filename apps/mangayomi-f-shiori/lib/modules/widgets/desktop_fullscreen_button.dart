@@ -4,15 +4,16 @@ import 'package:mangayomi_core/modules/anime/providers/anime_player_controller_p
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:shiori/shiori.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 
 Future<bool> setFullScreen({bool? value}) async {
+  final window = desktopWindow;
   if (value != null) {
-    await windowManager.setFullScreen(value);
+    if (window != null) window.isFullScreen = value;
     return value;
   }
-  final isFullScreen = await windowManager.isFullScreen();
-  await windowManager.setFullScreen(!isFullScreen);
+  final isFullScreen = window?.isFullScreen ?? false;
+  if (window != null) window.isFullScreen = !isFullScreen;
   return !isFullScreen;
 }
 

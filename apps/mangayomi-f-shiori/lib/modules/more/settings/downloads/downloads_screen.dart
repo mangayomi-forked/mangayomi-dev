@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shiori/shiori.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/library/providers/file_scanner.dart';
@@ -196,7 +197,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
 
   Future<String?> _pickDirectory() async =>
       await LocalDirectoryAccess.pickDirectory() ??
-      await FilePicker.getDirectoryPath(
+      await pickDirectoryPath(
         linuxOptions: const LinuxOptions(lockParentWindow: true),
       );
 

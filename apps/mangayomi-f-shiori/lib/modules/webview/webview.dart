@@ -91,7 +91,8 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
   void _closeDesktopWebview() {
     if (_webviewClosed) return;
     _webviewClosed = true;
-    _desktopWebview?.close();
+    final webview = _desktopWebview;
+    if (webview != null) unawaited(webview.close());
   }
 
   /// Pops this route at most once and stops the cookie poll.
@@ -111,36 +112,40 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
     }
     if (Platform.isLinux) {
       // Like Windows, the controls live in this screen rather than in the
-      // webview window, so the native title bar only shows the title and host.
-      // Opened as a child of this window and centred on it, so size it to
-      // cover the area below the toolbar.
+      // webview window, so the native title bar carries no browser controls.
+      // Opened centred and sized to cover the area below the toolbar.
       final size = MediaQuery.sizeOf(context);
       _desktopWebview = await WebviewWindow.create(
         configuration: CreateConfiguration(
           title: widget.title,
-          titleBarHeight: 0,
+          titleBar: const TitleBarOptions(
+            showNavigation: false,
+            showReload: false,
+            showTitle: false,
+            showHost: false,
+          ),
           windowWidth: (size.width - 64).round(),
           windowHeight: (size.height - 180).round(),
         ),
       );
-      final navigating = _desktopWebview!.isNavigating;
-      navigating.addListener(() {
-        if (mounted) setState(() => _progress = navigating.value ? 0 : 1);
-      });
-      _desktopWebview!.setOnHistoryChangedCallback((canGoBack, canGoForward) {
-        if (mounted) {
-          setState(() {
-            _canGoback = canGoBack;
-            _canGoForward = canGoForward;
-          });
-        }
+      final navigation = _desktopWebview!.navigationState;
+      navigation.addListener(() {
+        if (!mounted) return;
+        final state = navigation.value;
+        setState(() {
+          _progress = state.isLoading ? 0 : 1;
+          _canGoback = state.canGoBack;
+          _canGoForward = state.canGoForward;
+        });
       });
 
       _cookieTimer = Timer.periodic(const Duration(seconds: 1), (_) async {
         try {
           final cookieList = await _desktopWebview!.getAllCookies();
           final ua =
-              await _desktopWebview!.evaluateJavaScript("navigator.userAgent") ??
+              (await _desktopWebview!.evaluateJavaScript(
+                "navigator.userAgent",
+              ))?.toString() ??
               "";
           final cookie = cookieList
               .map((e) => "${e.name}=${e.value}")
@@ -148,9 +153,9 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
           await MClient.setCookie(widget.url, ua, null, cookie: cookie);
           // location.href is the main frame's URL; the plugin's URL requests
           // also include iframes (ads, captchas).
-          final url = await _desktopWebview!.evaluateJavaScript(
+          final url = (await _desktopWebview!.evaluateJavaScript(
             "location.href",
-          );
+          ))?.toString();
           if (mounted && url != null && url != 'about:blank' && url != _url) {
             setState(() => _url = url);
           }
@@ -158,15 +163,13 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
           recordError(e, stack: stackTrace, source: 'webview cookie poll');
         }
       });
-      _desktopWebview!
-        ..setBrightness(Brightness.dark)
-        ..launch(widget.url)
-        ..onClose.whenComplete(() {
-          // The native window has already closed itself; mark it so dispose()
-          // doesn't try to close it again, then pop this route once.
-          _webviewClosed = true;
-          _popWebviewRoute();
-        });
+      _desktopWebview!.onClose.whenComplete(() {
+        // The native window has already closed itself; mark it so dispose()
+        // doesn't try to close it again, then pop this route once.
+        _webviewClosed = true;
+        _popWebviewRoute();
+      });
+      unawaited(_desktopWebview!.launch(widget.url));
     } else {
       browser = MyInAppBrowser(
         context: context,
@@ -362,7 +365,7 @@ class _MangaWebViewState extends ConsumerState<MangaWebView> {
                           destructive: true,
                           onSelected: () {
                             if (Platform.isLinux) {
-                              WebviewWindow.clearAll();
+                              unawaited(WebviewWindow.clearAll());
                             } else {
                               CookieManager.instance().deleteAllCookies();
                             }

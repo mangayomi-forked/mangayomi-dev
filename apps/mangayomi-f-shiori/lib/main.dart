@@ -70,6 +70,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter/services.dart' show rootBundle, LogicalKeyboardKey;
+import 'package:mangayomi_core/utils/desktop_window.dart';
 import 'package:mangayomi_core/utils/window_geometry.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/memory_probe_provider.dart';
 import 'package:mangayomi/modules/widgets/memory_overlay.dart';
@@ -129,7 +130,6 @@ void main(List<String> args) async {
       // Expensive worker isolates start lazily on first use instead of delaying
       // the first frame.
       if (!isMobile) {
-        await windowManager.ensureInitialized();
         await WindowGeometryStore.restore();
       }
       if (Platform.isWindows) {
@@ -297,16 +297,24 @@ class MyApp extends ConsumerStatefulWidget {
 }
 
 class _MyAppState extends ConsumerState<MyApp>
-    with WidgetsBindingObserver, WindowListener {
+    with WidgetsBindingObserver {
   late AppLinks _appLinks;
   StreamSubscription<Uri>? _linkSubscription;
   Uri? lastUri;
+
+  /// The app window whose geometry is tracked, while on desktop.
+  Window? _desktopWindow;
+  ListenerId? _windowListenerId;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    if (!isMobile) windowManager.addListener(this);
+    if (!isMobile) {
+      final window = desktopWindow;
+      _desktopWindow = window;
+      _windowListenerId = window?.addListener(_onWindowEvent);
+    }
     initializeDateFormatting();
     ref.listenManual(
       secureScreenOnProvider,
@@ -542,7 +550,8 @@ class _MyAppState extends ConsumerState<MyApp>
     FlutterForegroundTask.removeTaskDataCallback(BackgroundWork.handleAction);
     WidgetsBinding.instance.removeObserver(this);
     if (!isMobile) {
-      windowManager.removeListener(this);
+      final listenerId = _windowListenerId;
+      if (listenerId != null) _desktopWindow?.removeListener(listenerId);
       unawaited(WindowGeometryStore.save());
     }
     MExtensionServerPlatform(ref).stopServer();
@@ -553,27 +562,19 @@ class _MyAppState extends ConsumerState<MyApp>
     super.dispose();
   }
 
-  // Linux emits `resize`/`move` at each step of a resize or move; Windows and
-  // macOS emit `resized`/`moved` once it settles. Handle both, or the geometry
-  // is never saved on Linux and the window size is not remembered.
-  @override
-  void onWindowResize() => WindowGeometryStore.scheduleSave();
-
-  @override
-  void onWindowResized() => WindowGeometryStore.scheduleSave();
-
-  @override
-  void onWindowMove() => WindowGeometryStore.scheduleSave();
-
-  @override
-  void onWindowMoved() => WindowGeometryStore.scheduleSave();
-
-  @override
-  Future<void> onWindowClose() async {
-    // Awaited: on Linux the exit below would otherwise come first.
-    await WindowGeometryStore.save();
-    // Workaround for libepoxy error when closing app; caused by media-kit
-    if (Platform.isLinux) exit(0);
+  Future<void> _onWindowEvent(WindowEvent event) async {
+    switch (event) {
+      case WindowResizedEvent():
+      case WindowMovedEvent():
+        WindowGeometryStore.scheduleSave();
+      case WindowCloseRequestedEvent():
+        // Awaited: on Linux the exit below would otherwise come first.
+        await WindowGeometryStore.save();
+        // Workaround for libepoxy error when closing app; caused by media-kit
+        if (Platform.isLinux) exit(0);
+      default:
+        break;
+    }
   }
 
   Future<void> _initDeepLinks() async {

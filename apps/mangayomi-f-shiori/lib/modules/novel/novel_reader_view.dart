@@ -45,7 +45,7 @@ import 'package:mangayomi_core/utils/utils.dart';
 import 'package:mangayomi/router/push_router.dart';
 import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 import 'package:mangayomi/modules/reader_common/mixins/reader_auto_scroll.dart';
 
 class NovelReaderView extends ConsumerWidget {
@@ -264,7 +264,7 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
 
   void _setFullScreen({bool? value}) async {
     if (isDesktop) {
-      value = await windowManager.isFullScreen();
+      value = desktopWindow?.isFullScreen ?? false;
       setFullScreen(value: !value);
     }
     ref.read(fullScreenReaderStateProvider.notifier).set(!value!);

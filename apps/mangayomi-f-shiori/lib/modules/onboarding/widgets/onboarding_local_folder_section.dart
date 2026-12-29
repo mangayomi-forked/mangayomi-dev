@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
@@ -81,7 +82,7 @@ class _OnboardingLocalFolderSectionState
   Future<void> _addLocalFolder() async {
     final path =
         await LocalDirectoryAccess.pickDirectory() ??
-        await FilePicker.getDirectoryPath(
+        await pickDirectoryPath(
           linuxOptions: const LinuxOptions(lockParentWindow: true),
         );
     if (path == null || !mounted) return;

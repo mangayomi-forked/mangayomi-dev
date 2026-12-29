@@ -40,7 +40,12 @@ class _FakeZipFileEncoder implements ZipFileEncoder {
   String? createdZipPath;
 
   @override
-  void create(String zipPath, {int? level, DateTime? modified}) {
+  void create(
+    String zipPath, {
+    int? level,
+    DateTime? modified,
+    int? partSize,
+  }) {
     createCalls++;
     if (failOnCreate) {
       throw const FileSystemException('create failed');

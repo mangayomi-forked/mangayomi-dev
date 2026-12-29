@@ -1,55 +1,51 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:ui';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mangayomi_core/services/crash_report.dart';
 import 'package:mangayomi_core/utils/window_geometry.dart';
 
-/// The window as the `window_manager` plugin reports it, and what was asked
-/// of it.
-class _FakeWindow {
-  Rect bounds = const Rect.fromLTWH(40, 60, 1000, 700);
-  bool fullScreen = false;
-  bool maximized = false;
-  bool minimized = false;
-  final calls = <MethodCall>[];
+/// The window as [WindowGeometryStore] sees it, and what was asked of it.
+class _FakeWindow implements WindowGeometryWindow {
+  Rect _bounds = const Rect.fromLTWH(40, 60, 1000, 700);
+  int boundsReads = 0;
+  bool fail = false;
 
-  Future<Object?> handle(MethodCall call) async {
-    calls.add(call);
-    switch (call.method) {
-      case 'isFullScreen':
-        return fullScreen;
-      case 'isMaximized':
-        return maximized;
-      case 'isMinimized':
-        return minimized;
-      case 'getBounds':
-        return {
-          'x': bounds.left,
-          'y': bounds.top,
-          'width': bounds.width,
-          'height': bounds.height,
-        };
-      case 'setBounds':
-      case 'maximize':
-        return true;
-    }
-    throw MissingPluginException(call.method);
+  @override
+  bool isFullScreen = false;
+
+  @override
+  bool isMaximized = false;
+
+  @override
+  bool isMinimized = false;
+
+  final changes = <String>[];
+
+  @override
+  Rect get bounds {
+    boundsReads++;
+    if (fail) throw StateError('gone');
+    return _bounds;
   }
 
-  List<String> get changes => [
-    for (final call in calls)
-      if (call.method == 'setBounds' || call.method == 'maximize')
-        call.method == 'setBounds'
-            ? 'setBounds ${(call.arguments as Map)..remove('devicePixelRatio')}'
-            : 'maximize',
-  ];
+  set bounds(Rect value) => _bounds = value;
+
+  @override
+  void maximize() => changes.add('maximize');
+
+  @override
+  void setSize(Size size) =>
+      changes.add('setSize ${size.width}, ${size.height}');
+
+  @override
+  void setPosition(Offset position) =>
+      changes.add('setPosition ${position.dx}, ${position.dy}');
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  const channel = MethodChannel('window_manager');
   late Directory directory;
   late File file;
   late _FakeWindow window;
@@ -61,13 +57,10 @@ void main() {
     WindowGeometryStore.file = () async => file;
     WindowGeometryStore.screens = () => const [Size(1920, 1080)];
     window = _FakeWindow();
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, window.handle);
+    WindowGeometryStore.window = window;
   });
 
   tearDown(() {
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, null);
     directory.deleteSync(recursive: true);
     CrashReports.resetForTest();
   });
@@ -131,7 +124,7 @@ void main() {
     test('leaves what was saved when the window is fullscreen', () async {
       await WindowGeometryStore.save();
       window
-        ..fullScreen = true
+        ..isFullScreen = true
         ..bounds = const Rect.fromLTWH(0, 0, 1920, 1080);
 
       await WindowGeometryStore.save();
@@ -141,7 +134,7 @@ void main() {
     });
 
     test('saves nothing for a minimized window', () async {
-      window.minimized = true;
+      window.isMinimized = true;
       await WindowGeometryStore.save();
       expect(file.existsSync(), isFalse);
     });
@@ -149,7 +142,7 @@ void main() {
     test('keeps the size from before a window is maximized', () async {
       await WindowGeometryStore.save();
       window
-        ..maximized = true
+        ..isMaximized = true
         ..bounds = const Rect.fromLTWH(0, 32, 1920, 1048);
 
       await WindowGeometryStore.save();
@@ -173,17 +166,11 @@ void main() {
       );
 
       expect(saved()['width'], 1000.0);
-      expect(
-        window.calls.where((call) => call.method == 'getBounds'),
-        hasLength(1),
-      );
+      expect(window.boundsReads, 1);
     });
 
     test('records a failure instead of losing it', () async {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, (call) async {
-            throw PlatformException(code: 'gone');
-          });
+      window.fail = true;
 
       await WindowGeometryStore.save();
 
@@ -200,8 +187,8 @@ void main() {
       await WindowGeometryStore.restore();
 
       expect(window.changes, [
-        'setBounds {width: 1000.0, height: 700.0, animate: false}',
-        'setBounds {x: 40.0, y: 60.0, animate: false}',
+        'setSize 1000.0, 700.0',
+        'setPosition 40.0, 60.0',
       ]);
     });
 
@@ -241,15 +228,12 @@ void main() {
 
       await WindowGeometryStore.restore();
 
-      expect(window.changes, [
-        'setBounds {width: 1000.0, height: 700.0, animate: false}',
-        'maximize',
-      ]);
+      expect(window.changes, ['setSize 1000.0, 700.0', 'maximize']);
     });
 
     test('does nothing when nothing was saved', () async {
       await WindowGeometryStore.restore();
-      expect(window.calls, isEmpty);
+      expect(window.changes, isEmpty);
     });
 
     test(
@@ -259,7 +243,7 @@ void main() {
 
         await WindowGeometryStore.restore();
 
-        expect(window.calls, isEmpty);
+        expect(window.changes, isEmpty);
         expect(CrashReports.latest?.source, 'window_geometry');
       },
     );
