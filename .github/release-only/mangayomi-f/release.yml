@@ -260,7 +260,9 @@ jobs:
         run: flutter pub get
 
       - name: Install Android SDK platform 37
-        run: sdkmanager --install "platforms;android-37"
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" --install "platforms;android-37"
 
       - name: build android apks (split per ABI)
         run: |
