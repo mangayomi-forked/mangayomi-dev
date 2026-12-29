@@ -97,6 +97,43 @@ class LibraryGridSizeState extends _$LibraryGridSizeState {
 }
 
 @riverpod
+class MangaHomeGridSizeState extends _$MangaHomeGridSizeState {
+  @override
+  int? build({required ItemType itemType}) {
+    switch (itemType) {
+      case ItemType.manga:
+        return settings.mangaHomeGridSize;
+      case ItemType.anime:
+        return settings.animeHomeGridSize;
+      default:
+        return settings.novelHomeGridSize;
+    }
+  }
+
+  Settings get settings => settingsRepository.current;
+
+  void set(int? value, {bool end = false}) {
+    Settings appSettings = Settings();
+
+    state = value;
+    if (end) {
+      switch (itemType) {
+        case ItemType.manga:
+          appSettings = settings..mangaHomeGridSize = value;
+          break;
+        case ItemType.anime:
+          appSettings = settings..animeHomeGridSize = value;
+          break;
+        default:
+          appSettings = settings..novelHomeGridSize = value;
+      }
+
+      settingsRepository.save(appSettings);
+    }
+  }
+}
+
+@riverpod
 class MangaFilterDownloadedState extends _$MangaFilterDownloadedState
     with TriStateFilterField, TriStateFilterCycle {
   @override

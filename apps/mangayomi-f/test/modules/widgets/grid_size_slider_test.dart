@@ -68,6 +68,7 @@ void main() {
     );
     await settingsRepository.transaction(() {});
     expect(settingsRepository.current.mangaGridSize, 4);
+    expect(settingsRepository.current.mangaHomeGridSize, isNull);
   });
 
   testWidgets('the dialog carries the same slider', (tester) async {

@@ -209,6 +209,105 @@ abstract class _$LibraryGridSizeState extends $Notifier<int?> {
   }
 }
 
+@ProviderFor(MangaHomeGridSizeState)
+final mangaHomeGridSizeStateProvider = MangaHomeGridSizeStateFamily._();
+
+final class MangaHomeGridSizeStateProvider
+    extends $NotifierProvider<MangaHomeGridSizeState, int?> {
+  MangaHomeGridSizeStateProvider._({
+    required MangaHomeGridSizeStateFamily super.from,
+    required ItemType super.argument,
+  }) : super(
+         retry: null,
+         name: r'mangaHomeGridSizeStateProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$mangaHomeGridSizeStateHash();
+
+  @override
+  String toString() {
+    return r'mangaHomeGridSizeStateProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  MangaHomeGridSizeState create() => MangaHomeGridSizeState();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(int? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<int?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is MangaHomeGridSizeStateProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$mangaHomeGridSizeStateHash() =>
+    r'c4d9b2e7a1604f38b5e2a9c7d1f60438e7a2b9c1';
+
+final class MangaHomeGridSizeStateFamily extends $Family
+    with
+        $ClassFamilyOverride<
+          MangaHomeGridSizeState,
+          int?,
+          int?,
+          int?,
+          ItemType
+        > {
+  MangaHomeGridSizeStateFamily._()
+    : super(
+        retry: null,
+        name: r'mangaHomeGridSizeStateProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  MangaHomeGridSizeStateProvider call({required ItemType itemType}) =>
+      MangaHomeGridSizeStateProvider._(argument: itemType, from: this);
+
+  @override
+  String toString() => r'mangaHomeGridSizeStateProvider';
+}
+
+abstract class _$MangaHomeGridSizeState extends $Notifier<int?> {
+  late final _$args = ref.$arg as ItemType;
+  ItemType get itemType => _$args;
+
+  int? build({required ItemType itemType});
+  @$mustCallSuper
+  @override
+  void runBuild() {
+    final ref = this.ref as $Ref<int?, int?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<int?, int?>,
+              int?,
+              Object?,
+              Object?
+            >;
+    element.handleCreate(ref, () => build(itemType: _$args));
+  }
+}
+
 @ProviderFor(MangaFilterDownloadedState)
 final mangaFilterDownloadedStateProvider = MangaFilterDownloadedStateFamily._();
 

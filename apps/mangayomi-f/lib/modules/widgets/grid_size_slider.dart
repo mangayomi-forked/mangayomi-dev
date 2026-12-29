@@ -5,6 +5,10 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi/modules/library/providers/library_state_provider.dart';
 
+/// Which grid a size control edits: the library's own grid or the source
+/// browser's grid. The two settings are kept separate.
+enum GridSizeScope { library, sourceBrowser }
+
 /// The per-media grid size setting: 0 lets the screen width decide, 1 to 7
 /// fixes the number of covers per row. Shared by the Library display settings
 /// and the source browser's display menu.
@@ -15,23 +19,40 @@ class GridSizeSlider extends ConsumerWidget {
   /// label beside it as the settings sheet does.
   final bool compact;
 
+  /// The screen whose grid this control edits.
+  final GridSizeScope scope;
+
   const GridSizeSlider({
     super.key,
     required this.itemType,
     this.compact = false,
+    this.scope = GridSizeScope.library,
   });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    final isSourceBrowser = scope == GridSizeScope.sourceBrowser;
     final gridSize =
-        ref.watch(libraryGridSizeStateProvider(itemType: itemType)) ?? 0;
+        (isSourceBrowser
+            ? ref.watch(mangaHomeGridSizeStateProvider(itemType: itemType))
+            : ref.watch(libraryGridSizeStateProvider(itemType: itemType))) ??
+        0;
     final valueLabel = gridSize == 0
         ? l10n.default0
         : l10n.n_per_row(gridSize.toString());
-    final notifier = ref.read(
-      libraryGridSizeStateProvider(itemType: itemType).notifier,
-    );
+    void setGridSize(int value, {bool end = false}) {
+      if (isSourceBrowser) {
+        ref
+            .read(mangaHomeGridSizeStateProvider(itemType: itemType).notifier)
+            .set(value, end: end);
+      } else {
+        ref
+            .read(libraryGridSizeStateProvider(itemType: itemType).notifier)
+            .set(value, end: end);
+      }
+    }
+
     final slider = SliderTheme(
       data: SliderTheme.of(context).copyWith(
         overlayShape: const RoundSliderOverlayShape(overlayRadius: 5.0),
@@ -43,9 +64,9 @@ class GridSizeSlider extends ConsumerWidget {
         value: gridSize.toDouble(),
         onChanged: (value) {
           HapticFeedback.vibrate();
-          notifier.set(value.toInt());
+          setGridSize(value.toInt());
         },
-        onChangeEnd: (value) => notifier.set(value.toInt(), end: true),
+        onChangeEnd: (value) => setGridSize(value.toInt(), end: true),
       ),
     );
 
@@ -75,12 +96,20 @@ class GridSizeSlider extends ConsumerWidget {
 
 /// Opens the grid size control over the current screen. Changes apply to the
 /// grid behind the dialog at once and are saved when the slider is released.
-Future<void> showGridSizeDialog(BuildContext context, ItemType itemType) {
+Future<void> showGridSizeDialog(
+  BuildContext context,
+  ItemType itemType, {
+  GridSizeScope scope = GridSizeScope.library,
+}) {
   return showDialog<void>(
     context: context,
     builder: (dialogContext) => AlertDialog(
       title: Text(dialogContext.l10n.grid_size),
-      content: GridSizeSlider(itemType: itemType, compact: true),
+      content: GridSizeSlider(
+        itemType: itemType,
+        compact: true,
+        scope: scope,
+      ),
     ),
   );
 }

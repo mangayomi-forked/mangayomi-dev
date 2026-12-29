@@ -263,6 +263,14 @@ class Settings {
 
   int? novelGridSize;
 
+  /// Source browser grid sizes, separate from the library ones. Zero or null
+  /// lets the screen width decide.
+  int? mangaHomeGridSize;
+
+  int? animeHomeGridSize;
+
+  int? novelHomeGridSize;
+
   List<Repo>? mangaExtensionsRepo;
 
   List<Repo>? animeExtensionsRepo;
@@ -703,6 +711,9 @@ class Settings {
     this.appFontFamily,
     this.mangaGridSize,
     this.animeGridSize,
+    this.mangaHomeGridSize,
+    this.animeHomeGridSize,
+    this.novelHomeGridSize,
     this.disableSectionType = SectionType.all,
     this.useLibass = true,
     this.hwdecMode = "auto",
@@ -1045,6 +1056,9 @@ class Settings {
     appFontFamily = json['appFontFamily'];
     mangaGridSize = json['mangaGridSize'];
     animeGridSize = json['animeGridSize'];
+    mangaHomeGridSize = json['mangaHomeGridSize'];
+    animeHomeGridSize = json['animeHomeGridSize'];
+    novelHomeGridSize = json['novelHomeGridSize'];
     disableSectionType =
         SectionType.values[json['disableSectionType'] ?? SectionType.all.index];
     useLibass = json['useLibass'];
@@ -1381,6 +1395,9 @@ class Settings {
     'appFontFamily': appFontFamily,
     'mangaGridSize': mangaGridSize,
     'animeGridSize': animeGridSize,
+    'mangaHomeGridSize': mangaHomeGridSize,
+    'animeHomeGridSize': animeHomeGridSize,
+    'novelHomeGridSize': novelHomeGridSize,
     'disableSectionType': disableSectionType.index,
     'useLibass': useLibass,
     'hwdecMode': hwdecMode,

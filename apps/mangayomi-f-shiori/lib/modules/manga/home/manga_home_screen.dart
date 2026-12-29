@@ -275,7 +275,8 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
   late final filterList = isLocal ? [] : getFilterList(source: source);
   Future<void> _pickTvGridSize() async {
     final gridSize =
-        ref.read(libraryGridSizeStateProvider(itemType: source.itemType)) ?? 0;
+        ref.read(mangaHomeGridSizeStateProvider(itemType: source.itemType)) ??
+        0;
     final picked = await showTvMenu(
       context,
       title: context.l10n.grid_size,
@@ -292,7 +293,7 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
     if (picked != null) {
       ref
           .read(
-            libraryGridSizeStateProvider(itemType: source.itemType).notifier,
+            mangaHomeGridSizeStateProvider(itemType: source.itemType).notifier,
           )
           .set(picked, end: true);
     }
@@ -496,8 +497,11 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                 ShioriMenuItem(
                   label: l10n.grid_size,
                   icon: Symbols.grid_view_rounded,
-                  onSelected: () =>
-                      showGridSizeSheet(context, source.itemType),
+                  onSelected: () => showGridSizeSheet(
+                    context,
+                    source.itemType,
+                    scope: GridSizeScope.sourceBrowser,
+                  ),
                 ),
                 null,
                 ShioriMenuItem(
@@ -655,7 +659,7 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                       : Consumer(
                           builder: (context, ref, child) => CoverGridSkeleton(
                             gridSize: ref.watch(
-                              libraryGridSizeStateProvider(
+                              mangaHomeGridSizeStateProvider(
                                 itemType: source.itemType,
                               ),
                             ),
@@ -758,7 +762,7 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                                   : Consumer(
                                       builder: (context, ref, child) {
                                         final gridSize = ref.watch(
-                                          libraryGridSizeStateProvider(
+                                          mangaHomeGridSizeStateProvider(
                                             itemType: source.itemType,
                                           ),
                                         );
