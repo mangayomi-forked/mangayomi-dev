@@ -793,8 +793,34 @@ jobs:
             extensions.
           tag: ${{ needs.prepare.outputs.tag }}
           commit: ${{ needs.prepare.outputs.commit_sha }}
+          # Keep this a draft until every file is attached: an immutable release
+          # rejects uploads once published, so publishing happens in the step below.
+          draft: true
           # GitHub will not mark a pre-release as the latest, and this fork has
           # no stable line yet, so every tag is published as a real release. The
           # release stage lives in the tag name.
           prerelease: false
           allowUpdates: true
+
+      - name: Verify uploaded assets
+        if: steps.state.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          expected="$(find release-assets -type f | wc -l)"
+          actual="$(gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"$TAG\")][0].assets | length")"
+          echo "expected $expected assets, found $actual on draft release $TAG"
+          if [ "$expected" -eq 0 ] || [ "$actual" -ne "$expected" ]; then
+            echo "error: release asset upload incomplete; leaving draft unpublished" >&2
+            exit 1
+          fi
+
+      - name: Publish release
+        if: steps.state.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
