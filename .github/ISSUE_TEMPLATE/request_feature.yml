@@ -1,7 +1,18 @@
 name: ⭐ Feature request
-description: Suggest a feature to improve Mangayomi
+description: Suggest a feature to improve Mangayomi F or Mangayomi F Shiori
 labels: [Feature request]
 body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: Which app are you using?
+      options:
+        - Mangayomi F
+        - Mangayomi F Shiori
+        - Both
+    validations:
+      required: true
+
   - type: textarea
     id: feature-description
     attributes:

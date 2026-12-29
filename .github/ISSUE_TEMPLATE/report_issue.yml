@@ -5,12 +5,11 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: App
-      description: Which part of the project is affected?
+      label: Which app are you using?
       options:
         - Mangayomi F
         - Mangayomi F Shiori
-        - Shared core
+        - Both
     validations:
       required: true
 
