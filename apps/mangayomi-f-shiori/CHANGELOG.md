@@ -5,6 +5,14 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-alpha.3
+
+### [2026-12-29]
+
+#### Fixed
+
+- The source browser keeps its own grid size, separate from the library, so changing it inside an extension no longer changes the library grid.
+
 ## Version 1.0.0-alpha.2
 
 ### [2026-12-29]
