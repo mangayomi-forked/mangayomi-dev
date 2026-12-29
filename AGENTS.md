@@ -88,6 +88,19 @@ backed up outside the repository; losing it forces every installed user to
 reinstall. Windows, macOS and iOS builds are unsigned. The AppImage bundles its
 own libraries; the `.deb` and `.rpm` take `mpv` from the system.
 
+## M-Extension-Server compatibility
+
+Every app release must declare the M-Extension-Server compatibility range it
+accepts (the `extensionServerCompatibility` constant in each app's
+`extension_server_utils.dart`). Engine update selection only offers releases
+inside that range; drafts, prereleases and incompatible versions are skipped.
+Raising the accepted range requires an app version bump, so older app versions
+keep receiving only the engine releases they were built for and never receive
+an incompatible engine update. For the four-part engine versions, `^x.y.z.w`
+accepts newer revisions in the same `x.y.z` line (for example `^1.0.9.4` does
+not accept `1.0.10.0`). The range check itself is shared from
+`packages/mangayomi-core/lib/utils/extension_server_compatibility.dart`.
+
 ## App-specific facts
 
 - Generated code is committed and hand-edited, because the generators do not

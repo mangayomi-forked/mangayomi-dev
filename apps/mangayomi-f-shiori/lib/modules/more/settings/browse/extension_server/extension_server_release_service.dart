@@ -38,12 +38,16 @@ class ExtensionServerReleaseService {
             (release['draft'] as bool? ?? false) ||
             (release['prerelease'] as bool? ?? false);
         if (isDraftOrPrerelease) continue;
+        final version = resolveExtensionServerReleaseVersion(release);
+        if (!isExtensionServerVersionAccepted(version)) {
+          continue;
+        }
         final assets = (release['assets'] as List?) ?? const [];
         for (final assetItem in assets) {
           final asset = assetItem as Map<String, dynamic>;
           if (asset['name'] == assetName) {
             return ExtensionServerRelease(
-              version: resolveExtensionServerReleaseVersion(release),
+              version: version,
               assetName: assetName,
               downloadUrl: asset['browser_download_url'].toString(),
             );

@@ -959,6 +959,11 @@ class _ExtensionServerScreenState extends ConsumerState<ExtensionServerScreen> {
       if (_isDraftOrPrerelease(release)) {
         continue;
       }
+      if (!isExtensionServerVersionAccepted(
+        resolveExtensionServerReleaseVersion(release),
+      )) {
+        continue;
+      }
       final matchedRelease = _releaseForAsset(release, assetName);
       if (matchedRelease != null) {
         return matchedRelease;
