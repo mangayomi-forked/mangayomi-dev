@@ -796,10 +796,9 @@ jobs:
           # Keep this a draft until every file is attached: an immutable release
           # rejects uploads once published, so publishing happens in the step below.
           draft: true
-          # GitHub will not mark a pre-release as the latest, and this fork has
-          # no stable line yet, so every tag is published as a real release. The
-          # release stage lives in the tag name.
-          prerelease: false
+          # Alpha, beta and rc stages are prereleases, so GitHub never marks
+          # them Latest; stable releases may replace Latest.
+          prerelease: ${{ contains(needs.prepare.outputs.version, 'alpha') || contains(needs.prepare.outputs.version, 'beta') || contains(needs.prepare.outputs.version, 'rc') }}
           allowUpdates: true
 
       - name: Verify uploaded assets
@@ -823,4 +822,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.prepare.outputs.tag }}
-        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          case "$VERSION" in
+            *alpha*|*beta*|*rc*)
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+              ;;
+            *)
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+              ;;
+          esac
