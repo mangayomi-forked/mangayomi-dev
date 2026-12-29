@@ -216,11 +216,17 @@ class MClient {
   }
 }
 
-class MCookieManager extends InterceptorContract {
+class MCookieManager implements HttpInterceptor {
   MCookieManager(this.reqcopyWith, {this.useDefaultUserAgent = false});
 
   Map<String, dynamic>? reqcopyWith;
   final bool useDefaultUserAgent;
+
+  @override
+  bool shouldInterceptRequest({required BaseRequest request}) => true;
+
+  @override
+  bool shouldInterceptResponse({required BaseResponse response}) => true;
 
   @override
   Future<BaseRequest> interceptRequest({required BaseRequest request}) async {
@@ -359,10 +365,16 @@ final _redactedHeaderInText = RegExp(
 String redactHeadersInText(String text) =>
     text.replaceAllMapped(_redactedHeaderInText, (m) => '${m[1]}: <redacted>');
 
-class LoggerInterceptor extends InterceptorContract {
+class LoggerInterceptor implements HttpInterceptor {
   LoggerInterceptor(this.showCloudFlareError, {this.sourceName});
   bool showCloudFlareError;
   final String? sourceName;
+  @override
+  bool shouldInterceptRequest({required BaseRequest request}) => true;
+
+  @override
+  bool shouldInterceptResponse({required BaseResponse response}) => true;
+
   @override
   Future<BaseRequest> interceptRequest({required BaseRequest request}) async {
     final head = "----- Request -----\n${request.toString()}\nheaders: ";
@@ -527,7 +539,7 @@ bool isCloudflare(BaseResponse response) {
   return _cloudflareInterstitial.hasMatch(body);
 }
 
-class ResolveCloudFlareChallenge extends RetryPolicy {
+class ResolveCloudFlareChallenge implements RetryPolicy {
   bool showCloudFlareError;
   ResolveCloudFlareChallenge(this.showCloudFlareError);
 
@@ -536,6 +548,22 @@ class ResolveCloudFlareChallenge extends RetryPolicy {
   /// only delays the message the reader needs.
   @override
   int get maxRetryAttempts => 1;
+
+  /// Transport failures are reported to the caller as before; only a
+  /// Cloudflare challenge response triggers a retry.
+  @override
+  Future<bool> shouldAttemptRetryOnException(
+    Exception reason,
+    BaseRequest request,
+  ) async => false;
+
+  @override
+  Duration delayRetryAttemptOnException({required int retryAttempt}) =>
+      Duration.zero;
+
+  @override
+  Duration delayRetryAttemptOnResponse({required int retryAttempt}) =>
+      Duration.zero;
   @override
   Future<bool> shouldAttemptRetryOnResponse(BaseResponse response) async {
     if (!showCloudFlareError) return false;

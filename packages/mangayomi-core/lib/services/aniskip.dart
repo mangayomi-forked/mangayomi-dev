@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,9 +12,12 @@ class AniSkip extends _$AniSkip {
   // AniSkip is optional playback metadata and deliberately falls back to no
   // skip markers when its API is unavailable. A challenge here must not imply
   // that the independently loaded video is blocked.
+  @visibleForTesting
+  static const showCloudFlareError = false;
+
   final http = MClient.init(
     reqcopyWith: {'useDartHttpClient': true},
-    showCloudFlareError: false,
+    showCloudFlareError: showCloudFlareError,
   );
   @override
   void build() {}

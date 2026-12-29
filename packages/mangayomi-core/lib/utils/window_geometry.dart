@@ -6,6 +6,7 @@ import 'dart:ui';
 import 'package:flutter/foundation.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -82,6 +83,45 @@ class WindowGeometry {
   static Future<void> save() => WindowGeometryStore.save();
 }
 
+/// The desktop window operations [WindowGeometryStore] needs, so tests can
+/// stand in for the native window.
+@visibleForTesting
+abstract interface class WindowGeometryWindow {
+  bool get isFullScreen;
+  bool get isMinimized;
+  bool get isMaximized;
+  Rect get bounds;
+  void maximize();
+  void setSize(Size size);
+  void setPosition(Offset position);
+}
+
+class _NativeWindowGeometryWindow implements WindowGeometryWindow {
+  @override
+  bool get isFullScreen => desktopWindow?.isFullScreen ?? false;
+
+  @override
+  bool get isMinimized => desktopWindow?.isMinimized ?? false;
+
+  @override
+  bool get isMaximized => desktopWindow?.isMaximized ?? false;
+
+  @override
+  Rect get bounds => desktopWindow?.bounds.toRect() ?? Rect.zero;
+
+  @override
+  void maximize() => desktopWindow?.maximize();
+
+  @override
+  void setSize(Size size) => desktopWindow?.setSize(size.toNative(), false);
+
+  @override
+  void setPosition(Offset position) {
+    final window = desktopWindow;
+    if (window != null) window.position = position.toNative();
+  }
+}
+
 /// Remembers the desktop window's [WindowGeometry] across launches.
 ///
 /// Only the window's own size is kept: the screen a fullscreen reader or
@@ -111,6 +151,10 @@ class WindowGeometryStore {
       .displays
       .map((display) => display.size / display.devicePixelRatio);
 
+  /// The window being saved and restored; tests replace it with a fake.
+  @visibleForTesting
+  static WindowGeometryWindow window = _NativeWindowGeometryWindow();
+
   /// What was saved last, or null when nothing usable was.
   static Future<WindowGeometry?> read() async {
     final saved = await file();
@@ -135,17 +179,18 @@ class WindowGeometryStore {
     try {
       final geometry = await read();
       if (geometry == null) return;
+      final target = window;
       if (geometry.coversAScreen(screens())) {
         // A maximized window's size, or a fullscreen one's saved by an older
         // version: the window keeps its default size and saves its own once
         // moved or resized.
-        if (geometry.isMaximized) await windowManager.maximize();
+        if (geometry.isMaximized) target.maximize();
         return;
       }
-      await windowManager.setSize(geometry.size);
+      target.setSize(geometry.size);
       final position = geometry.position;
-      if (position != null) await windowManager.setPosition(position);
-      if (geometry.isMaximized) await windowManager.maximize();
+      if (position != null) target.setPosition(position);
+      if (geometry.isMaximized) target.maximize();
     } catch (error, stack) {
       recordError(error, stack: stack, source: 'window_geometry');
     }
@@ -163,14 +208,15 @@ class WindowGeometryStore {
     _pending = null;
     try {
       // Neither size is the window's own; what was saved before stands.
-      if (await windowManager.isFullScreen()) return;
-      if (await windowManager.isMinimized()) return;
-      final bounds = await windowManager.getBounds();
+      final target = window;
+      if (target.isFullScreen) return;
+      if (target.isMinimized) return;
+      final bounds = target.bounds;
       var geometry = WindowGeometry(
         size: bounds.size,
         position: bounds.topLeft,
       );
-      if (await windowManager.isMaximized()) {
+      if (target.isMaximized) {
         // The size to come back to once unmaximized is the one from before.
         // Without one, the maximized size covers the screen and [restore]
         // maximizes the window without sizing it.
