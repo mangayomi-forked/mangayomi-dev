@@ -5,6 +5,30 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-alpha.2
+
+### [2026-12-29]
+
+#### Added
+
+- The source browser has a Grid size control on phones and TV, so the number of tiles per row can be changed without opening the library settings.
+
+#### Changed
+
+- The app shows itself as Mangayomi F Shiori on the device.
+- The Android app icon's circle is smaller, matching Mangayomi F.
+- The video player sets itself up through the current platform playback interface, keeping filters, subtitles and episode controls working as before.
+- Bundled Go and Rust components were updated to fix known security issues.
+- Android debug builds for a device now compile only that device's architecture, making local builds much faster.
+
+#### Fixed
+
+- Refreshing the repository list after a change no longer loops, while the source refresh still happens automatically.
+- Closing the add-repository dialog cleans up after it closes.
+- The Security settings rows use the standard side spacing again, so their switches no longer sit against the screen edge.
+- The manga reader top bar is tall enough for the title and chapter line without crowding the bottom edge.
+- Cropping very large images no longer risks an arithmetic overflow in the image decoder.
+
 ## Version 1.0.0-alpha.1
 
 ### [2026-12-16]
