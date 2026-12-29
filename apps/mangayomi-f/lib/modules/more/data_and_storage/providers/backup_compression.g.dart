@@ -48,7 +48,7 @@ abstract class _$BackupCompressionLevel extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -59,5 +59,7 @@ abstract class _$BackupCompressionLevel extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }

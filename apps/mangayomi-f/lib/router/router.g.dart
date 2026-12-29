@@ -90,7 +90,7 @@ abstract class _$RouterCurrentLocationState extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -101,5 +101,7 @@ abstract class _$RouterCurrentLocationState extends $Notifier<String?> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }

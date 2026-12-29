@@ -138,7 +138,7 @@ abstract class _$ActiveHistoryItemTypeState extends $Notifier<ItemType> {
   ItemType build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ItemType, ItemType>;
     final element =
         ref.element
@@ -149,6 +149,8 @@ abstract class _$ActiveHistoryItemTypeState extends $Notifier<ItemType> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 

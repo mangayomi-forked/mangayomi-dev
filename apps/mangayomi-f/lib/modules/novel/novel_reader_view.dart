@@ -42,7 +42,7 @@ import 'package:mangayomi/modules/manga/reader/providers/push_router.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:html/dom.dart' as dom;
 import 'package:flutter/widgets.dart' as widgets;
@@ -289,7 +289,7 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
 
   void _setFullScreen({bool? value}) async {
     if (isDesktop) {
-      value = await windowManager.isFullScreen();
+      value = desktopWindow?.isFullScreen ?? false;
       setFullScreen(value: !value);
     }
     ref.read(fullScreenReaderStateProvider.notifier).set(!value!);

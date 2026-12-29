@@ -10,6 +10,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/modules/manga/detail/providers/export_metadata.dart';
@@ -74,7 +75,7 @@ Future<void> handleDetailOverflowAction({
       break;
     case 5:
       try {
-        final result = await FilePicker.getDirectoryPath(
+        final result = await pickDirectoryPath(
           linuxOptions: const LinuxOptions(lockParentWindow: true),
         );
         if (result != null) {

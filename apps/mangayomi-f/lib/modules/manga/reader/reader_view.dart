@@ -57,7 +57,7 @@ import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 import 'package:mangayomi/modules/manga/reader/mixins/reader_auto_scroll.dart';
 
 typedef DoubleClickAnimationListener = void Function();
@@ -543,7 +543,7 @@ class _MangaChapterPageGalleryState
   /// so off desktop the reader's own setting stands in for it.
   void _setFullScreen({bool? value}) async {
     if (isDesktop) {
-      value = await windowManager.isFullScreen();
+      value = desktopWindow?.isFullScreen ?? false;
       setFullScreen(value: !value);
     }
     if (!mounted) return;

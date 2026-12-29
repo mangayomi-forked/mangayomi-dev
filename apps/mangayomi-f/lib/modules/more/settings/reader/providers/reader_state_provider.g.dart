@@ -48,7 +48,7 @@ abstract class _$DefaultReadingModeState extends $Notifier<ReaderMode> {
   ReaderMode build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ReaderMode, ReaderMode>;
     final element =
         ref.element
@@ -59,6 +59,8 @@ abstract class _$DefaultReadingModeState extends $Notifier<ReaderMode> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -102,7 +104,7 @@ abstract class _$AnimatePageTransitionsState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -113,6 +115,8 @@ abstract class _$AnimatePageTransitionsState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -156,7 +160,7 @@ abstract class _$DoubleTapAnimationSpeedState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -167,6 +171,8 @@ abstract class _$DoubleTapAnimationSpeedState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -208,7 +214,7 @@ abstract class _$CropBordersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -219,6 +225,8 @@ abstract class _$CropBordersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -260,7 +268,7 @@ abstract class _$ScaleTypeState extends $Notifier<ScaleType> {
   ScaleType build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ScaleType, ScaleType>;
     final element =
         ref.element
@@ -271,6 +279,8 @@ abstract class _$ScaleTypeState extends $Notifier<ScaleType> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -313,7 +323,7 @@ abstract class _$PagePreloadAmountState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -324,6 +334,8 @@ abstract class _$PagePreloadAmountState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -366,7 +378,7 @@ abstract class _$BackgroundColorState extends $Notifier<BackgroundColor> {
   BackgroundColor build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<BackgroundColor, BackgroundColor>;
     final element =
         ref.element
@@ -377,6 +389,8 @@ abstract class _$BackgroundColorState extends $Notifier<BackgroundColor> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -419,7 +433,7 @@ abstract class _$UsePageTapZonesState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -430,6 +444,8 @@ abstract class _$UsePageTapZonesState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -472,7 +488,7 @@ abstract class _$FullScreenReaderState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -483,6 +499,8 @@ abstract class _$FullScreenReaderState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -525,7 +543,7 @@ abstract class _$NavigationOrderState extends $Notifier<List<String>> {
   List<String> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<List<String>, List<String>>;
     final element =
         ref.element
@@ -536,6 +554,8 @@ abstract class _$NavigationOrderState extends $Notifier<List<String>> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -577,7 +597,7 @@ abstract class _$HideItemsState extends $Notifier<List<String>> {
   List<String> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<List<String>, List<String>>;
     final element =
         ref.element
@@ -588,6 +608,8 @@ abstract class _$HideItemsState extends $Notifier<List<String>> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -631,7 +653,7 @@ abstract class _$MergeLibraryNavMobileState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -642,6 +664,8 @@ abstract class _$MergeLibraryNavMobileState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -684,7 +708,7 @@ abstract class _$NovelFontSizeState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -695,6 +719,8 @@ abstract class _$NovelFontSizeState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -737,7 +763,7 @@ abstract class _$NovelTextAlignState extends $Notifier<NovelTextAlign> {
   NovelTextAlign build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<NovelTextAlign, NovelTextAlign>;
     final element =
         ref.element
@@ -748,6 +774,8 @@ abstract class _$NovelTextAlignState extends $Notifier<NovelTextAlign> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -790,7 +818,7 @@ abstract class _$NovelReaderThemeState extends $Notifier<String> {
   String build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String, String>;
     final element =
         ref.element
@@ -801,6 +829,8 @@ abstract class _$NovelReaderThemeState extends $Notifier<String> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -843,7 +873,7 @@ abstract class _$NovelReaderTextColorState extends $Notifier<String> {
   String build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String, String>;
     final element =
         ref.element
@@ -854,6 +884,8 @@ abstract class _$NovelReaderTextColorState extends $Notifier<String> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -896,7 +928,7 @@ abstract class _$NovelReaderPaddingState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -907,6 +939,8 @@ abstract class _$NovelReaderPaddingState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -950,7 +984,7 @@ abstract class _$NovelReaderLineHeightState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -961,6 +995,8 @@ abstract class _$NovelReaderLineHeightState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1003,7 +1039,7 @@ abstract class _$NovelFontFamilyState extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -1014,6 +1050,8 @@ abstract class _$NovelFontFamilyState extends $Notifier<String?> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1057,7 +1095,7 @@ abstract class _$NovelShowScrollPercentageState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1068,6 +1106,8 @@ abstract class _$NovelShowScrollPercentageState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1113,7 +1153,7 @@ abstract class _$NovelRemoveExtraParagraphSpacingState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1124,6 +1164,8 @@ abstract class _$NovelRemoveExtraParagraphSpacingState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1166,7 +1208,7 @@ abstract class _$NovelTapToScrollState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1177,6 +1219,8 @@ abstract class _$NovelTapToScrollState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1219,7 +1263,7 @@ abstract class _$ShowPagesNumberState extends $Notifier<dynamic> {
   dynamic build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<dynamic, dynamic>;
     final element =
         ref.element
@@ -1230,6 +1274,8 @@ abstract class _$ShowPagesNumberState extends $Notifier<dynamic> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1272,7 +1318,7 @@ abstract class _$KeepScreenOnReaderState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1283,6 +1329,8 @@ abstract class _$KeepScreenOnReaderState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1325,7 +1373,7 @@ abstract class _$WebtoonSidePaddingState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -1336,6 +1384,8 @@ abstract class _$WebtoonSidePaddingState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1377,7 +1427,7 @@ abstract class _$ShowPageGapsState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1388,6 +1438,8 @@ abstract class _$ShowPageGapsState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1431,7 +1483,7 @@ abstract class _$AutoReadDuplicateChaptersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1442,6 +1494,8 @@ abstract class _$AutoReadDuplicateChaptersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1483,7 +1537,7 @@ abstract class _$InvertColorsState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1494,6 +1548,8 @@ abstract class _$InvertColorsState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1535,7 +1591,7 @@ abstract class _$GrayscaleState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1546,6 +1602,8 @@ abstract class _$GrayscaleState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1588,7 +1646,7 @@ abstract class _$ReaderBrightnessState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -1599,6 +1657,8 @@ abstract class _$ReaderBrightnessState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1641,7 +1701,7 @@ abstract class _$ReaderContrastState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -1652,6 +1712,8 @@ abstract class _$ReaderContrastState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1694,7 +1756,7 @@ abstract class _$ReaderSaturationState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -1705,6 +1767,8 @@ abstract class _$ReaderSaturationState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1748,7 +1812,7 @@ abstract class _$ReaderNavigationLayoutState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -1759,6 +1823,8 @@ abstract class _$ReaderNavigationLayoutState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1801,7 +1867,7 @@ abstract class _$TtsSpeechRateState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -1812,6 +1878,8 @@ abstract class _$TtsSpeechRateState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1853,7 +1921,7 @@ abstract class _$TtsPitchState extends $Notifier<double> {
   double build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<double, double>;
     final element =
         ref.element
@@ -1864,6 +1932,8 @@ abstract class _$TtsPitchState extends $Notifier<double> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1905,7 +1975,7 @@ abstract class _$TtsLanguageState extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -1916,6 +1986,8 @@ abstract class _$TtsLanguageState extends $Notifier<String?> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1957,7 +2029,7 @@ abstract class _$TtsVoiceState extends $Notifier<String?> {
   String? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
@@ -1968,6 +2040,8 @@ abstract class _$TtsVoiceState extends $Notifier<String?> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2010,7 +2084,7 @@ abstract class _$SplitWidePagesState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2021,6 +2095,8 @@ abstract class _$SplitWidePagesState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2063,7 +2139,7 @@ abstract class _$DualPageInvertState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2074,6 +2150,8 @@ abstract class _$DualPageInvertState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2116,7 +2194,7 @@ abstract class _$DualPageRotateToFitState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2127,6 +2205,8 @@ abstract class _$DualPageRotateToFitState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2170,7 +2250,7 @@ abstract class _$DualPageRotateToFitInvertState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2181,6 +2261,8 @@ abstract class _$DualPageRotateToFitInvertState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2224,7 +2306,7 @@ abstract class _$DoublePageSingleFirstPageState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2235,6 +2317,8 @@ abstract class _$DoublePageSingleFirstPageState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2277,7 +2361,7 @@ abstract class _$DoublePageAutoState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2288,6 +2372,8 @@ abstract class _$DoublePageAutoState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2330,7 +2416,7 @@ abstract class _$LandscapeZoomState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2341,6 +2427,8 @@ abstract class _$LandscapeZoomState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2383,7 +2471,7 @@ abstract class _$ZoomStartPositionState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2394,6 +2482,8 @@ abstract class _$ZoomStartPositionState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2436,7 +2526,7 @@ abstract class _$NavigateToPanState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2447,6 +2537,8 @@ abstract class _$NavigateToPanState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2489,7 +2581,7 @@ abstract class _$TappingInversionState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2500,6 +2592,8 @@ abstract class _$TappingInversionState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2542,7 +2636,7 @@ abstract class _$FlashOnPageChangeState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2553,6 +2647,8 @@ abstract class _$FlashOnPageChangeState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2595,7 +2691,7 @@ abstract class _$FlashDurationState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2606,6 +2702,8 @@ abstract class _$FlashDurationState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2648,7 +2746,7 @@ abstract class _$FlashIntervalState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2659,6 +2757,8 @@ abstract class _$FlashIntervalState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2700,7 +2800,7 @@ abstract class _$FlashColorState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2711,6 +2811,8 @@ abstract class _$FlashColorState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2756,7 +2858,7 @@ abstract class _$ShowNavigationOverlayOnStartState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2767,6 +2869,8 @@ abstract class _$ShowNavigationOverlayOnStartState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2810,7 +2914,7 @@ abstract class _$WebtoonDisableZoomOutState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2821,6 +2925,8 @@ abstract class _$WebtoonDisableZoomOutState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2865,7 +2971,7 @@ abstract class _$WebtoonDoubleTapZoomEnabledState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -2876,6 +2982,8 @@ abstract class _$WebtoonDoubleTapZoomEnabledState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2918,7 +3026,7 @@ abstract class _$ReaderHideThresholdState extends $Notifier<int> {
   int build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -2929,6 +3037,8 @@ abstract class _$ReaderHideThresholdState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2974,7 +3084,7 @@ abstract class _$ChapterSwipeStartActionState
   ChapterSwipeAction build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ChapterSwipeAction, ChapterSwipeAction>;
     final element =
         ref.element
@@ -2985,6 +3095,8 @@ abstract class _$ChapterSwipeStartActionState
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3029,7 +3141,7 @@ abstract class _$ChapterSwipeEndActionState
   ChapterSwipeAction build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ChapterSwipeAction, ChapterSwipeAction>;
     final element =
         ref.element
@@ -3040,6 +3152,8 @@ abstract class _$ChapterSwipeEndActionState
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3082,7 +3196,7 @@ abstract class _$SkipReadChaptersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -3093,6 +3207,8 @@ abstract class _$SkipReadChaptersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3135,7 +3251,7 @@ abstract class _$SkipFilteredChaptersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -3146,6 +3262,8 @@ abstract class _$SkipFilteredChaptersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3189,7 +3307,7 @@ abstract class _$SkipDuplicateChaptersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -3200,6 +3318,8 @@ abstract class _$SkipDuplicateChaptersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3242,7 +3362,7 @@ abstract class _$WarnMissingChaptersState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -3253,6 +3373,8 @@ abstract class _$WarnMissingChaptersState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -3295,7 +3417,7 @@ abstract class _$SplitTallImagesState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -3306,5 +3428,7 @@ abstract class _$SplitTallImagesState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }

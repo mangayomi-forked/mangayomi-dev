@@ -93,7 +93,7 @@ abstract class _$AnimeStreamController extends $Notifier<KeepAliveLink> {
   KeepAliveLink build({required Chapter episode});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<KeepAliveLink, KeepAliveLink>;
     final element =
         ref.element
@@ -104,5 +104,7 @@ abstract class _$AnimeStreamController extends $Notifier<KeepAliveLink> {
               Object?
             >;
     element.handleCreate(ref, () => build(episode: _$args));
+  
+    return null;
   }
 }

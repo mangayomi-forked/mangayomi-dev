@@ -16,7 +16,7 @@ import 'package:mangayomi_core/modules/more/settings/player/providers/player_sta
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:media_kit_video/media_kit_video_controls/src/controls/extensions/duration.dart';
-import 'package:window_manager/window_manager.dart';
+import 'package:mangayomi_core/utils/desktop_window.dart';
 
 class DesktopControllerWidget extends ConsumerStatefulWidget {
   final Function(Duration?) tempDuration;
@@ -998,11 +998,12 @@ class _CustomMaterialDesktopFullscreenButtonState
 }
 
 Future<bool> setFullScreen({bool? value}) async {
+  final window = desktopWindow;
   if (value != null) {
-    await windowManager.setFullScreen(value);
+    if (window != null) window.isFullScreen = value;
     return value;
   }
-  final isFullScreen = await windowManager.isFullScreen();
-  await windowManager.setFullScreen(!isFullScreen);
+  final isFullScreen = window?.isFullScreen ?? false;
+  if (window != null) window.isFullScreen = !isFullScreen;
   return !isFullScreen;
 }

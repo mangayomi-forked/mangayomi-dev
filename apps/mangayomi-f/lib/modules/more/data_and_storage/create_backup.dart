@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/chapter_filter_list_tile_widget.dart';
 import 'package:mangayomi/modules/more/data_and_storage/providers/auto_backup.dart';
 import 'package:mangayomi/modules/more/data_and_storage/providers/backup.dart';
+import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
@@ -175,7 +176,7 @@ class _CreateBackupState extends ConsumerState<CreateBackup> {
                                         .getIosBackupDirectory())!
                                     .path;
                           } else {
-                            result = await FilePicker.getDirectoryPath(
+                            result = await pickDirectoryPath(
                               linuxOptions: const LinuxOptions(
                                 lockParentWindow: true,
                               ),

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
-import 'package:window_manager/window_manager.dart' show windowManager;
+import 'package:mangayomi_core/utils/desktop_window.dart';
 
 /// Lets a desktop screen pin its window above others, and puts the window
 /// back the way it was when the screen goes away.
@@ -31,12 +31,13 @@ mixin AlwaysOnTopStateMixin<T extends StatefulWidget> on State<T> {
 
   void toggleAlwaysOnTop() {
     setState(() => _alwaysOnTop = !_alwaysOnTop);
-    windowManager.setAlwaysOnTop(_alwaysOnTop);
+    final window = desktopWindow;
+    if (window != null) window.isAlwaysOnTop = _alwaysOnTop;
   }
 
   Future<void> _initAlwaysOnTop() async {
     if (supportsAlwaysOnTop) {
-      _savedAlwaysOnTop = await windowManager.isAlwaysOnTop();
+      _savedAlwaysOnTop = desktopWindow?.isAlwaysOnTop ?? false;
       if (mounted) {
         setState(() => _alwaysOnTop = _savedAlwaysOnTop!);
       }
@@ -46,7 +47,8 @@ mixin AlwaysOnTopStateMixin<T extends StatefulWidget> on State<T> {
   Future<void> _disposeAlwaysOnTop() async {
     if (supportsAlwaysOnTop) {
       if (_savedAlwaysOnTop != null) {
-        await windowManager.setAlwaysOnTop(_savedAlwaysOnTop!);
+        final window = desktopWindow;
+        if (window != null) window.isAlwaysOnTop = _savedAlwaysOnTop!;
       }
     }
   }

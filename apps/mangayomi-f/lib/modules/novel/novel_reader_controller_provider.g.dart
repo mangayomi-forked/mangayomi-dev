@@ -87,7 +87,7 @@ abstract class _$NovelReaderController extends $Notifier<void> {
   void build({required Chapter chapter});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -98,5 +98,7 @@ abstract class _$NovelReaderController extends $Notifier<void> {
               Object?
             >;
     element.handleCreate(ref, () => build(chapter: _$args));
+  
+    return null;
   }
 }

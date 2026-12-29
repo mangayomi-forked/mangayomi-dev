@@ -49,7 +49,7 @@ abstract class _$SubtitleSettingsState
   PlayerSubtitleSettings build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref =
         this.ref as $Ref<PlayerSubtitleSettings, PlayerSubtitleSettings>;
     final element =
@@ -61,5 +61,7 @@ abstract class _$SubtitleSettingsState
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }

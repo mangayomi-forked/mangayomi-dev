@@ -48,7 +48,7 @@ abstract class _$CustomColorFilterState extends $Notifier<CustomColorFilter?> {
   CustomColorFilter? build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<CustomColorFilter?, CustomColorFilter?>;
     final element =
         ref.element
@@ -59,6 +59,8 @@ abstract class _$CustomColorFilterState extends $Notifier<CustomColorFilter?> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -102,7 +104,7 @@ abstract class _$EnableCustomColorFilterState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -113,6 +115,8 @@ abstract class _$EnableCustomColorFilterState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -156,7 +160,7 @@ abstract class _$ColorFilterBlendModeState
   ColorFilterBlendMode build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<ColorFilterBlendMode, ColorFilterBlendMode>;
     final element =
         ref.element
@@ -167,5 +171,7 @@ abstract class _$ColorFilterBlendModeState
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }

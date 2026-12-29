@@ -7,6 +7,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi/modules/more/settings/browse/extension_server/android_proxy_server_dialog.dart';
 import 'package:mangayomi/modules/more/settings/browse/extension_server/extension_server_release.dart';
@@ -517,7 +518,7 @@ class _ExtensionServerScreenState extends ConsumerState<ExtensionServerScreen> {
     final initialDirectory = _selectedInstallDirectory.isNotEmpty
         ? _selectedInstallDirectory
         : (await _defaultInstallDirectory()).path;
-    final selectedDirectory = await FilePicker.getDirectoryPath(
+    final selectedDirectory = await pickDirectoryPath(
       dialogTitle: l10n.select_extension_server_folder,
       initialDirectory: initialDirectory,
       linuxOptions: const LinuxOptions(lockParentWindow: true),

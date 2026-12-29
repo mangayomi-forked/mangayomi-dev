@@ -47,7 +47,7 @@ abstract class _$ChaptersListState extends $Notifier<List<Chapter>> {
   List<Chapter> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<List<Chapter>, List<Chapter>>;
     final element =
         ref.element
@@ -58,6 +58,8 @@ abstract class _$ChaptersListState extends $Notifier<List<Chapter>> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -100,7 +102,7 @@ abstract class _$IsLongPressedState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -111,6 +113,8 @@ abstract class _$IsLongPressedState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -152,7 +156,7 @@ abstract class _$IsExtendedState extends $Notifier<bool> {
   bool build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -163,6 +167,8 @@ abstract class _$IsExtendedState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -249,7 +255,7 @@ abstract class _$SortChapterState extends $Notifier<SortChapter> {
   SortChapter build({required int mangaId});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<SortChapter, SortChapter>;
     final element =
         ref.element
@@ -260,6 +266,8 @@ abstract class _$SortChapterState extends $Notifier<SortChapter> {
               Object?
             >;
     element.handleCreate(ref, () => build(mangaId: _$args));
+  
+    return null;
   }
 }
 
@@ -343,7 +351,7 @@ abstract class _$ChapterFilterDownloadedState extends $Notifier<int> {
   int build({required int mangaId});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -354,6 +362,8 @@ abstract class _$ChapterFilterDownloadedState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, () => build(mangaId: _$args));
+  
+    return null;
   }
 }
 
@@ -435,7 +445,7 @@ abstract class _$ChapterFilterUnreadState extends $Notifier<int> {
   int build({required int mangaId});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -446,6 +456,8 @@ abstract class _$ChapterFilterUnreadState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, () => build(mangaId: _$args));
+  
+    return null;
   }
 }
 
@@ -529,7 +541,7 @@ abstract class _$ChapterFilterBookmarkedState extends $Notifier<int> {
   int build({required int mangaId});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -540,6 +552,8 @@ abstract class _$ChapterFilterBookmarkedState extends $Notifier<int> {
               Object?
             >;
     element.handleCreate(ref, () => build(mangaId: _$args));
+  
+    return null;
   }
 }
 
@@ -628,7 +642,7 @@ abstract class _$ChapterFilterResultState extends $Notifier<bool> {
   bool build({required Manga manga});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -639,6 +653,8 @@ abstract class _$ChapterFilterResultState extends $Notifier<bool> {
               Object?
             >;
     element.handleCreate(ref, () => build(manga: _$args));
+  
+    return null;
   }
 }
 
@@ -727,7 +743,7 @@ abstract class _$ChapterSetIsBookmarkState extends $Notifier<void> {
   void build({required Manga manga});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -738,6 +754,8 @@ abstract class _$ChapterSetIsBookmarkState extends $Notifier<void> {
               Object?
             >;
     element.handleCreate(ref, () => build(manga: _$args));
+  
+    return null;
   }
 }
 
@@ -818,7 +836,7 @@ abstract class _$ChapterSetIsReadState extends $Notifier<void> {
   void build({required Manga manga});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -829,6 +847,8 @@ abstract class _$ChapterSetIsReadState extends $Notifier<void> {
               Object?
             >;
     element.handleCreate(ref, () => build(manga: _$args));
+  
+    return null;
   }
 }
 
@@ -911,7 +931,7 @@ abstract class _$ChapterSetDownloadState extends $Notifier<void> {
   void build({required Manga manga});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -922,6 +942,8 @@ abstract class _$ChapterSetDownloadState extends $Notifier<void> {
               Object?
             >;
     element.handleCreate(ref, () => build(manga: _$args));
+  
+    return null;
   }
 }
 
@@ -964,7 +986,7 @@ abstract class _$ChaptersListttState extends $Notifier<List<Chapter>> {
   List<Chapter> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<List<Chapter>, List<Chapter>>;
     final element =
         ref.element
@@ -975,6 +997,8 @@ abstract class _$ChaptersListttState extends $Notifier<List<Chapter>> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -1068,7 +1092,7 @@ abstract class _$ScanlatorsFilterState
   (List<String>, List<String>, List<String>) build(Manga manga);
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -1087,5 +1111,7 @@ abstract class _$ScanlatorsFilterState
               Object?
             >;
     element.handleCreate(ref, () => build(_$args));
+  
+    return null;
   }
 }

@@ -100,7 +100,7 @@ abstract class _$LibraryDisplayTypeState extends $Notifier<DisplayType> {
   DisplayType build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<DisplayType, DisplayType>;
     final element =
         ref.element
@@ -114,6 +114,8 @@ abstract class _$LibraryDisplayTypeState extends $Notifier<DisplayType> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -195,7 +197,7 @@ abstract class _$LibraryGridSizeState extends $Notifier<int?> {
   int? build({required ItemType itemType});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int?, int?>;
     final element =
         ref.element
@@ -206,6 +208,8 @@ abstract class _$LibraryGridSizeState extends $Notifier<int?> {
               Object?
             >;
     element.handleCreate(ref, () => build(itemType: _$args));
+  
+    return null;
   }
 }
 
@@ -294,7 +298,7 @@ abstract class _$MangaHomeGridSizeState extends $Notifier<int?> {
   int? build({required ItemType itemType});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int?, int?>;
     final element =
         ref.element
@@ -305,6 +309,8 @@ abstract class _$MangaHomeGridSizeState extends $Notifier<int?> {
               Object?
             >;
     element.handleCreate(ref, () => build(itemType: _$args));
+  
+    return null;
   }
 }
 
@@ -408,7 +414,7 @@ abstract class _$MangaFilterDownloadedState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -426,6 +432,8 @@ abstract class _$MangaFilterDownloadedState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -529,7 +537,7 @@ abstract class _$MangaFilterUnreadState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -547,6 +555,8 @@ abstract class _$MangaFilterUnreadState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -650,7 +660,7 @@ abstract class _$MangaFilterStartedState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -668,6 +678,8 @@ abstract class _$MangaFilterStartedState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -771,7 +783,7 @@ abstract class _$MangaFilterBookmarkedState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -789,6 +801,8 @@ abstract class _$MangaFilterBookmarkedState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -892,7 +906,7 @@ abstract class _$MangaFilterCompletedState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -910,6 +924,8 @@ abstract class _$MangaFilterCompletedState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -1013,7 +1029,7 @@ abstract class _$MangaFilterTrackingState extends $Notifier<int> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<int, int>;
     final element =
         ref.element
@@ -1031,6 +1047,8 @@ abstract class _$MangaFilterTrackingState extends $Notifier<int> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -1140,7 +1158,7 @@ abstract class _$MangaFilterSourceState
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref =
         this.ref
             as $Ref<
@@ -1166,6 +1184,8 @@ abstract class _$MangaFilterSourceState
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -1269,7 +1289,7 @@ abstract class _$MangasFilterResultState extends $Notifier<bool> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1287,6 +1307,8 @@ abstract class _$MangasFilterResultState extends $Notifier<bool> {
         settings: _$args.settings,
       ),
     );
+  
+    return null;
   }
 }
 
@@ -1382,7 +1404,7 @@ abstract class _$LibraryShowCategoryTabsState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1396,6 +1418,8 @@ abstract class _$LibraryShowCategoryTabsState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -1491,7 +1515,7 @@ abstract class _$LibraryDownloadedChaptersState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1505,6 +1529,8 @@ abstract class _$LibraryDownloadedChaptersState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -1598,7 +1624,7 @@ abstract class _$LibraryLanguageState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1612,6 +1638,8 @@ abstract class _$LibraryLanguageState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -1706,7 +1734,7 @@ abstract class _$LibraryLocalSourceState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1720,6 +1748,8 @@ abstract class _$LibraryLocalSourceState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -1815,7 +1845,7 @@ abstract class _$LibraryShowNumbersOfItemsState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1829,6 +1859,8 @@ abstract class _$LibraryShowNumbersOfItemsState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -1926,7 +1958,7 @@ abstract class _$LibraryShowContinueReadingButtonState extends $Notifier<bool> {
   bool build({required ItemType itemType, required Settings settings});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<bool, bool>;
     final element =
         ref.element
@@ -1940,6 +1972,8 @@ abstract class _$LibraryShowContinueReadingButtonState extends $Notifier<bool> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -2036,7 +2070,7 @@ abstract class _$SortLibraryMangaState extends $Notifier<SortLibraryManga> {
   });
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<SortLibraryManga, SortLibraryManga>;
     final element =
         ref.element
@@ -2050,6 +2084,8 @@ abstract class _$SortLibraryMangaState extends $Notifier<SortLibraryManga> {
       ref,
       () => build(itemType: _$args.itemType, settings: _$args.settings),
     );
+  
+    return null;
   }
 }
 
@@ -2091,7 +2127,7 @@ abstract class _$MangasListState extends $Notifier<Set<int>> {
   Set<int> build();
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<Set<int>, Set<int>>;
     final element =
         ref.element
@@ -2102,6 +2138,8 @@ abstract class _$MangasListState extends $Notifier<Set<int>> {
               Object?
             >;
     element.handleCreate(ref, build);
+  
+    return null;
   }
 }
 
@@ -2195,7 +2233,7 @@ abstract class _$MangasSetIsReadState extends $Notifier<void> {
   void build({required Set<int> mangaIds, required bool markAsRead});
   @$mustCallSuper
   @override
-  void runBuild() {
+  Null runBuild() {
     final ref = this.ref as $Ref<void, void>;
     final element =
         ref.element
@@ -2209,5 +2247,7 @@ abstract class _$MangasSetIsReadState extends $Notifier<void> {
       ref,
       () => build(mangaIds: _$args.mangaIds, markAsRead: _$args.markAsRead),
     );
+  
+    return null;
   }
 }
