@@ -5,6 +5,24 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0-beta
+
+### [2026-12-29]
+
+#### Added
+
+- App update checks understand prerelease versions: a prerelease build updates to the newest stable release when one is newer, otherwise to the newest prerelease, while a stable build installs only newer stable releases automatically and shows a prerelease notice on a manual check.
+
+#### Changed
+
+- Extension server updates are limited to versions this app release is known to work with, so an incompatible engine is never offered.
+- Extensions that need newer Mihon source fields now load again.
+- Underlying app libraries were updated to current versions.
+
+#### Fixed
+
+- After updating the extension server, the app stops the older running server and starts the installed one, so the update takes effect without restarting the app.
+
 ## Version 1.0.0-alpha.3
 
 ### [2026-12-29]
