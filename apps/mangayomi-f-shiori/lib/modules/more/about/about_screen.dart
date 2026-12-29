@@ -51,10 +51,7 @@ class AboutScreen extends ConsumerWidget {
                         fit: BoxFit.cover,
                         height: 88,
                       ),
-                      Text(
-                        l10n.beta_version(data),
-                        style: context.shiori.caption,
-                      ),
+                      Text(data, style: context.shiori.caption),
                     ],
                   ),
                 ),
