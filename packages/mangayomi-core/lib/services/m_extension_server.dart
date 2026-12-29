@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -6,6 +7,9 @@ import 'package:m_extension_server/m_extension_server.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
+import 'package:path/path.dart' as path;
+
+final _serverVersionPattern = RegExp(r'[vV]?(\d+(?:\.\d+)+)');
 
 class MExtensionServerPlatform {
   static Future<void>? _iosStartOperation;
@@ -44,7 +48,14 @@ class MExtensionServerPlatform {
 
   Future<void> _startServer({String? baseUrl}) async {
     try {
-      final isRunning = baseUrl == null ? await check() : await _check(baseUrl);
+      var isRunning = baseUrl == null ? await check() : await _check(baseUrl);
+      if (isRunning && baseUrl == null && isDesktop) {
+        final targetUrl = _baseUrl;
+        if (await _isStaleRunningServer(targetUrl)) {
+          await _stopRunningServer(targetUrl);
+          isRunning = false;
+        }
+      }
       if (!isRunning) {
         // Binding then immediately closing just to learn a free port number
         // is inherently racy: JVM startup takes real time, and on Windows
@@ -101,6 +112,55 @@ class MExtensionServerPlatform {
       if (kDebugMode) {
         print(e);
       }
+    }
+  }
+
+  String? _normalizeServerVersion(String? value) {
+    if (value == null) return null;
+    final match = _serverVersionPattern.firstMatch(value.trim());
+    return match?.group(1);
+  }
+
+  String? _installedServerVersion() {
+    final serverPath =
+        settingsRepository.currentOrNull?.extensionServerPath ?? '';
+    if (serverPath.isEmpty) return null;
+    return _normalizeServerVersion(path.basename(serverPath)) ?? '1.0.0';
+  }
+
+  /// Whether the process answering at [baseUrl] is not the installed engine.
+  ///
+  /// Older engine builds do not report a version in "/capabilities", so a
+  /// missing version means the running process cannot be trusted to match the
+  /// jar on disk.
+  Future<bool> _isStaleRunningServer(String baseUrl) async {
+    final installedVersion = _installedServerVersion();
+    if (installedVersion == null) return false;
+    try {
+      final res = await http
+          .get(Uri.parse("$baseUrl/capabilities"))
+          .timeout(const Duration(milliseconds: 1500));
+      if (res.statusCode != 200) return true;
+      final decoded = jsonDecode(res.body);
+      if (decoded is! Map) return true;
+      final runningVersion = _normalizeServerVersion(
+        decoded['version']?.toString(),
+      );
+      return runningVersion == null || runningVersion != installedVersion;
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> _stopRunningServer(String baseUrl) async {
+    try {
+      await http
+          .get(Uri.parse("$baseUrl/stop"))
+          .timeout(const Duration(milliseconds: 1500));
+    } catch (_) {}
+    for (var i = 0; i < 20; i++) {
+      if (!await _check(baseUrl)) return;
+      await Future.delayed(const Duration(milliseconds: 250));
     }
   }
 
