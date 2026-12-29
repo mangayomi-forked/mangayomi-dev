@@ -26,7 +26,7 @@ const _abiNames = {
 };
 
 class DownloadFileScreen extends ConsumerStatefulWidget {
-  final (String, String, String, List<dynamic>) updateAvailable;
+  final (String, String, String, List<dynamic>, bool) updateAvailable;
   const DownloadFileScreen({required this.updateAvailable, super.key});
 
   @override
@@ -61,6 +61,7 @@ class _DownloadFileScreenState extends ConsumerState<DownloadFileScreen> {
     final updateAvailable = widget.updateAvailable;
     final targetVersion = updateAvailable.$1;
     final changelog = updateAvailable.$2;
+    final isPreRelease = updateAvailable.$5 || targetVersion.contains('-');
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
@@ -75,7 +76,14 @@ class _DownloadFileScreenState extends ConsumerState<DownloadFileScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // 1. Header (Icon + Title + Version Badges)
-              _buildHeader(context, colorScheme, theme, l10n, targetVersion),
+              _buildHeader(
+                context,
+                colorScheme,
+                theme,
+                l10n,
+                targetVersion,
+                isPreRelease,
+              ),
               const SizedBox(height: 18),
 
               // 2. Changelog / Release Notes Box
@@ -106,6 +114,7 @@ class _DownloadFileScreenState extends ConsumerState<DownloadFileScreen> {
     ThemeData theme,
     dynamic l10n,
     String targetVersion,
+    bool isPreRelease,
   ) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,6 +179,24 @@ class _DownloadFileScreenState extends ConsumerState<DownloadFileScreen> {
                       ),
                     ),
                   ),
+                  if (isPreRelease)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.secondaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        l10n.update_pre_release,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onSecondaryContainer,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ],
@@ -353,7 +380,7 @@ class _DownloadFileScreenState extends ConsumerState<DownloadFileScreen> {
   }
 
   Future<void> _handleDownloadOrOpen(
-    (String, String, String, List<dynamic>) updateAvailable,
+    (String, String, String, List<dynamic>, bool) updateAvailable,
   ) async {
     if (Platform.isAndroid) {
       setState(() {

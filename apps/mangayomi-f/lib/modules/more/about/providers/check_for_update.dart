@@ -24,8 +24,8 @@ class CheckForAppUpdates extends _$CheckForAppUpdates {
   }
 }
 
-/// Convenience alias: (version, body, htmlUrl, assets).
-typedef UpdateInfo = (String, String, String, List<dynamic>);
+/// Convenience alias: (version, body, htmlUrl, assets, isPreRelease).
+typedef UpdateInfo = (String, String, String, List<dynamic>, bool);
 
 /// Automatic update-check provider.
 ///
@@ -35,27 +35,53 @@ typedef UpdateInfo = (String, String, String, List<dynamic>);
 @riverpod
 Future<UpdateInfo?> checkForUpdate(Ref ref) async {
   if (!ref.read(checkForAppUpdatesProvider)) return null;
-  return _getUpdateIfAvailable();
+  return _getUpdateIfAvailable(manual: false);
 }
 
-/// Compares the running version against the latest release.
-/// Returns [UpdateInfo] when an update is available and assets for the current
-/// platform are ready, or `null` when already up-to-date or assets are still building.
-Future<UpdateInfo?> _getUpdateIfAvailable() async {
+/// Compares the running version against the releases and picks an update
+/// according to the channel the app is running on.
+///
+/// Automatic checks never offer a prerelease to a stable app. Manual checks
+/// offer the newest release overall, prerelease included.
+Future<UpdateInfo?> _getUpdateIfAvailable({required bool manual}) async {
   if (kDebugMode) {
     log('running version: $appVersion');
   }
-  final latest = await _fetchLatestRelease();
-  if (latest == null) {
-    return null;
+  final releases = await _fetchReleases();
+  final candidates = releases
+      .where(
+        (release) =>
+            compareVersions(appVersion, release.$1) < 0 &&
+            _hasPlatformAssets(release.$4),
+      )
+      .toList();
+  if (candidates.isEmpty) return null;
+
+  if (manual) {
+    return _newest(candidates);
   }
-  if (compareVersions(appVersion, latest.$1) >= 0) {
-    return null;
+
+  final runningPreRelease = appVersion.contains('-');
+  if (!runningPreRelease) {
+    return _newest(candidates.where((release) => !release.$5).toList());
   }
-  if (!_hasPlatformAssets(latest.$4)) {
-    return null;
+
+  final stable = _newest(
+    candidates.where((release) => !release.$5).toList(),
+  );
+  if (stable != null) return stable;
+  return _newest(candidates.where((release) => release.$5).toList());
+}
+
+UpdateInfo? _newest(List<UpdateInfo> releases) {
+  if (releases.isEmpty) return null;
+  var newest = releases.first;
+  for (final release in releases.skip(1)) {
+    if (compareVersions(newest.$1, release.$1) < 0) {
+      newest = release;
+    }
   }
-  return latest;
+  return newest;
 }
 
 /// Validates that release assets for the current platform are present.
@@ -102,14 +128,15 @@ bool _hasPlatformAssets(List<dynamic> assets) {
 }
 
 /// Performs an update check unconditionally, ignoring the auto-update setting.
-Future<UpdateInfo?> performManualUpdateCheck() => _getUpdateIfAvailable();
+Future<UpdateInfo?> performManualUpdateCheck() =>
+    _getUpdateIfAvailable(manual: true);
 
-Future<UpdateInfo?> _fetchLatestRelease() async {
+Future<List<UpdateInfo>> _fetchReleases() async {
   try {
     final http = MClient.init(reqcopyWith: {'useDartHttpClient': true});
     final res = await http.get(
       Uri.parse(
-        'https://api.github.com/repos/mangayomi-forked/mangayomi-f/releases/latest',
+        'https://api.github.com/repos/mangayomi-forked/mangayomi-f/releases?per_page=30',
       ),
       headers: {'Accept': 'application/vnd.github.v3+json'},
     );
@@ -117,34 +144,42 @@ Future<UpdateInfo?> _fetchLatestRelease() async {
       if (kDebugMode) {
         log('GitHub releases check failed with status: ${res.statusCode}');
       }
-      return null;
+      return const [];
     }
-    final release = jsonDecode(res.body) as Map<String, dynamic>;
-    final tagName =
-        (release['tag_name'] as String?) ?? (release['name'] as String?) ?? '';
-    final cleanVersion = tagName
-        .trim()
-        .replaceFirst(RegExp(r'^[vV]'), '')
-        .split('+')
-        .first;
-    if (cleanVersion.isEmpty) return null;
+    final decoded = jsonDecode(res.body);
+    if (decoded is! List) return const [];
 
-    final body = (release['body'] as String?) ?? '';
-    final htmlUrl = (release['html_url'] as String?) ?? '';
-    final rawAssets = release['assets'] as List<dynamic>? ?? [];
-    final assets = rawAssets
-        .map(
-          (asset) => (asset as Map<String, dynamic>)['browser_download_url']
-              ?.toString(),
-        )
-        .whereType<String>()
-        .toList();
+    final releases = <UpdateInfo>[];
+    for (final item in decoded.whereType<Map<String, dynamic>>()) {
+      if (item['draft'] == true) continue;
+      final tagName =
+          (item['tag_name'] as String?) ?? (item['name'] as String?) ?? '';
+      final cleanVersion = tagName
+          .trim()
+          .replaceFirst(RegExp(r'^[vV]'), '')
+          .split('+')
+          .first;
+      if (cleanVersion.isEmpty) continue;
 
-    return (cleanVersion, body, htmlUrl, assets);
+      final body = (item['body'] as String?) ?? '';
+      final htmlUrl = (item['html_url'] as String?) ?? '';
+      final rawAssets = item['assets'] as List<dynamic>? ?? [];
+      final assets = rawAssets
+          .map(
+            (asset) => (asset as Map<String, dynamic>)['browser_download_url']
+                ?.toString(),
+          )
+          .whereType<String>()
+          .toList();
+      final isPreRelease =
+          item['prerelease'] == true || cleanVersion.contains('-');
+      releases.add((cleanVersion, body, htmlUrl, assets, isPreRelease));
+    }
+    return releases;
   } catch (e, st) {
     if (kDebugMode) {
-      log('Error fetching latest release: $e\n$st');
+      log('Error fetching releases: $e\n$st');
     }
-    return null;
+    return const [];
   }
 }
