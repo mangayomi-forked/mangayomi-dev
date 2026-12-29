@@ -5,6 +5,24 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0
+
+### [2026-12-29]
+
+#### Added
+
+- The source browser has a Grid size control on phones and TV, so the number of tiles per row can be changed without opening the library settings.
+
+#### Changed
+
+- The video player sets itself up through the current platform playback interface, keeping filters, subtitles and episode controls working as before.
+- Bundled Go and Rust components were updated to fix known security issues.
+- Android debug builds for a device now compile only that device's architecture, making local builds much faster.
+
+#### Fixed
+
+- Cropping very large images no longer risks an arithmetic overflow in the image decoder.
+
 ## Version 1.0.0-rc
 
 ### [2026-12-17]
