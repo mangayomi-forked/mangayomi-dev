@@ -259,6 +259,9 @@ jobs:
       - name: flutter pub get
         run: flutter pub get
 
+      - name: Install Android SDK platform 37
+        run: sdkmanager --install "platforms;android-37"
+
       - name: build android apks (split per ABI)
         run: |
           # AGP 9 resolves the NDK from android.ndkVersion and ignores
