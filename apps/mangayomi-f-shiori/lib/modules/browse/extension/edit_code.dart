@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shiori/shiori.dart';
 import 'package:json_view/json_view.dart';
+import 'package:mangayomi_core/utils/legacy_material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/eval/interface.dart';
 import 'package:mangayomi_core/eval/lib.dart';
@@ -417,52 +418,57 @@ class _CodeEditorPageState extends ConsumerState<CodeEditorPage> {
   }
 
   Widget _editor(BuildContext context, String? appFontFamily) {
-    return CodeEditor(
-      toolbarController:
-          defaultTargetPlatform == TargetPlatform.iOS ||
-              defaultTargetPlatform == TargetPlatform.android
-          ? _selectionToolbarController
-          : null,
-      style: CodeEditorStyle(
-        fontSize: 15,
-        fontFamily: appFontFamily,
-        codeTheme: CodeHighlightTheme(
-          languages: {
-            'dart': CodeHighlightThemeMode(mode: langDart),
-            'javascript': CodeHighlightThemeMode(mode: langJavascript),
-          },
-          theme: vs2015Theme,
+    return LegacyMaterialBridge(
+      child: CodeEditor(
+        toolbarController:
+            defaultTargetPlatform == TargetPlatform.iOS ||
+                defaultTargetPlatform == TargetPlatform.android
+            ? _selectionToolbarController
+            : null,
+        style: CodeEditorStyle(
+          fontSize: 15,
+          fontFamily: appFontFamily,
+          codeTheme: CodeHighlightTheme(
+            languages: {
+              'dart': CodeHighlightThemeMode(mode: langDart),
+              'javascript': CodeHighlightThemeMode(mode: langJavascript),
+            },
+            theme: vs2015Theme,
+          ),
+        ),
+        controller: _controller,
+        onChanged: (_) {
+          source?.sourceCode = _controller.text;
+          if (source != null && context.mounted) {
+            _saveDebounceTimer?.cancel();
+            _saveDebounceTimer = Timer(
+              const Duration(milliseconds: 1500),
+              _persistSourceCodeNow,
+            );
+          }
+        },
+        wordWrap: false,
+        indicatorBuilder:
+            (context, editingController, chunkController, notifier) {
+              return Row(
+                children: [
+                  DefaultCodeLineNumber(
+                    controller: editingController,
+                    notifier: notifier,
+                  ),
+                  DefaultCodeChunkIndicator(
+                    width: 20,
+                    controller: chunkController,
+                    notifier: notifier,
+                  ),
+                ],
+              );
+            },
+        leadingDivider: Container(
+          width: 1,
+          color: context.shiori.color.hairline,
         ),
       ),
-      controller: _controller,
-      onChanged: (_) {
-        source?.sourceCode = _controller.text;
-        if (source != null && context.mounted) {
-          _saveDebounceTimer?.cancel();
-          _saveDebounceTimer = Timer(
-            const Duration(milliseconds: 1500),
-            _persistSourceCodeNow,
-          );
-        }
-      },
-      wordWrap: false,
-      indicatorBuilder:
-          (context, editingController, chunkController, notifier) {
-            return Row(
-              children: [
-                DefaultCodeLineNumber(
-                  controller: editingController,
-                  notifier: notifier,
-                ),
-                DefaultCodeChunkIndicator(
-                  width: 20,
-                  controller: chunkController,
-                  notifier: notifier,
-                ),
-              ],
-            );
-          },
-      leadingDivider: Container(width: 1, color: context.shiori.color.hairline),
     );
   }
 
@@ -595,7 +601,7 @@ class _CodeEditorPageState extends ConsumerState<CodeEditorPage> {
             ),
             color: const JsonColorScheme(),
           ),
-          child: JsonView(json: result),
+          child: LegacyMaterialBridge(child: JsonView(json: result)),
         ),
       );
     }

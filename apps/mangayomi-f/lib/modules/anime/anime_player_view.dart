@@ -70,6 +70,7 @@ import 'package:mangayomi_core/utils/share.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:media_kit/generated/libmpv/bindings.dart' as generated;
+import 'package:mangayomi_core/utils/legacy_material.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:media_kit_video/media_kit_video_controls/src/controls/extensions/duration.dart';
 import 'package:numberpicker/numberpicker.dart';
@@ -310,8 +311,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
       "volume": "${rememberedVolume!.round()}",
     if (audioChannel != AudioChannel.reverseStereo)
       "audio-channels": audioChannel.mpvName,
-    if (audioChannel == AudioChannel.reverseStereo)
-      "af": audioChannel.mpvName,
+    if (audioChannel == AudioChannel.reverseStereo) "af": audioChannel.mpvName,
     if (useLibass)
       ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
   };
@@ -1913,9 +1913,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
         label: context.l10n.video_filters,
         icon: Icons.tune,
         contentBuilder: (context) => VideoFiltersSection(
-          available: availableVideoFilters(
-            softwareOutput: softwareVideoOutput,
-          ),
+          available: availableVideoFilters(softwareOutput: softwareVideoOutput),
           onApply: (filter, value) => (_player.platform as NativePlayer)
               .setProperty(filter.mpvProperty, '$value'),
         ),
@@ -2878,22 +2876,24 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     final Widget player = Stack(
       children: [
         if (_videoTextureVisible)
-          Video(
-            subtitleViewConfiguration: SubtitleViewConfiguration(
-              visible: false,
-              style: subtileTextStyle(ref),
+          LegacyMaterialBridge(
+            child: Video(
+              subtitleViewConfiguration: SubtitleViewConfiguration(
+                visible: false,
+                style: subtileTextStyle(ref),
+              ),
+              // Docked in the split view, always contain so the whole frame shows
+              // at its true aspect ratio rather than cropping to the narrower slot.
+              fit: docked ? BoxFit.contain : fit,
+              key: _key,
+              controls: (state) => _overVideoFilters(controls),
+              controller: _controller,
+              // When docked left for the settings panel, fill the (narrower) slot
+              // the Row gives us rather than forcing full-screen width.
+              width: docked ? null : context.width(1),
+              height: docked ? null : context.height(1),
+              resumeUponEnteringForegroundMode: true,
             ),
-            // Docked in the split view, always contain so the whole frame shows
-            // at its true aspect ratio rather than cropping to the narrower slot.
-            fit: docked ? BoxFit.contain : fit,
-            key: _key,
-            controls: (state) => _overVideoFilters(controls),
-            controller: _controller,
-            // When docked left for the settings panel, fill the (narrower) slot
-            // the Row gives us rather than forcing full-screen width.
-            width: docked ? null : context.width(1),
-            height: docked ? null : context.height(1),
-            resumeUponEnteringForegroundMode: true,
           )
         else
           const SizedBox.expand(),

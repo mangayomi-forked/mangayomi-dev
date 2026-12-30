@@ -53,6 +53,7 @@ import 'package:mangayomi_core/utils/language.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:mangayomi_core/utils/legacy_material.dart';
 import 'package:media_kit_video/media_kit_video.dart';
 import 'package:mangayomi/modules/anime/utils/always_on_top.dart';
 import 'package:mangayomi/modules/anime/utils/mpv_subtitle_options.dart';
@@ -388,8 +389,7 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
       "volume": "${rememberedVolume!.round()}",
     if (audioChannel != AudioChannel.reverseStereo)
       "audio-channels": audioChannel.mpvName,
-    if (audioChannel == AudioChannel.reverseStereo)
-      "af": audioChannel.mpvName,
+    if (audioChannel == AudioChannel.reverseStereo) "af": audioChannel.mpvName,
     if (useLibass)
       ...mpvInitialSubtitleOptions(ref.read(subtitleSettingsStateProvider)),
   };
@@ -630,7 +630,9 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     _rememberVolume = ref.read(rememberPlayerVolumeStateProvider);
     // Kept for the next episode, whichever control changed it.
     _fit.addListener(
-      () => ref.read(playerVideoFitPreferenceStateProvider.notifier).set(_fit.value),
+      () => ref
+          .read(playerVideoFitPreferenceStateProvider.notifier)
+          .set(_fit.value),
     );
     _watchStopwatch.start();
     _controller = VideoController(
@@ -985,61 +987,63 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
     final Widget player = Stack(
       children: [
         if (_videoTextureVisible)
-          Video(
-            subtitleViewConfiguration: SubtitleViewConfiguration(
-              visible: false,
-              style: subtileTextStyle(ref),
-            ),
-            // Docked in the split view, always contain so the whole frame shows
-            // at its true aspect ratio rather than cropping to the narrower slot.
-            fit: docked ? BoxFit.contain : fit,
-            key: _key,
-            controls: (state) => _overVideoFilters(
-              (isTv && ref.read(tvPlayerStyleProvider))
-                  ? (_tvSettingsOpen ? const SizedBox.shrink() : tvControls())
-                  : (isDesktop || isTv)
-                  ? DesktopControllerWidget(
-                      videoController: _controller,
-                      topButtonBarWidget: topButtonBar(context),
-                      videoStatekey: _key,
-                      bottomButtonBarWidget: desktopBottomButtonBar(context),
-                      streamController: _streamController,
-                      seekToWidget: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ShioriSpace.s12,
+          LegacyMaterialBridge(
+            child: Video(
+              subtitleViewConfiguration: SubtitleViewConfiguration(
+                visible: false,
+                style: subtileTextStyle(ref),
+              ),
+              // Docked in the split view, always contain so the whole frame shows
+              // at its true aspect ratio rather than cropping to the narrower slot.
+              fit: docked ? BoxFit.contain : fit,
+              key: _key,
+              controls: (state) => _overVideoFilters(
+                (isTv && ref.read(tvPlayerStyleProvider))
+                    ? (_tvSettingsOpen ? const SizedBox.shrink() : tvControls())
+                    : (isDesktop || isTv)
+                    ? DesktopControllerWidget(
+                        videoController: _controller,
+                        topButtonBarWidget: topButtonBar(context),
+                        videoStatekey: _key,
+                        bottomButtonBarWidget: desktopBottomButtonBar(context),
+                        streamController: _streamController,
+                        seekToWidget: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: ShioriSpace.s12,
+                          ),
+                          child: Row(children: [seekToWidget()]),
                         ),
-                        child: Row(children: [seekToWidget()]),
+                        tempDuration: (value) {
+                          _tempPosition.value = value;
+                        },
+                        doubleSpeed: (value) {
+                          _isDoubleSpeed.value = value ?? false;
+                        },
+                        defaultSkipIntroLength: skipIntroLength,
+                        desktopFullScreenPlayer: widget.desktopFullScreenPlayer,
+                        chapterMarks: _chapterMarks,
+                        revealControls: _revealControls,
+                        skipRanges: _skipRanges,
+                      )
+                    : MobileControllerWidget(
+                        videoController: _controller,
+                        topButtonBarWidget: topButtonBar(context),
+                        videoStatekey: _key,
+                        bottomButtonBarWidget: mobileBottomButtonBar(context),
+                        streamController: _streamController,
+                        revealControls: _revealControls,
+                        chapterMarks: _chapterMarks,
+                        isLocked: _isLocked,
+                        skipRanges: _skipRanges,
                       ),
-                      tempDuration: (value) {
-                        _tempPosition.value = value;
-                      },
-                      doubleSpeed: (value) {
-                        _isDoubleSpeed.value = value ?? false;
-                      },
-                      defaultSkipIntroLength: skipIntroLength,
-                      desktopFullScreenPlayer: widget.desktopFullScreenPlayer,
-                      chapterMarks: _chapterMarks,
-                      revealControls: _revealControls,
-                      skipRanges: _skipRanges,
-                    )
-                  : MobileControllerWidget(
-                      videoController: _controller,
-                      topButtonBarWidget: topButtonBar(context),
-                      videoStatekey: _key,
-                      bottomButtonBarWidget: mobileBottomButtonBar(context),
-                      streamController: _streamController,
-                      revealControls: _revealControls,
-                      chapterMarks: _chapterMarks,
-                      isLocked: _isLocked,
-                      skipRanges: _skipRanges,
-                    ),
+              ),
+              controller: _controller,
+              // When docked left for the settings panel, fill the (narrower) slot
+              // the Row gives us rather than forcing full-screen width.
+              width: docked ? null : context.width(1),
+              height: docked ? null : context.height(1),
+              resumeUponEnteringForegroundMode: true,
             ),
-            controller: _controller,
-            // When docked left for the settings panel, fill the (narrower) slot
-            // the Row gives us rather than forcing full-screen width.
-            width: docked ? null : context.width(1),
-            height: docked ? null : context.height(1),
-            resumeUponEnteringForegroundMode: true,
           )
         else
           const SizedBox.expand(),
