@@ -2825,6 +2825,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get extension_server_jar_imported => '扩展服务器 JAR 已导入。';
 
   @override
+  String get extension_server_update_available =>
+      'M-Extension-Server update available';
+
+  @override
+  String get extension_server_update_description =>
+      'A newer M-Extension-Server version is available. The extension server will be restarted after updating.';
+
+  @override
+  String get extension_server_updating => 'Updating extension server…';
+
+  @override
   String get could_not_launch_apk_bridge_page => '无法启动 M-Extension-Server 页面。';
 
   @override

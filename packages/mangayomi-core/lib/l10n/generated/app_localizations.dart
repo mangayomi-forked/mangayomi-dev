@@ -5310,6 +5310,24 @@ abstract class AppLocalizations {
   /// **'Extension server JAR was imported.'**
   String get extension_server_jar_imported;
 
+  /// No description provided for @extension_server_update_available.
+  ///
+  /// In en, this message translates to:
+  /// **'M-Extension-Server update available'**
+  String get extension_server_update_available;
+
+  /// No description provided for @extension_server_update_description.
+  ///
+  /// In en, this message translates to:
+  /// **'A newer M-Extension-Server version is available. The extension server will be restarted after updating.'**
+  String get extension_server_update_description;
+
+  /// No description provided for @extension_server_updating.
+  ///
+  /// In en, this message translates to:
+  /// **'Updating extension server…'**
+  String get extension_server_updating;
+
   /// No description provided for @could_not_launch_apk_bridge_page.
   ///
   /// In en, this message translates to:

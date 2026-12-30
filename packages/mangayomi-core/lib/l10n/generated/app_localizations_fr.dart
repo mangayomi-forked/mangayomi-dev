@@ -2965,6 +2965,17 @@ class AppLocalizationsFr extends AppLocalizations {
       'Extension server JAR was imported.';
 
   @override
+  String get extension_server_update_available =>
+      'M-Extension-Server update available';
+
+  @override
+  String get extension_server_update_description =>
+      'A newer M-Extension-Server version is available. The extension server will be restarted after updating.';
+
+  @override
+  String get extension_server_updating => 'Updating extension server…';
+
+  @override
   String get could_not_launch_apk_bridge_page =>
       'Could not launch the M-Extension-Server page.';
 

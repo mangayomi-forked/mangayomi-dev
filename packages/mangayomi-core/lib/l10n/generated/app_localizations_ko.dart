@@ -2864,6 +2864,17 @@ class AppLocalizationsKo extends AppLocalizations {
   String get extension_server_jar_imported => '확장 프로그램 서버 JAR을 가져왔습니다.';
 
   @override
+  String get extension_server_update_available =>
+      'M-Extension-Server update available';
+
+  @override
+  String get extension_server_update_description =>
+      'A newer M-Extension-Server version is available. The extension server will be restarted after updating.';
+
+  @override
+  String get extension_server_updating => 'Updating extension server…';
+
+  @override
   String get could_not_launch_apk_bridge_page =>
       'M-Extension-Server 페이지를 시작할 수 없습니다.';
 
