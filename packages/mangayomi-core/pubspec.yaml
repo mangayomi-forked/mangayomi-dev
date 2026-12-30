@@ -101,7 +101,7 @@ dependencies:
     git:
       url: https://github.com/mangayomi-forked/flutter-discord-rpc.git
       ref: 6b9771302cfa2893bb02fc5da8f3a3fd6b8444dc
-  table_calendar: ^3.2.0
+  table_calendar: ^4.0.0-dev.1
   local_auth: ^3.0.1
   wakelock_plus: ^1.7.0
   m_extension_server:
