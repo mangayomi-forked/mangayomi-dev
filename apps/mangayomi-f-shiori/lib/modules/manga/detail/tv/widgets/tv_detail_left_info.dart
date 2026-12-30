@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi/modules/manga/detail/widgets/description_images.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:shiori/shiori.dart';
 
@@ -164,6 +165,11 @@ class TvDetailLeftInfo extends StatelessWidget {
                 height: 1.45,
                 color: context.shiori.color.fg.withValues(alpha: 0.82),
               ),
+            ),
+            DescriptionImages(
+              manga: manga,
+              horizontal: true,
+              maxImageHeight: 64,
             ),
           ],
           const SizedBox(height: 16),

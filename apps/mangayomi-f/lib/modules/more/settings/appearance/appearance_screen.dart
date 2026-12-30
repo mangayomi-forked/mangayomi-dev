@@ -6,6 +6,7 @@ import 'package:mangayomi_core/modules/more/settings/appearance/providers/app_fo
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/floating_navigation_bar_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/appearance/widgets/follow_system_theme_button.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/date.dart';
@@ -164,6 +165,14 @@ class AppearanceScreen extends ConsumerWidget {
                 ),
                 _buildLanguageTile(context, ref, l10n),
                 _buildFontTile(context, ref, l10n),
+                SwitchListTile(
+                  secondary: const Icon(Icons.image_outlined),
+                  title: Text(l10n.show_images_in_descriptions),
+                  value: ref.watch(showImagesInDescriptionsStateProvider),
+                  onChanged: (value) => ref
+                      .read(showImagesInDescriptionsStateProvider.notifier)
+                      .set(value),
+                ),
                 if (supportsFloatingNav)
                   SwitchListTile(
                     secondary: const Icon(Icons.call_to_action_outlined),

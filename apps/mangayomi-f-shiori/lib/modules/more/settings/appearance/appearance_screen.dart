@@ -8,6 +8,7 @@ import 'package:mangayomi_core/modules/more/settings/appearance/providers/floati
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/theme_mode_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/tint_surfaces_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/appearance/widgets/follow_system_theme_button.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/providers/show_updates_badge_state_provider.dart';
 import 'package:mangayomi_core/utils/date.dart';
@@ -129,6 +130,14 @@ class AppearanceScreen extends ConsumerWidget {
                 title: l10n.font,
                 subtitle: rawFontFamily ?? l10n.default0,
                 onTap: () => _pickFont(context, ref, rawFontFamily),
+              ),
+              ShioriSwitchRow(
+                icon: Symbols.image_rounded,
+                title: l10n.show_images_in_descriptions,
+                value: ref.watch(showImagesInDescriptionsStateProvider),
+                onChanged: (v) => ref
+                    .read(showImagesInDescriptionsStateProvider.notifier)
+                    .set(v),
               ),
             ],
           ),

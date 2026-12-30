@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/track.dart';
+import 'package:mangayomi/modules/manga/detail/widgets/description_images.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/tracking_menu.dart';
 import 'package:mangayomi/modules/library/widgets/library_entry_utils.dart';
 import 'package:mangayomi/modules/manga/detail/providers/isar_providers.dart';
@@ -590,6 +591,11 @@ class _LeftInfo extends StatelessWidget {
                 color: Theme.of(context).textTheme.bodyLarge!.color!
                     .withValues(alpha: 0.82),
               ),
+            ),
+            DescriptionImages(
+              manga: manga,
+              horizontal: true,
+              maxImageHeight: 64,
             ),
           ],
           const SizedBox(height: 16),
