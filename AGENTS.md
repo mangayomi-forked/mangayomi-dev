@@ -4,8 +4,9 @@ Monorepo instructions for `mangayomi-dev`. Each app directory keeps its own
 `AGENTS.md` for app-specific layout.
 
 ## Suggestion
-When testing android, try to do `flutter run` not `flutter build`, or If build, declare 
+- When testing android, try to do `flutter run` not `flutter build`, or If build, declare 
 the architecture flag.
+- for small edits, do hot reload or hot restart. 
 
 ## Layout
 
