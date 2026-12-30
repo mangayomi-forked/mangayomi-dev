@@ -11,11 +11,13 @@ import 'package:mangayomi/modules/manga/reader/mixins/reader_memory_management.d
 import 'package:mangayomi_core/modules/manga/reader/providers/reader_controller_provider.dart';
 import 'package:mangayomi/modules/manga/reader/u_chap_data_preload.dart';
 import 'package:mangayomi_core/services/reader/tall_image_slices.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi/modules/widgets/custom_extended_image_provider.dart';
 import 'package:mangayomi_core/services/downloaded_chapter.dart';
 import 'package:mangayomi_core/services/get_chapter_pages.dart';
 import 'package:mangayomi_core/utils/extensions/others.dart';
+import 'package:mangayomi_core/utils/reader_prefetch_connection.dart';
 
 /// Handles background chapter preloading, evicted archive page reloading,
 /// ordered image prefetching, and wide-page splitting for the manga reader.
@@ -83,6 +85,12 @@ mixin ReaderPrefetchMixin<T extends ConsumerStatefulWidget>
   Future<void> triggerNextChapterPreload() async {
     if (isNextChapterPreloading || isLastPageTransition) return;
     isNextChapterPreloading = true;
+    if (!await canPrefetchReaderPages(
+      wifiOnly: ref.read(readerLoadAheadWifiOnlyStateProvider),
+    )) {
+      isNextChapterPreloading = false;
+      return;
+    }
     final chapter = activeChapterForPrefetch;
     try {
       if (!mounted) {
@@ -169,6 +177,12 @@ mixin ReaderPrefetchMixin<T extends ConsumerStatefulWidget>
   Future<void> prefetchPagesInOrder() async {
     final sessionId = ++_prefetchSessionId;
     if (pages.isEmpty) return;
+    if (!await canPrefetchReaderPages(
+      wifiOnly: ref.read(readerLoadAheadWifiOnlyStateProvider),
+    )) {
+      return;
+    }
+    if (!mounted || sessionId != _prefetchSessionId) return;
     final actualIdx = pageViewToActualIndexSyncForPrefetch(
       currentPrefetchPageViewIndex ?? 0,
     );

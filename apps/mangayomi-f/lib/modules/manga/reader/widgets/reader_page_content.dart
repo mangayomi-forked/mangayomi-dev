@@ -17,6 +17,7 @@ import 'package:mangayomi/modules/manga/reader/widgets/transition_view_paged.dar
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/reader/reader_screen.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -128,12 +129,15 @@ class ReaderPageContent extends ConsumerWidget {
             : (pagePreloadAmount.clamp(1, 3) * 1.5) * context.height(1),
         initialScrollIndex: initialScrollIndex,
         physics: const WebtoonScrollPhysics(),
-        onLongPressData: (data) => ImageActionsDialog.show(
-          context: context,
-          data: data,
-          manga: chapter.manga.value!,
-          chapterName: chapter.name!,
-        ),
+        onLongPressData: (data) {
+          if (!ref.read(readerLongTapActionsStateProvider)) return;
+          ImageActionsDialog.show(
+            context: context,
+            data: data,
+            manga: chapter.manga.value!,
+            chapterName: chapter.name!,
+          );
+        },
         onFailedToLoadImage: onFailedToLoadImage,
         backgroundColor: backgroundColor,
         isDoublePageMode:
@@ -227,6 +231,7 @@ class ReaderPageContent extends ConsumerWidget {
                   },
                   onWideSinglePageLoaded: onWideSinglePageLoaded,
                   onLongPressData: (datas) {
+                    if (!ref.read(readerLongTapActionsStateProvider)) return;
                     ImageActionsDialog.show(
                       context: context,
                       data: datas,
@@ -383,12 +388,15 @@ class ReaderPagedItem extends ConsumerWidget {
         }
         return const SizedBox.shrink();
       },
-      onLongPressData: (datas) => ImageActionsDialog.show(
-        context: context,
-        data: datas,
-        manga: chapter.manga.value!,
-        chapterName: chapter.name!,
-      ),
+      onLongPressData: (datas) {
+        if (!ref.read(readerLongTapActionsStateProvider)) return;
+        ImageActionsDialog.show(
+          context: context,
+          data: datas,
+          manga: chapter.manga.value!,
+          chapterName: chapter.name!,
+        );
+      },
     );
   }
 }

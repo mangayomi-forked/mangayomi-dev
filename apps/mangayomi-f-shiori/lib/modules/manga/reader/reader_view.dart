@@ -39,6 +39,7 @@ import 'package:mangayomi/modules/manga/reader/widgets/reader_settings_modal.dar
 import 'package:mangayomi/modules/manga/reader/widgets/reader_slider_preview_overlay.dart';
 import 'package:mangayomi/modules/reader_common/widgets/auto_scroll_button.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/page_indicator.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/riverpod.dart';
@@ -601,6 +602,8 @@ class _MangaChapterPageGalleryState
   Widget build(BuildContext context) {
     final backgroundColor = ref.watch(backgroundColorStateProvider);
     final fullScreenReader = ref.watch(fullScreenReaderStateProvider);
+    final showInCutout =
+        isMobile && ref.watch(readerShowContentInCutoutStateProvider);
     final readerMode = ref.watch(_currentReaderMode);
     if (readerMode == null) return const SizedBox.shrink();
     ref.listen<bool>(volumeKeysPagingStateProvider, (_, on) {
@@ -729,12 +732,15 @@ class _MangaChapterPageGalleryState
           return true;
         },
         child: Material(
-          child: SafeArea(
-            top: !fullScreenReader,
-            bottom: false,
-            child: Stack(
-              children: [
-                Listener(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SafeArea(
+                top: !fullScreenReader && !showInCutout,
+                bottom: false,
+                left: !showInCutout,
+                right: !showInCutout,
+                child: Listener(
                   // A wheel turns the page in the paged modes, on desktop;
                   // the continuous ones scroll with it already.
                   onPointerSignal: isDesktop && !readerMode.isContinuous
@@ -810,6 +816,13 @@ class _MangaChapterPageGalleryState
                     onPageChanged: _onPageChanged,
                   ),
                 ),
+              ),
+              Positioned.fill(
+                child: SafeArea(
+                  top: !fullScreenReader,
+                  bottom: false,
+                  child: Stack(
+                    children: [
                 ValueListenableBuilder<bool>(
                   valueListenable: _hasCurrentPageImageError,
                   builder: (context, hasCurrentError, child) {
@@ -1087,8 +1100,11 @@ class _MangaChapterPageGalleryState
                     _autoScroll.value = !_autoScroll.value;
                   },
                 ),
-              ],
-            ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),

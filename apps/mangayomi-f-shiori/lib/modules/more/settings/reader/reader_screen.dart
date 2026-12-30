@@ -126,6 +126,8 @@ class ReaderScreen extends ConsumerWidget {
                 onChanged: (v) =>
                     ref.read(fullScreenReaderStateProvider.notifier).set(v),
               ),
+            if (isMobile)
+              const ReaderSwitchRow(ReaderSwitch.showContentInCutout),
             const ReaderOrientationRow(),
             const ReaderScreenBrightnessRow(),
             const ReaderSwitchRow(ReaderSwitch.showPageNumber),
@@ -160,6 +162,7 @@ class ReaderScreen extends ConsumerWidget {
                   .read(pagePreloadAmountStateProvider.notifier)
                   .set(v.round()),
             ),
+            const ReaderSwitchRow(ReaderSwitch.loadAheadOnlyOnWifi),
             const ReaderSwitchRow(ReaderSwitch.cropBorders),
             const ReaderSwitchRow(ReaderSwitch.navigateToPan),
             const ReaderSwitchRow(ReaderSwitch.keepScreenOn),
@@ -226,6 +229,7 @@ class ReaderScreen extends ConsumerWidget {
         ShioriSettingsGroup(
           children: [
             const ReaderSwitchRow(ReaderSwitch.usePageTapZones),
+            const ReaderSwitchRow(ReaderSwitch.showActionsOnLongTap),
             ShioriValueRow<int>(
               title: l10n.navigation_layout,
               value: navigationLayout,

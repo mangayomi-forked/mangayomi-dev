@@ -20,6 +20,7 @@ import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi/modules/reader_common/mixins/reader_gestures.dart';
 import 'package:mangayomi/modules/reader_common/widgets/auto_scroll_button.dart';
 import 'package:mangayomi/modules/reader_common/widgets/reader_app_bar.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi_core/modules/novel/novel_reader_controller_provider.dart';
 import 'package:mangayomi/modules/novel/mixins/novel_pagination_tts_mixin.dart';
@@ -328,6 +329,8 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
     });
     final backgroundColor = ref.watch(backgroundColorStateProvider);
     final fullScreenReader = ref.watch(fullScreenReaderStateProvider);
+    final showInCutout =
+        isMobile && ref.watch(readerShowContentInCutoutStateProvider);
     final doublePageAuto = ref.watch(doublePageAutoStateProvider);
     final orientation = MediaQuery.orientationOf(context);
     final effectivePageMode = doublePageAuto
@@ -378,14 +381,17 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
           return true;
         },
         child: Material(
-          child: SafeArea(
-            top: !fullScreenReader,
-            bottom: false,
-            child: widget.result.when(
+          child: widget.result.when(
               data: (data) {
                 return Stack(
+                  fit: StackFit.expand,
                   children: [
-                    Column(
+                    SafeArea(
+                      top: !fullScreenReader && !showInCutout,
+                      bottom: false,
+                      left: !showInCutout,
+                      right: !showInCutout,
+                      child: Column(
                       children: [
                         Flexible(
                           child: Builder(
@@ -570,6 +576,13 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
                           ),
                       ],
                     ),
+                    ),
+                    Positioned.fill(
+                      child: SafeArea(
+                        top: !fullScreenReader,
+                        bottom: false,
+                        child: Stack(
+                          children: [
                     NovelTapZones(
                       usePageTapZones: ref.watch(novelTapToScrollStateProvider),
                       isContinuousMode: _readerMode.isContinuous,
@@ -604,26 +617,41 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
                           },
                         ),
                       ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ],
                 );
               },
-              loading: () => scaffoldWith(context, const ShioriLoading()),
+              loading: () => SafeArea(
+                top: !fullScreenReader,
+                bottom: false,
+                child: scaffoldWith(context, const ShioriLoading()),
+              ),
               error: (err, stack) {
                 if (widget.result.isRefreshing || widget.result.isReloading) {
-                  return scaffoldWith(context, const ShioriLoading());
+                  return SafeArea(
+                    top: !fullScreenReader,
+                    bottom: false,
+                    child: scaffoldWith(context, const ShioriLoading()),
+                  );
                 }
-                return scaffoldWith(
-                  context,
-                  ErrorState(
-                    detail: err.toString(),
-                    onRetry: () => ref.invalidate(
-                      getHtmlContentProvider(chapter: widget.chapter),
+                return SafeArea(
+                  top: !fullScreenReader,
+                  bottom: false,
+                  child: scaffoldWith(
+                    context,
+                    ErrorState(
+                      detail: err.toString(),
+                      onRetry: () => ref.invalidate(
+                        getHtmlContentProvider(chapter: widget.chapter),
+                      ),
                     ),
                   ),
                 );
               },
             ),
-          ),
         ),
       ),
       focusNode: _keyboardFocusNode,

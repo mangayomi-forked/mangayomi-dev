@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -58,6 +59,13 @@ class ReaderScreen extends ConsumerWidget {
     final readerHideThreshold = ref.watch(readerHideThresholdStateProvider);
     final showNavigationOverlayOnStart = ref.watch(
       showNavigationOverlayOnStartStateProvider,
+    );
+    final showActionsOnLongTap = ref.watch(readerLongTapActionsStateProvider);
+    final loadAheadOnlyOnWifi = ref.watch(
+      readerLoadAheadWifiOnlyStateProvider,
+    );
+    final showContentInCutout = ref.watch(
+      readerShowContentInCutoutStateProvider,
     );
     final flashOnPageChange = ref.watch(flashOnPageChangeStateProvider);
     final flashColor = ref.watch(flashColorStateProvider);
@@ -358,6 +366,20 @@ class ReaderScreen extends ConsumerWidget {
               ),
             ),
 
+            SwitchListTile(
+              value: loadAheadOnlyOnWifi,
+              title: Text(context.l10n.load_ahead_only_on_wifi),
+              subtitle: Text(
+                context.l10n.load_ahead_only_on_wifi_summary,
+                style: const TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref
+                    .read(readerLoadAheadWifiOnlyStateProvider.notifier)
+                    .set(value);
+              },
+            ),
+
             ListTile(
               onTap: () {
                 showDialog(
@@ -428,6 +450,17 @@ class ReaderScreen extends ConsumerWidget {
                 title: Text(context.l10n.fullscreen),
                 onChanged: (value) {
                   ref.read(fullScreenReaderStateProvider.notifier).set(value);
+                },
+              ),
+
+            if (isMobile)
+              SwitchListTile(
+                value: showContentInCutout,
+                title: Text(context.l10n.show_content_in_cutout),
+                onChanged: (value) {
+                  ref
+                      .read(readerShowContentInCutoutStateProvider.notifier)
+                      .set(value);
                 },
               ),
 
@@ -732,6 +765,14 @@ class ReaderScreen extends ConsumerWidget {
               title: Text(context.l10n.use_page_tap_zones),
               onChanged: (value) {
                 ref.read(usePageTapZonesStateProvider.notifier).set(value);
+              },
+            ),
+
+            SwitchListTile(
+              value: showActionsOnLongTap,
+              title: Text(context.l10n.show_actions_on_long_tap),
+              onChanged: (value) {
+                ref.read(readerLongTapActionsStateProvider.notifier).set(value);
               },
             ),
 
