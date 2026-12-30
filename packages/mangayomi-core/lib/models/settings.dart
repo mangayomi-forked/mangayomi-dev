@@ -592,6 +592,11 @@ class Settings {
 
   List<int>? downloadNewChaptersExcludedCategories;
 
+  /// Updates only the entries in these categories during a whole-library
+  /// update (none meaning every one). Categories set to skip updates win over
+  /// the included ones.
+  List<int>? libraryUpdateCategories;
+
   /// Leaves these entries out of a library update, whichever screen or
   /// schedule runs it.
   bool? libraryUpdateSkipCompleted;
@@ -847,6 +852,7 @@ class Settings {
     this.downloadNewChapters = false,
     this.downloadNewChaptersCategories,
     this.downloadNewChaptersExcludedCategories,
+    this.libraryUpdateCategories,
     this.libraryUpdateSkipCompleted = false,
     this.libraryUpdateSkipUnread = false,
     this.libraryUpdateSkipNotStarted = false,
@@ -1247,6 +1253,8 @@ class Settings {
         (json['downloadNewChaptersCategories'] as List?)?.cast<int>();
     downloadNewChaptersExcludedCategories =
         (json['downloadNewChaptersExcludedCategories'] as List?)?.cast<int>();
+    libraryUpdateCategories = (json['libraryUpdateCategories'] as List?)
+        ?.cast<int>();
     libraryUpdateSkipCompleted = json['libraryUpdateSkipCompleted'];
     libraryUpdateSkipUnread = json['libraryUpdateSkipUnread'];
     libraryUpdateSkipNotStarted = json['libraryUpdateSkipNotStarted'];
@@ -1534,6 +1542,7 @@ class Settings {
     'downloadNewChaptersCategories': downloadNewChaptersCategories,
     'downloadNewChaptersExcludedCategories':
         downloadNewChaptersExcludedCategories,
+    'libraryUpdateCategories': libraryUpdateCategories,
     'libraryUpdateSkipCompleted': libraryUpdateSkipCompleted,
     'libraryUpdateSkipUnread': libraryUpdateSkipUnread,
     'libraryUpdateSkipNotStarted': libraryUpdateSkipNotStarted,

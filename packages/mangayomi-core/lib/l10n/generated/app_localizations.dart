@@ -6606,6 +6606,42 @@ abstract class AppLocalizations {
   /// **'None'**
   String get library_update_restrictions_none;
 
+  /// No description provided for @library_update_categories_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Entries in excluded categories will not be updated even if they are also in included categories.'**
+  String get library_update_categories_details;
+
+  /// No description provided for @include.
+  ///
+  /// In en, this message translates to:
+  /// **'Include'**
+  String get include;
+
+  /// No description provided for @exclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Exclude'**
+  String get exclude;
+
+  /// No description provided for @all.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get all;
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selected;
+
+  /// No description provided for @not_selected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not selected'**
+  String get not_selected;
+
   /// No description provided for @padding.
   ///
   /// In en, this message translates to:

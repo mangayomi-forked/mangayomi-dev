@@ -226,18 +226,23 @@ class LibraryUpdateNotifier extends Notifier<LibraryUpdateState> {
 }
 
 /// [mangaList] without the entries the update restrictions leave out; with
-/// [wholeLibrary], also without those in a category set to skip updates.
+/// [wholeLibrary], also without those in a category set to skip updates and
+/// without those outside the selected update categories.
 List<Manga> filterForUpdate(
   List<Manga> mangaList, {
   bool wholeLibrary = false,
 }) {
+  final settings = settingsRepository.current;
   final rules = LibraryUpdateRules.fromSettings(
-    settingsRepository.current,
+    settings,
     skippedCategoryIds: wholeLibrary
         ? {
             for (final category in categoryRepository.getAll())
               if (category.shouldUpdate == false) category.id!,
           }
+        : const {},
+    includedCategoryIds: wholeLibrary
+        ? {...?settings.libraryUpdateCategories}
         : const {},
   );
   if (rules.isEmpty) return mangaList;

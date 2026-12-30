@@ -3738,6 +3738,25 @@ class AppLocalizationsIt extends AppLocalizations {
   String get library_update_restrictions_none => 'Nessuno';
 
   @override
+  String get library_update_categories_details =>
+      'Entries in excluded categories will not be updated even if they are also in included categories.';
+
+  @override
+  String get include => 'Include';
+
+  @override
+  String get exclude => 'Exclude';
+
+  @override
+  String get all => 'All';
+
+  @override
+  String get selected => 'Selected';
+
+  @override
+  String get not_selected => 'Not selected';
+
+  @override
   String get padding => 'Spaziatura';
 
   @override

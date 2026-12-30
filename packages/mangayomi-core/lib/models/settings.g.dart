@@ -1402,6 +1402,11 @@ const SettingsSchema = CollectionSchema(
       name: r'novelHomeGridSize',
       type: IsarType.long,
     ),
+    r'libraryUpdateCategories': PropertySchema(
+      id: 265,
+      name: r'libraryUpdateCategories',
+      type: IsarType.longList,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2027,6 +2032,12 @@ int _settingsEstimateSize(
     }
   }
   {
+    final value = object.libraryUpdateCategories;
+    if (value != null) {
+      bytesCount += 3 + value.length * 8;
+    }
+  }
+  {
     final value = object.externalBrowser;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -2422,6 +2433,7 @@ void _settingsSerialize(
     offsets[81],
     object.downloadNewChaptersExcludedCategories,
   );
+  writer.writeLongList(offsets[265], object.libraryUpdateCategories);
   writer.writeBool(offsets[224], object.showUpdatesBadge);
   writer.writeLong(offsets[250], object.updatesLastSeenAt);
   writer.writeBool(offsets[153], object.libraryUpdateSkipCompleted);
@@ -2824,6 +2836,7 @@ Settings _settingsDeserialize(
     downloadNewChapters: reader.readBoolOrNull(offsets[79]),
     downloadNewChaptersCategories: reader.readLongList(offsets[80]),
     downloadNewChaptersExcludedCategories: reader.readLongList(offsets[81]),
+    libraryUpdateCategories: reader.readLongList(offsets[265]),
     showUpdatesBadge: reader.readBoolOrNull(offsets[224]),
     updatesLastSeenAt: reader.readLongOrNull(offsets[250]),
     libraryUpdateSkipCompleted: reader.readBoolOrNull(offsets[153]),
@@ -3606,6 +3619,8 @@ P _settingsDeserializeProp<P>(
       return (reader.readBoolOrNull(offset)) as P;
     case 259:
       return (reader.readBoolOrNull(offset)) as P;
+    case 265:
+      return (reader.readLongList(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
