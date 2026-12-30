@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/modules/main_view/providers/tv_mode_provider.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
+import 'package:mangayomi/modules/more/settings/settings_search.dart';
 import 'package:mangayomi/modules/more/widgets/list_tile_widget.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
@@ -14,9 +15,21 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = l10nLocalizations(context);
+    final l10n = l10nLocalizations(context)!;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n!.settings)),
+      appBar: AppBar(
+        title: Text(l10n.settings),
+        actions: [
+          IconButton(
+            tooltip: l10n.search_settings,
+            onPressed: () => showSearch(
+              context: context,
+              delegate: SettingsSearchDelegate(l10n),
+            ),
+            icon: const Icon(Icons.search_rounded),
+          ),
+        ],
+      ),
       body: SingleChildScrollView(
         padding: pageInsets(context),
         child: Column(
