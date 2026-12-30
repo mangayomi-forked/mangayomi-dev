@@ -16,6 +16,7 @@ import 'package:mangayomi_core/utils/cached_network.dart';
 import 'package:mangayomi/router/router.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/constant.dart';
+import 'package:mangayomi_core/utils/default_category.dart';
 import 'package:mangayomi_core/utils/headers.dart';
 import 'package:mangayomi/modules/widgets/bottom_text_widget.dart';
 import 'package:mangayomi/modules/widgets/cover_view_widget.dart';
@@ -339,6 +340,17 @@ Future<void> pushToMangaReaderDetail({
     }
   } else {
     final getManga = await mangaRepository.findByIdAsync(mangaId);
-    await mangaRepository.save(getManga!..favorite = !getManga.favorite!);
+    if (!(getManga!.favorite ?? false)) {
+      final defaultCategoryId = resolveDefaultCategoryId(
+        ref,
+        getManga.itemType,
+      );
+      if (defaultCategoryId != null) {
+        getManga.categories = [defaultCategoryId];
+      }
+    }
+    await mangaRepository.save(
+      getManga..favorite = !(getManga.favorite ?? false),
+    );
   }
 }

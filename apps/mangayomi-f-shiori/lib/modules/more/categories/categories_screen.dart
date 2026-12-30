@@ -12,6 +12,7 @@ import 'package:mangayomi/modules/more/categories/widgets/custom_textfield.dart'
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/default_category.dart';
 import 'package:mangayomi_core/utils/item_type_filters.dart';
 import 'package:mangayomi_core/utils/item_type_localization.dart';
 
@@ -115,42 +116,70 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
     final categories = ref.watch(
       getMangaCategorieStreamProvider(itemType: widget.itemType),
     );
+    final configuredDefault = watchDefaultCategoryId(ref, widget.itemType);
     return Scaffold(
       body: categories.when(
         data: (data) {
-          if (data.isEmpty) {
-            _entries = [];
-            return ShioriEmptyState(
-              icon: Symbols.label_rounded,
-              title: l10n.no_categories_yet,
-              message: l10n.no_categories_yet_message,
-              actionLabel: l10n.add_category,
-              onAction: _addCategory,
-            );
-          }
           final sortedData = [...data]
             ..sort((a, b) => (a.pos ?? 0).compareTo(b.pos ?? 0));
           _entries = sortedData;
-
-          return ReorderableListView.builder(
-            buildDefaultDragHandles: false,
-            itemCount: _entries.length,
-            padding: const EdgeInsets.only(bottom: 100),
-            onReorderItem: (int oldIndex, int newIndex) async {
-              final item = _entries.removeAt(oldIndex);
-              _entries.insert(newIndex, item);
-              final now = DateTime.now().millisecondsSinceEpoch;
-              for (int i = 0; i < _entries.length; i++) {
-                _entries[i].pos = i;
-                _entries[i].updatedAt = now;
-              }
-              setState(() {});
-              await categoryRepository.putAll(_entries);
-            },
-            itemBuilder: (context, index) {
-              final category = _entries[index];
-              return _buildCategoryCard(context, category, index);
-            },
+          final defaultId = sortedData.any((c) => c.id == configuredDefault)
+              ? configuredDefault
+              : null;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  ShioriSpace.s16,
+                  ShioriSpace.s8,
+                  ShioriSpace.s16,
+                  0,
+                ),
+                child: ShioriValueRow<int?>(
+                  icon: Symbols.label_rounded,
+                  title: l10n.default_category,
+                  value: defaultId,
+                  options: [
+                    ShioriChoice<int?>(null, l10n.always_ask),
+                    for (final category in sortedData)
+                      ShioriChoice<int?>(category.id, category.name ?? ''),
+                  ],
+                  onChanged: (value) =>
+                      setDefaultCategoryId(ref, widget.itemType, value),
+                ),
+              ),
+              Expanded(
+                child: sortedData.isEmpty
+                    ? ShioriEmptyState(
+                        icon: Symbols.label_rounded,
+                        title: l10n.no_categories_yet,
+                        message: l10n.no_categories_yet_message,
+                        actionLabel: l10n.add_category,
+                        onAction: _addCategory,
+                      )
+                    : ReorderableListView.builder(
+                        buildDefaultDragHandles: false,
+                        itemCount: _entries.length,
+                        padding: const EdgeInsets.only(bottom: 100),
+                        onReorderItem: (int oldIndex, int newIndex) async {
+                          final item = _entries.removeAt(oldIndex);
+                          _entries.insert(newIndex, item);
+                          final now = DateTime.now().millisecondsSinceEpoch;
+                          for (int i = 0; i < _entries.length; i++) {
+                            _entries[i].pos = i;
+                            _entries[i].updatedAt = now;
+                          }
+                          setState(() {});
+                          await categoryRepository.putAll(_entries);
+                        },
+                        itemBuilder: (context, index) {
+                          final category = _entries[index];
+                          return _buildCategoryCard(context, category, index);
+                        },
+                      ),
+              ),
+            ],
           );
         },
         error: (Object error, StackTrace stackTrace) {

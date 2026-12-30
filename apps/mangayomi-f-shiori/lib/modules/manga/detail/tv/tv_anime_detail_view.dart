@@ -20,6 +20,7 @@ import 'package:mangayomi_core/repositories/history_repository.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:mangayomi_core/services/discovery/media_lookup_context.dart';
+import 'package:mangayomi_core/utils/default_category.dart';
 import 'package:mangayomi/router/push_router.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
 import 'package:mangayomi_core/utils/extensions/string_extensions.dart';
@@ -286,10 +287,17 @@ class _TvAnimeDetailViewState extends ConsumerState<TvAnimeDetailView> {
 
   void _toggleLibrary() {
     final model = manga;
-    model.favorite = !(model.favorite ?? false);
-    model.dateAdded = model.favorite!
-        ? DateTime.now().millisecondsSinceEpoch
-        : 0;
+    final wasFavorite = model.favorite ?? false;
+    model.favorite = !wasFavorite;
+    if (model.favorite!) {
+      final defaultCategoryId = resolveDefaultCategoryId(ref, model.itemType);
+      if (defaultCategoryId != null) {
+        model.categories = [defaultCategoryId];
+      }
+      model.dateAdded = DateTime.now().millisecondsSinceEpoch;
+    } else {
+      model.dateAdded = 0;
+    }
     mangaRepository.save(model);
     setState(() {});
   }

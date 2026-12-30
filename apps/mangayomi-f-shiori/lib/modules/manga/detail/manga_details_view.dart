@@ -12,6 +12,7 @@ import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi_core/services/get_detail.dart';
 import 'package:mangayomi_core/utils/constant.dart';
+import 'package:mangayomi_core/utils/default_category.dart';
 import 'package:mangayomi/modules/manga/detail/manga_detail_view.dart';
 
 enum _DuplicateLibraryAction { addAnyway, migrate }
@@ -67,6 +68,15 @@ class _MangaDetailsViewState extends ConsumerState<MangaDetailsView> {
   }
 
   Future<void> _addToLibrary(BuildContext context, Manga model) async {
+    final defaultCategoryId = resolveDefaultCategoryId(ref, model.itemType);
+    if (defaultCategoryId != null) {
+      model
+        ..categories = [defaultCategoryId]
+        ..favorite = true
+        ..dateAdded = DateTime.now().millisecondsSinceEpoch;
+      await mangaRepository.save(model);
+      return;
+    }
     final checkCategoryList = categoryRepository.isNotEmptyByItemType(
       model.itemType,
     );

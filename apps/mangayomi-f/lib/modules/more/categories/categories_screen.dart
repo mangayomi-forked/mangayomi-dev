@@ -11,6 +11,7 @@ import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_pr
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/utils/default_category.dart';
 import 'package:mangayomi_core/utils/item_type_filters.dart';
 import 'package:mangayomi_core/utils/item_type_localization.dart';
 
@@ -116,44 +117,61 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
     final categories = ref.watch(
       getMangaCategorieStreamProvider(itemType: widget.itemType),
     );
+    final configuredDefault = watchDefaultCategoryId(ref, widget.itemType);
     return Scaffold(
       body: categories.when(
         data: (data) {
-          if (data.isEmpty) {
-            _entries = [];
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
-                child: Text(
-                  l10n.edit_categories_description,
-                  textAlign: TextAlign.center,
-                ),
-              ),
-            );
-          }
           final sortedData = [...data]
             ..sort((a, b) => (a.pos ?? 0).compareTo(b.pos ?? 0));
           _entries = sortedData;
-
-          return ReorderableListView.builder(
-            buildDefaultDragHandles: false,
-            itemCount: _entries.length,
-            padding: const EdgeInsets.only(bottom: 100),
-            onReorderItem: (int oldIndex, int newIndex) async {
-              final item = _entries.removeAt(oldIndex);
-              _entries.insert(newIndex, item);
-              final now = DateTime.now().millisecondsSinceEpoch;
-              for (int i = 0; i < _entries.length; i++) {
-                _entries[i].pos = i;
-                _entries[i].updatedAt = now;
-              }
-              setState(() {});
-              await categoryRepository.putAll(_entries);
-            },
-            itemBuilder: (context, index) {
-              final category = _entries[index];
-              return _buildCategoryCard(context, category, index);
-            },
+          final defaultId = sortedData.any((c) => c.id == configuredDefault)
+              ? configuredDefault
+              : null;
+          final defaultLabel = defaultId == null
+              ? l10n.always_ask
+              : sortedData.firstWhere((c) => c.id == defaultId).name!;
+          return Column(
+            children: [
+              ListTile(
+                leading: const Icon(Icons.label_outline_rounded),
+                title: Text(l10n.default_category),
+                subtitle: Text(defaultLabel),
+                onTap: () =>
+                    _showDefaultCategoryDialog(context, sortedData, defaultId),
+              ),
+              Expanded(
+                child: sortedData.isEmpty
+                    ? Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(8.0),
+                          child: Text(
+                            l10n.edit_categories_description,
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      )
+                    : ReorderableListView.builder(
+                        buildDefaultDragHandles: false,
+                        itemCount: _entries.length,
+                        padding: const EdgeInsets.only(bottom: 100),
+                        onReorderItem: (int oldIndex, int newIndex) async {
+                          final item = _entries.removeAt(oldIndex);
+                          _entries.insert(newIndex, item);
+                          final now = DateTime.now().millisecondsSinceEpoch;
+                          for (int i = 0; i < _entries.length; i++) {
+                            _entries[i].pos = i;
+                            _entries[i].updatedAt = now;
+                          }
+                          setState(() {});
+                          await categoryRepository.putAll(_entries);
+                        },
+                        itemBuilder: (context, index) {
+                          final category = _entries[index];
+                          return _buildCategoryCard(context, category, index);
+                        },
+                      ),
+              ),
+            ],
           );
         },
         error: (Object error, StackTrace stackTrace) {
@@ -250,6 +268,46 @@ class _CategoriesTabState extends ConsumerState<CategoriesTab> {
             Text(l10n.add),
           ],
         ),
+      ),
+    );
+  }
+
+  void _showDefaultCategoryDialog(
+    BuildContext context,
+    List<Category> categories,
+    int? currentId,
+  ) {
+    final l10n = l10nLocalizations(context)!;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.default_category),
+        content: SingleChildScrollView(
+          child: RadioGroup<int?>(
+            groupValue: currentId,
+            onChanged: (value) {
+              setDefaultCategoryId(ref, widget.itemType, value);
+              Navigator.pop(dialogContext);
+            },
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                RadioListTile<int?>(value: null, title: Text(l10n.always_ask)),
+                for (final category in categories)
+                  RadioListTile<int?>(
+                    value: category.id,
+                    title: Text(category.name!),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: Text(l10n.cancel),
+          ),
+        ],
       ),
     );
   }
