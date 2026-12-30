@@ -6,11 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/utils/discord_rpc.dart';
 import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/memory_probe_provider.dart';
+import 'package:mangayomi_core/models/category.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/more/providers/algorithm_weights_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/general_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/library_update_categories_provider.dart';
+import 'package:mangayomi_core/repositories/category_repository.dart';
 import 'package:mangayomi_core/modules/more/settings/general/providers/doh_provider_notifier.dart';
 import 'package:mangayomi_core/services/http/doh/doh_custom_store.dart';
 import 'package:mangayomi_core/services/http/cf_proxy_store.dart';
@@ -118,6 +121,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
                       .set(v),
                 ),
               _UpdateRestrictionsRow(),
+              const _LibraryUpdateCategoriesRow(),
             ],
           ),
           ShioriSettingsGroup(
@@ -464,6 +468,215 @@ class _UpdateRestrictionsRow extends ConsumerWidget {
             .read(libraryUpdateSkipNotStartedStateProvider.notifier)
             .set(picked.contains(_UpdateRestriction.notStarted));
       },
+    );
+  }
+}
+
+/// Sorts categories in the same order everywhere the update settings show
+/// them: by item type, then by their position, then by name.
+List<Category> _sortedCategories(List<Category> categories) {
+  final sorted = [...categories];
+  sorted.sort((a, b) {
+    final byType = a.forItemType.index.compareTo(b.forItemType.index);
+    if (byType != 0) return byType;
+    final byPos = (a.pos ?? 0).compareTo(b.pos ?? 0);
+    if (byPos != 0) return byPos;
+    return (a.name ?? '').compareTo(b.name ?? '');
+  });
+  return sorted;
+}
+
+String _categoriesSummary(
+  BuildContext context,
+  List<Category> categories,
+  List<int> includedIds,
+) {
+  final l10n = context.l10n;
+  final included = [
+    for (final category in categories)
+      if (category.id != null && includedIds.contains(category.id))
+        category.name ?? '',
+  ];
+  final excluded = [
+    for (final category in categories)
+      if (category.shouldUpdate == false) category.name ?? '',
+  ];
+  return '${l10n.include}: ${included.isEmpty ? l10n.all : included.join(', ')}'
+      '\n'
+      '${l10n.exclude}: ${excluded.isEmpty ? l10n.none : excluded.join(', ')}';
+}
+
+/// The categories a whole-library update includes or excludes.
+class _LibraryUpdateCategoriesRow extends ConsumerWidget {
+  const _LibraryUpdateCategoriesRow();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final includedIds = ref.watch(libraryUpdateCategoriesProvider);
+    return StreamBuilder<List<Category>>(
+      stream: categoryRepository.watchAll(),
+      builder: (context, snapshot) {
+        final categories = _sortedCategories(snapshot.data ?? const []);
+        return ShioriSettingRow(
+          title: l10n.categories,
+          subtitle: _categoriesSummary(context, categories, includedIds),
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (_) => _LibraryUpdateCategoriesDialog(
+              categories: categories,
+              includedIds: includedIds,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+enum _CategoryState { neutral, included, excluded }
+
+class _LibraryUpdateCategoriesDialog extends ConsumerStatefulWidget {
+  const _LibraryUpdateCategoriesDialog({
+    required this.categories,
+    required this.includedIds,
+  });
+
+  final List<Category> categories;
+  final List<int> includedIds;
+
+  @override
+  ConsumerState<_LibraryUpdateCategoriesDialog> createState() =>
+      _LibraryUpdateCategoriesDialogState();
+}
+
+class _LibraryUpdateCategoriesDialogState
+    extends ConsumerState<_LibraryUpdateCategoriesDialog> {
+  final Map<int, _CategoryState> _states = {};
+  final Set<int> _initiallyExcluded = {};
+
+  @override
+  void initState() {
+    super.initState();
+    for (final category in widget.categories) {
+      final id = category.id;
+      if (id == null) continue;
+      final excluded = category.shouldUpdate == false;
+      if (excluded) _initiallyExcluded.add(id);
+      _states[id] = excluded
+          ? _CategoryState.excluded
+          : widget.includedIds.contains(id)
+          ? _CategoryState.included
+          : _CategoryState.neutral;
+    }
+  }
+
+  _CategoryState _next(_CategoryState state) => switch (state) {
+    _CategoryState.neutral => _CategoryState.included,
+    _CategoryState.included => _CategoryState.excluded,
+    _CategoryState.excluded => _CategoryState.neutral,
+  };
+
+  String _stateLabel(BuildContext context, _CategoryState state) =>
+      switch (state) {
+        _CategoryState.included => context.l10n.selected,
+        _CategoryState.excluded => context.l10n.excluded,
+        _CategoryState.neutral => context.l10n.not_selected,
+      };
+
+  Future<void> _save() async {
+    final saves = <Future<void>>[];
+    for (final category in widget.categories) {
+      final id = category.id;
+      if (id == null) continue;
+      final excluded = _states[id] == _CategoryState.excluded;
+      if (excluded != _initiallyExcluded.contains(id)) {
+        category.shouldUpdate = !excluded;
+        saves.add(categoryRepository.save(category));
+      }
+    }
+    final includedIds = [
+      for (final category in widget.categories)
+        if (category.id != null &&
+            _states[category.id] == _CategoryState.included)
+          category.id!,
+    ];
+    ref.read(libraryUpdateCategoriesProvider.notifier).set(includedIds);
+    await Future.wait(saves);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final tokens = context.shiori;
+    final c = tokens.color;
+    return ShioriDialog(
+      title: l10n.categories,
+      content: SizedBox(
+        width: double.maxFinite,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.sizeOf(context).height * 0.55,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l10n.library_update_categories_details),
+              const SizedBox(height: ShioriSpace.s8),
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: widget.categories.length,
+                  itemBuilder: (context, index) {
+                    final category = widget.categories[index];
+                    final id = category.id;
+                    if (id == null) return const SizedBox.shrink();
+                    final state = _states[id] ?? _CategoryState.neutral;
+                    final label = _stateLabel(context, state);
+                    final (IconData icon, Color color) = switch (state) {
+                      _CategoryState.included => (
+                        Symbols.check_box_rounded,
+                        c.accentInk,
+                      ),
+                      _CategoryState.excluded => (
+                        Symbols.disabled_by_default_rounded,
+                        c.accentInk,
+                      ),
+                      _CategoryState.neutral => (
+                        Symbols.check_box_outline_blank_rounded,
+                        c.fgMuted,
+                      ),
+                    };
+                    return ShioriListRow(
+                      leading: Tooltip(
+                        message: label,
+                        child: Icon(
+                          icon,
+                          fill: state == _CategoryState.neutral ? 0 : 1,
+                          color: color,
+                          semanticLabel: label,
+                        ),
+                      ),
+                      title: category.name ?? '',
+                      selected: state == _CategoryState.included,
+                      onTap: () => setState(() => _states[id] = _next(state)),
+                    );
+                  },
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+      actions: [
+        ShioriButton.quiet(
+          label: l10n.cancel,
+          onPressed: () => Navigator.pop(context),
+        ),
+        ShioriButton(label: l10n.ok, onPressed: _save),
+      ],
     );
   }
 }
