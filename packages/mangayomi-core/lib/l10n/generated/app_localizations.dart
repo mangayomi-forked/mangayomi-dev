@@ -8992,6 +8992,174 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{minutes, plural, =1{1 minute} other{{minutes} minutes}}'**
   String lock_after_minutes(int minutes);
+
+  /// No description provided for @hide_library_entries.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide entries already in library'**
+  String get hide_library_entries;
+
+  /// No description provided for @allowed_content_warnings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allowed content warnings'**
+  String get allowed_content_warnings;
+
+  /// No description provided for @content_warning_safe.
+  ///
+  /// In en, this message translates to:
+  /// **'Safe'**
+  String get content_warning_safe;
+
+  /// No description provided for @content_warning_mixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixed'**
+  String get content_warning_mixed;
+
+  /// No description provided for @content_warning_nsfw.
+  ///
+  /// In en, this message translates to:
+  /// **'18+'**
+  String get content_warning_nsfw;
+
+  /// No description provided for @apply_content_warnings_to_installed.
+  ///
+  /// In en, this message translates to:
+  /// **'Also apply to installed extensions'**
+  String get apply_content_warnings_to_installed;
+
+  /// No description provided for @apply_content_warnings_to_installed_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'When off, installed extensions keep loading and updating regardless of their warning'**
+  String get apply_content_warnings_to_installed_summary;
+
+  /// No description provided for @default_category.
+  ///
+  /// In en, this message translates to:
+  /// **'Default category'**
+  String get default_category;
+
+  /// No description provided for @always_ask.
+  ///
+  /// In en, this message translates to:
+  /// **'Always ask'**
+  String get always_ask;
+
+  /// No description provided for @show_content_in_cutout.
+  ///
+  /// In en, this message translates to:
+  /// **'Show content in cutout area'**
+  String get show_content_in_cutout;
+
+  /// No description provided for @load_ahead_only_on_wifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Load ahead only on Wi-Fi'**
+  String get load_ahead_only_on_wifi;
+
+  /// No description provided for @load_ahead_only_on_wifi_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Saves mobile data by loading only the pages near the one you\'re reading'**
+  String get load_ahead_only_on_wifi_summary;
+
+  /// No description provided for @show_actions_on_long_tap.
+  ///
+  /// In en, this message translates to:
+  /// **'Show actions on long tap'**
+  String get show_actions_on_long_tap;
+
+  /// No description provided for @vertical_chapter_navigator.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical chapter navigator'**
+  String get vertical_chapter_navigator;
+
+  /// No description provided for @vertical_navigator_on_left.
+  ///
+  /// In en, this message translates to:
+  /// **'Place vertical navigator on the left side'**
+  String get vertical_navigator_on_left;
+
+  /// No description provided for @vertical_navigator_height.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical navigator height'**
+  String get vertical_navigator_height;
+
+  /// No description provided for @show_images_in_descriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Show images in manga descriptions'**
+  String get show_images_in_descriptions;
+
+  /// No description provided for @reindex_downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Reindex downloads'**
+  String get reindex_downloads;
+
+  /// No description provided for @reindex_downloads_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Check downloaded chapters against the device files'**
+  String get reindex_downloads_summary;
+
+  /// No description provided for @reindex_downloads_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded chapters rechecked'**
+  String get reindex_downloads_done;
+
+  /// No description provided for @clear_cookies.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cookies'**
+  String get clear_cookies;
+
+  /// No description provided for @cookies_cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies cleared'**
+  String get cookies_cleared;
+
+  /// No description provided for @clear_webview_data.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear WebView data'**
+  String get clear_webview_data;
+
+  /// No description provided for @webview_data_cleared.
+  ///
+  /// In en, this message translates to:
+  /// **'WebView data cleared'**
+  String get webview_data_cleared;
+
+  /// No description provided for @clear_webview_data_unsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Clearing WebView data is not supported on this platform'**
+  String get clear_webview_data_unsupported;
+
+  /// No description provided for @reset_series_reader_settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset per-series reader settings'**
+  String get reset_series_reader_settings;
+
+  /// No description provided for @reset_series_reader_settings_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Resets reading mode and page mode for every series'**
+  String get reset_series_reader_settings_summary;
+
+  /// No description provided for @reset_series_reader_settings_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Reader settings reset'**
+  String get reset_series_reader_settings_done;
 }
 
 class _AppLocalizationsDelegate

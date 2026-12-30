@@ -2213,5 +2213,33 @@
         "type": "int"
       }
     }
-  }
+  },
+  "hide_library_entries": "Hide entries already in library",
+  "allowed_content_warnings": "Allowed content warnings",
+  "content_warning_safe": "Safe",
+  "content_warning_mixed": "Mixed",
+  "content_warning_nsfw": "18+",
+  "apply_content_warnings_to_installed": "Also apply to installed extensions",
+  "apply_content_warnings_to_installed_summary": "When off, installed extensions keep loading and updating regardless of their warning",
+  "default_category": "Default category",
+  "always_ask": "Always ask",
+  "show_content_in_cutout": "Show content in cutout area",
+  "load_ahead_only_on_wifi": "Load ahead only on Wi-Fi",
+  "load_ahead_only_on_wifi_summary": "Saves mobile data by loading only the pages near the one you're reading",
+  "show_actions_on_long_tap": "Show actions on long tap",
+  "vertical_chapter_navigator": "Vertical chapter navigator",
+  "vertical_navigator_on_left": "Place vertical navigator on the left side",
+  "vertical_navigator_height": "Vertical navigator height",
+  "show_images_in_descriptions": "Show images in manga descriptions",
+  "reindex_downloads": "Reindex downloads",
+  "reindex_downloads_summary": "Check downloaded chapters against the device files",
+  "reindex_downloads_done": "Downloaded chapters rechecked",
+  "clear_cookies": "Clear cookies",
+  "cookies_cleared": "Cookies cleared",
+  "clear_webview_data": "Clear WebView data",
+  "webview_data_cleared": "WebView data cleared",
+  "clear_webview_data_unsupported": "Clearing WebView data is not supported on this platform",
+  "reset_series_reader_settings": "Reset per-series reader settings",
+  "reset_series_reader_settings_summary": "Resets reading mode and page mode for every series",
+  "reset_series_reader_settings_done": "Reader settings reset"
 }

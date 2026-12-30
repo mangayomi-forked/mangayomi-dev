@@ -1407,6 +1407,71 @@ const SettingsSchema = CollectionSchema(
       name: r'libraryUpdateCategories',
       type: IsarType.longList,
     ),
+    r'hideLibraryEntriesInBrowse': PropertySchema(
+      id: 266,
+      name: r'hideLibraryEntriesInBrowse',
+      type: IsarType.bool,
+    ),
+    r'defaultCategoryMangaId': PropertySchema(
+      id: 267,
+      name: r'defaultCategoryMangaId',
+      type: IsarType.long,
+    ),
+    r'defaultCategoryAnimeId': PropertySchema(
+      id: 268,
+      name: r'defaultCategoryAnimeId',
+      type: IsarType.long,
+    ),
+    r'defaultCategoryNovelId': PropertySchema(
+      id: 269,
+      name: r'defaultCategoryNovelId',
+      type: IsarType.long,
+    ),
+    r'extensionAllowedContentWarnings': PropertySchema(
+      id: 270,
+      name: r'extensionAllowedContentWarnings',
+      type: IsarType.stringList,
+    ),
+    r'applyExtensionContentWarningsToInstalled': PropertySchema(
+      id: 271,
+      name: r'applyExtensionContentWarningsToInstalled',
+      type: IsarType.bool,
+    ),
+    r'readerShowContentInCutout': PropertySchema(
+      id: 272,
+      name: r'readerShowContentInCutout',
+      type: IsarType.bool,
+    ),
+    r'readerLoadAheadWifiOnly': PropertySchema(
+      id: 273,
+      name: r'readerLoadAheadWifiOnly',
+      type: IsarType.bool,
+    ),
+    r'readerLongTapActions': PropertySchema(
+      id: 274,
+      name: r'readerLongTapActions',
+      type: IsarType.bool,
+    ),
+    r'readerVerticalNavigatorEnabled': PropertySchema(
+      id: 275,
+      name: r'readerVerticalNavigatorEnabled',
+      type: IsarType.bool,
+    ),
+    r'readerVerticalNavigatorOnLeft': PropertySchema(
+      id: 276,
+      name: r'readerVerticalNavigatorOnLeft',
+      type: IsarType.bool,
+    ),
+    r'readerVerticalNavigatorHeight': PropertySchema(
+      id: 277,
+      name: r'readerVerticalNavigatorHeight',
+      type: IsarType.double,
+    ),
+    r'showImagesInDescriptions': PropertySchema(
+      id: 278,
+      name: r'showImagesInDescriptions',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2038,6 +2103,18 @@ int _settingsEstimateSize(
     }
   }
   {
+    final list = object.extensionAllowedContentWarnings;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
     final value = object.externalBrowser;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
@@ -2465,6 +2542,22 @@ void _settingsSerialize(
   writer.writeLong(offsets[161], object.mangaHomeGridSize);
   writer.writeLong(offsets[8], object.animeHomeGridSize);
   writer.writeLong(offsets[172], object.novelHomeGridSize);
+  writer.writeBool(offsets[266], object.hideLibraryEntriesInBrowse);
+  writer.writeLong(offsets[267], object.defaultCategoryMangaId);
+  writer.writeLong(offsets[268], object.defaultCategoryAnimeId);
+  writer.writeLong(offsets[269], object.defaultCategoryNovelId);
+  writer.writeStringList(offsets[270], object.extensionAllowedContentWarnings);
+  writer.writeBool(
+    offsets[271],
+    object.applyExtensionContentWarningsToInstalled,
+  );
+  writer.writeBool(offsets[272], object.readerShowContentInCutout);
+  writer.writeBool(offsets[273], object.readerLoadAheadWifiOnly);
+  writer.writeBool(offsets[274], object.readerLongTapActions);
+  writer.writeBool(offsets[275], object.readerVerticalNavigatorEnabled);
+  writer.writeBool(offsets[276], object.readerVerticalNavigatorOnLeft);
+  writer.writeDouble(offsets[277], object.readerVerticalNavigatorHeight);
+  writer.writeBool(offsets[278], object.showImagesInDescriptions);
 }
 
 Settings _settingsDeserialize(
@@ -2868,6 +2961,21 @@ Settings _settingsDeserialize(
     mangaHomeGridSize: reader.readLongOrNull(offsets[161]),
     animeHomeGridSize: reader.readLongOrNull(offsets[8]),
     novelHomeGridSize: reader.readLongOrNull(offsets[172]),
+    hideLibraryEntriesInBrowse: reader.readBoolOrNull(offsets[266]),
+    defaultCategoryMangaId: reader.readLongOrNull(offsets[267]),
+    defaultCategoryAnimeId: reader.readLongOrNull(offsets[268]),
+    defaultCategoryNovelId: reader.readLongOrNull(offsets[269]),
+    extensionAllowedContentWarnings: reader.readStringList(offsets[270]),
+    applyExtensionContentWarningsToInstalled: reader.readBoolOrNull(
+      offsets[271],
+    ),
+    readerShowContentInCutout: reader.readBoolOrNull(offsets[272]),
+    readerLoadAheadWifiOnly: reader.readBoolOrNull(offsets[273]),
+    readerLongTapActions: reader.readBoolOrNull(offsets[274]),
+    readerVerticalNavigatorEnabled: reader.readBoolOrNull(offsets[275]),
+    readerVerticalNavigatorOnLeft: reader.readBoolOrNull(offsets[276]),
+    readerVerticalNavigatorHeight: reader.readDoubleOrNull(offsets[277]),
+    showImagesInDescriptions: reader.readBoolOrNull(offsets[278]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3621,6 +3729,32 @@ P _settingsDeserializeProp<P>(
       return (reader.readBoolOrNull(offset)) as P;
     case 265:
       return (reader.readLongList(offset)) as P;
+    case 266:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 267:
+      return (reader.readLongOrNull(offset)) as P;
+    case 268:
+      return (reader.readLongOrNull(offset)) as P;
+    case 269:
+      return (reader.readLongOrNull(offset)) as P;
+    case 270:
+      return (reader.readStringList(offset)) as P;
+    case 271:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 272:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 273:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 274:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 275:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 276:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 277:
+      return (reader.readDoubleOrNull(offset)) as P;
+    case 278:
+      return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }

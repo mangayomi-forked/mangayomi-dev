@@ -4976,4 +4976,95 @@ class AppLocalizationsKo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get hide_library_entries => 'Hide entries already in library';
+
+  @override
+  String get allowed_content_warnings => 'Allowed content warnings';
+
+  @override
+  String get content_warning_safe => 'Safe';
+
+  @override
+  String get content_warning_mixed => 'Mixed';
+
+  @override
+  String get content_warning_nsfw => '18+';
+
+  @override
+  String get apply_content_warnings_to_installed =>
+      'Also apply to installed extensions';
+
+  @override
+  String get apply_content_warnings_to_installed_summary =>
+      'When off, installed extensions keep loading and updating regardless of their warning';
+
+  @override
+  String get default_category => 'Default category';
+
+  @override
+  String get always_ask => 'Always ask';
+
+  @override
+  String get show_content_in_cutout => 'Show content in cutout area';
+
+  @override
+  String get load_ahead_only_on_wifi => 'Load ahead only on Wi-Fi';
+
+  @override
+  String get load_ahead_only_on_wifi_summary =>
+      'Saves mobile data by loading only the pages near the one you\'re reading';
+
+  @override
+  String get show_actions_on_long_tap => 'Show actions on long tap';
+
+  @override
+  String get vertical_chapter_navigator => 'Vertical chapter navigator';
+
+  @override
+  String get vertical_navigator_on_left =>
+      'Place vertical navigator on the left side';
+
+  @override
+  String get vertical_navigator_height => 'Vertical navigator height';
+
+  @override
+  String get show_images_in_descriptions => 'Show images in manga descriptions';
+
+  @override
+  String get reindex_downloads => 'Reindex downloads';
+
+  @override
+  String get reindex_downloads_summary =>
+      'Check downloaded chapters against the device files';
+
+  @override
+  String get reindex_downloads_done => 'Downloaded chapters rechecked';
+
+  @override
+  String get clear_cookies => 'Clear cookies';
+
+  @override
+  String get cookies_cleared => 'Cookies cleared';
+
+  @override
+  String get clear_webview_data => 'Clear WebView data';
+
+  @override
+  String get webview_data_cleared => 'WebView data cleared';
+
+  @override
+  String get clear_webview_data_unsupported =>
+      'Clearing WebView data is not supported on this platform';
+
+  @override
+  String get reset_series_reader_settings => 'Reset per-series reader settings';
+
+  @override
+  String get reset_series_reader_settings_summary =>
+      'Resets reading mode and page mode for every series';
+
+  @override
+  String get reset_series_reader_settings_done => 'Reader settings reset';
 }
