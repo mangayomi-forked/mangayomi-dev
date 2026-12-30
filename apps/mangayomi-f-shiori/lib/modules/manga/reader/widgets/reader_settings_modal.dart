@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/modules/manga/reader/providers/color_filter_provider.dart';
+import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi/modules/more/settings/reader/reader_screen.dart';
 import 'package:mangayomi/modules/widgets/custom_draggable_tabbar.dart';
@@ -286,6 +287,12 @@ class _GeneralTab extends ConsumerWidget {
     final flashInterval = ref.watch(flashIntervalStateProvider);
     final flashDuration = ref.watch(flashDurationStateProvider);
     final readerHideThreshold = ref.watch(readerHideThresholdStateProvider);
+    final verticalChapterNavigator = ref.watch(
+      readerVerticalNavigatorEnabledStateProvider,
+    );
+    final verticalNavigatorHeight = ref.watch(
+      readerVerticalNavigatorHeightStateProvider,
+    );
     final scaleNames = getScaleTypeNames(context);
 
     // The sheet scrolls; a tab is a column, not a list of its own.
@@ -395,6 +402,26 @@ class _GeneralTab extends ConsumerWidget {
                     ref.read(readerHideThresholdStateProvider.notifier).set(v),
               ),
               const ReaderSwitchRow(ReaderSwitch.showNavigationOverlayOnStart),
+              const ReaderSwitchRow(ReaderSwitch.verticalChapterNavigator),
+              if (verticalChapterNavigator) ...[
+                const ReaderSwitchRow(ReaderSwitch.verticalNavigatorOnLeft),
+                ShioriSliderRow(
+                  title: l10n.vertical_navigator_height,
+                  value: verticalNavigatorHeight,
+                  min: 0.1,
+                  max: 0.8,
+                  divisions: 70,
+                  valueLabel: (v) => '${(v * 100).round()} %',
+                  defaultValue: 0.35,
+                  onReset: () => ref
+                      .read(readerVerticalNavigatorHeightStateProvider.notifier)
+                      .set(0.35),
+                  resetTooltip: l10n.reset,
+                  onChanged: (v) => ref
+                      .read(readerVerticalNavigatorHeightStateProvider.notifier)
+                      .set(double.parse(v.toStringAsFixed(2))),
+                ),
+              ],
               // The volume buttons as page turns, where a phone has them.
               if (VolumeKeys.isSupported) ...[
                 const ReaderSwitchRow(ReaderSwitch.volumeKeysPaging),

@@ -60,10 +60,17 @@ class ReaderScreen extends ConsumerWidget {
     final showNavigationOverlayOnStart = ref.watch(
       showNavigationOverlayOnStartStateProvider,
     );
-    final showActionsOnLongTap = ref.watch(readerLongTapActionsStateProvider);
-    final loadAheadOnlyOnWifi = ref.watch(
-      readerLoadAheadWifiOnlyStateProvider,
+    final verticalChapterNavigator = ref.watch(
+      readerVerticalNavigatorEnabledStateProvider,
     );
+    final verticalNavigatorOnLeft = ref.watch(
+      readerVerticalNavigatorOnLeftStateProvider,
+    );
+    final verticalNavigatorHeight = ref.watch(
+      readerVerticalNavigatorHeightStateProvider,
+    );
+    final showActionsOnLongTap = ref.watch(readerLongTapActionsStateProvider);
+    final loadAheadOnlyOnWifi = ref.watch(readerLoadAheadWifiOnlyStateProvider);
     final showContentInCutout = ref.watch(
       readerShowContentInCutoutStateProvider,
     );
@@ -945,6 +952,68 @@ class ReaderScreen extends ConsumerWidget {
                     .set(value);
               },
             ),
+
+            SwitchListTile(
+              value: verticalChapterNavigator,
+              title: Text(context.l10n.vertical_chapter_navigator),
+              onChanged: (value) {
+                ref
+                    .read(readerVerticalNavigatorEnabledStateProvider.notifier)
+                    .set(value);
+              },
+            ),
+
+            if (verticalChapterNavigator) ...[
+              SwitchListTile(
+                value: verticalNavigatorOnLeft,
+                title: Text(context.l10n.vertical_navigator_on_left),
+                onChanged: (value) {
+                  ref
+                      .read(readerVerticalNavigatorOnLeftStateProvider.notifier)
+                      .set(value);
+                },
+              ),
+              ListTile(
+                title: Text(
+                  '${context.l10n.vertical_navigator_height}: ${(verticalNavigatorHeight * 100).round()}%',
+                ),
+                subtitle: TvEscapableSlider(
+                  enabled: isTv,
+                  onDecrease: () => ref
+                      .read(readerVerticalNavigatorHeightStateProvider.notifier)
+                      .set(
+                        double.parse(
+                          (verticalNavigatorHeight - 0.05)
+                              .clamp(0.1, 0.8)
+                              .toStringAsFixed(2),
+                        ),
+                      ),
+                  onIncrease: () => ref
+                      .read(readerVerticalNavigatorHeightStateProvider.notifier)
+                      .set(
+                        double.parse(
+                          (verticalNavigatorHeight + 0.05)
+                              .clamp(0.1, 0.8)
+                              .toStringAsFixed(2),
+                        ),
+                      ),
+                  child: Slider(
+                    min: 0.1,
+                    max: 0.8,
+                    divisions: 70,
+                    label: '${(verticalNavigatorHeight * 100).round()}%',
+                    value: verticalNavigatorHeight.clamp(0.1, 0.8).toDouble(),
+                    onChanged: (value) {
+                      ref
+                          .read(
+                            readerVerticalNavigatorHeightStateProvider.notifier,
+                          )
+                          .set(double.parse(value.toStringAsFixed(2)));
+                    },
+                  ),
+                ),
+              ),
+            ],
 
             SwitchListTile(
               value: flashOnPageChange,

@@ -30,6 +30,8 @@ enum ReaderSwitch {
   showPageGaps,
   flashOnPageChange,
   showNavigationOverlayOnStart,
+  verticalChapterNavigator,
+  verticalNavigatorOnLeft,
   showPageNumber,
   animatePageTransitions,
   markDuplicateChaptersRead,
@@ -61,6 +63,8 @@ enum ReaderSwitch {
     showPageGaps => l10n.show_page_gaps,
     flashOnPageChange => l10n.flash_on_page_change,
     showNavigationOverlayOnStart => l10n.show_navigation_overlay_on_start,
+    verticalChapterNavigator => l10n.vertical_chapter_navigator,
+    verticalNavigatorOnLeft => l10n.vertical_navigator_on_left,
     showPageNumber => l10n.show_page_number,
     animatePageTransitions => l10n.animate_page_transitions,
     markDuplicateChaptersRead => l10n.mark_duplicate_chapters_read,
@@ -114,6 +118,12 @@ enum ReaderSwitch {
     showNavigationOverlayOnStart => ref.watch(
       showNavigationOverlayOnStartStateProvider,
     ),
+    verticalChapterNavigator => ref.watch(
+      readerVerticalNavigatorEnabledStateProvider,
+    ),
+    verticalNavigatorOnLeft => ref.watch(
+      readerVerticalNavigatorOnLeftStateProvider,
+    ),
     showPageNumber => ref.watch(showPagesNumberStateProvider),
     animatePageTransitions => ref.watch(animatePageTransitionsStateProvider),
     markDuplicateChaptersRead => ref.watch(
@@ -166,6 +176,14 @@ enum ReaderSwitch {
         ref.read(flashOnPageChangeStateProvider.notifier).set(value);
       case showNavigationOverlayOnStart:
         ref.read(showNavigationOverlayOnStartStateProvider.notifier).set(value);
+      case verticalChapterNavigator:
+        ref
+            .read(readerVerticalNavigatorEnabledStateProvider.notifier)
+            .set(value);
+      case verticalNavigatorOnLeft:
+        ref
+            .read(readerVerticalNavigatorOnLeftStateProvider.notifier)
+            .set(value);
       case showPageNumber:
         ref.read(showPagesNumberStateProvider.notifier).set(value);
       case animatePageTransitions:

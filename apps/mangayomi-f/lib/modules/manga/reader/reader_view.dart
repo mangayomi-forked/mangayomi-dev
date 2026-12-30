@@ -37,6 +37,7 @@ import 'package:mangayomi/modules/manga/reader/widgets/reader_settings_modal.dar
 import 'package:mangayomi/modules/manga/reader/widgets/auto_scroll_button.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/missing_chapters_warning.dart';
 import 'package:mangayomi/modules/manga/reader/widgets/page_indicator.dart';
+import 'package:mangayomi/modules/manga/reader/widgets/vertical_chapter_navigator.dart';
 import 'package:mangayomi/modules/more/settings/reader/providers/reader_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/providers/reader_preferences_providers.dart';
@@ -586,6 +587,13 @@ class _MangaChapterPageGalleryState
     }
   }
 
+  /// Opens [target] from the vertical chapter navigator.
+  void _openChapter(Chapter target) {
+    if (target == chapter) return;
+    MangaChapterPageGalleryState.setNavigatingToChapter();
+    pushReplacementMangaReaderView(context: context, chapter: target);
+  }
+
   @override
   Widget build(BuildContext context) {
     final backgroundColor = ref.watch(backgroundColorStateProvider);
@@ -1002,6 +1010,11 @@ class _MangaChapterPageGalleryState
                   ),
                 ),
               ),
+              if (readerMode.isVerticalContinuous)
+                VerticalChapterNavigator(
+                  chapter: chapter,
+                  onChapterSelected: _openChapter,
+                ),
             ],
           ),
         ),
