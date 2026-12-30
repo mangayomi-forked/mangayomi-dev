@@ -5,6 +5,7 @@ import 'package:http_interceptor/http_interceptor.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/proto/mihon_extension_store.pb.dart';
 import 'package:mangayomi_core/models/source.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 
@@ -283,10 +284,10 @@ class ExtensionStoreService {
             (e['languages'] as List?)?.map((l) => l.toString()).toList() ??
             [(e['lang'] as String?) ?? 'all'];
 
-        final rating = e['contentRating'] ?? e['nsfw'] ?? 0;
-        final isNsfw = rating is int
-            ? rating >= 2
-            : (rating == true || rating == 1);
+        final warningLevel = e['contentRating'] != null
+            ? contentWarningLevelFromStore(contentWarning: e['contentRating'])
+            : contentWarningLevelFromStore(legacyNsfw: e['nsfw']);
+        final isNsfw = warningLevel != contentWarningSafe;
         final baseUrl =
             (e['baseURL'] as String?) ?? (e['url'] as String?) ?? '';
         final name = (e['name'] as String?) ?? (e['id'] as String?) ?? 'Source';
@@ -304,6 +305,7 @@ class ExtensionStoreService {
             ..isAdded = false
             ..isFullData = false
             ..isNsfw = isNsfw
+            ..contentWarning = warningLevel
             ..isPinned = false
             ..lastUsed = false
             ..sourceCode = ''
@@ -356,7 +358,11 @@ class ExtensionStoreService {
           final langs =
               (e['languages'] as List?)?.map((l) => l.toString()).toList() ??
               [(e['lang'] as String?) ?? 'all'];
-          final isNsfw = (e['nsfw'] ?? 0) != 0;
+          final warningLevel = contentWarningLevelFromStore(
+            contentWarning: e['contentRating'],
+            legacyNsfw: e['nsfw'],
+          );
+          final isNsfw = warningLevel != contentWarningSafe;
           final icon = e['icon'] != null
               ? (e['icon'] as String).startsWith('http')
                     ? e['icon'] as String
@@ -380,6 +386,7 @@ class ExtensionStoreService {
               ..isAdded = false
               ..isFullData = false
               ..isNsfw = isNsfw
+              ..contentWarning = warningLevel
               ..isPinned = false
               ..lastUsed = false
               ..sourceCode = ''
@@ -411,6 +418,10 @@ class ExtensionStoreService {
           final rawName = e['name'] as String;
           final cleanName = _cleanExtensionName(rawName);
           final pkg = e['pkg'] as String;
+          final warningLevel = contentWarningLevelFromStore(
+            contentWarning: e['contentWarning'],
+            legacyNsfw: e['nsfw'],
+          );
           final subSources = e['sources'] as List?;
           if (subSources != null && subSources.isNotEmpty) {
             for (final source in subSources) {
@@ -424,7 +435,8 @@ class ExtensionStoreService {
                 ..isActive = true
                 ..isAdded = false
                 ..isFullData = false
-                ..isNsfw = e['nsfw'] == 1
+                ..isNsfw = warningLevel != contentWarningSafe
+                ..contentWarning = warningLevel
                 ..isPinned = false
                 ..lastUsed = false
                 ..sourceCode = ''
@@ -457,7 +469,8 @@ class ExtensionStoreService {
               ..isActive = true
               ..isAdded = false
               ..isFullData = false
-              ..isNsfw = e['nsfw'] == 1
+              ..isNsfw = warningLevel != contentWarningSafe
+              ..contentWarning = warningLevel
               ..isPinned = false
               ..lastUsed = false
               ..sourceCode = ''
@@ -489,6 +502,10 @@ class ExtensionStoreService {
             e['url'] != null &&
             e['iconUrl'] != null) {
           final lang = convertLnreaderLang(e['lang']);
+          final warningLevel = contentWarningLevelFromStore(
+            contentWarning: e['contentWarning'],
+            legacyNsfw: e['nsfw'],
+          );
           final src = Source()
             ..apiUrl = ''
             ..appMinVerReq = ''
@@ -499,7 +516,8 @@ class ExtensionStoreService {
             ..isActive = true
             ..isAdded = false
             ..isFullData = false
-            ..isNsfw = false
+            ..isNsfw = warningLevel != contentWarningSafe
+            ..contentWarning = warningLevel
             ..isPinned = false
             ..lastUsed = false
             ..sourceCode = ''
@@ -596,7 +614,10 @@ class ExtensionStoreService {
     for (final ext in extensions) {
       final pkgName = ext.packageName;
       final versionName = ext.versionName;
-      final isNsfw = ext.contentWarning >= 2; // 2 = MIXED, 3 = NSFW
+      final warningLevel = contentWarningLevelFromStore(
+        contentWarning: ext.contentWarning,
+      );
+      final isNsfw = warningLevel != contentWarningSafe;
 
       final apkUrl = ext.hasField(3) && ext.resources.apkUrl.isNotEmpty
           ? baseUri.resolve(ext.resources.apkUrl).toString()
@@ -623,6 +644,7 @@ class ExtensionStoreService {
           ..isAdded = false
           ..isFullData = false
           ..isNsfw = isNsfw
+          ..contentWarning = warningLevel
           ..isPinned = false
           ..lastUsed = false
           ..sourceCode = ''
@@ -655,6 +677,7 @@ class ExtensionStoreService {
             ..isAdded = false
             ..isFullData = false
             ..isNsfw = isNsfw
+            ..contentWarning = warningLevel
             ..isPinned = false
             ..lastUsed = false
             ..sourceCode = ''
@@ -694,10 +717,11 @@ class ExtensionStoreService {
           (e['packageName'] as String?) ?? (e['pkg'] as String?) ?? '';
       final versionName =
           (e['versionName'] as String?) ?? (e['version'] as String?) ?? '0.0.1';
-      final contentWarning = e['contentWarning'];
-      final isNsfw = contentWarning is int
-          ? contentWarning >= 2
-          : (e['nsfw'] == 1 || e['nsfw'] == true);
+      final warningLevel = contentWarningLevelFromStore(
+        contentWarning: e['contentWarning'],
+        legacyNsfw: e['nsfw'],
+      );
+      final isNsfw = warningLevel != contentWarningSafe;
 
       final resources = e['resources'] as Map<String, dynamic>?;
       final rawApkUrl =
@@ -744,6 +768,7 @@ class ExtensionStoreService {
             ..isAdded = false
             ..isFullData = false
             ..isNsfw = isNsfw
+            ..contentWarning = warningLevel
             ..isPinned = false
             ..lastUsed = false
             ..sourceCode = ''
@@ -780,6 +805,7 @@ class ExtensionStoreService {
           ..isAdded = false
           ..isFullData = false
           ..isNsfw = isNsfw
+          ..contentWarning = warningLevel
           ..isPinned = false
           ..lastUsed = false
           ..sourceCode = ''
@@ -842,7 +868,10 @@ class ExtensionStoreService {
       ),
       extensionLib: json['extensionLib'] as String?,
       versionName: json['versionName'] as String?,
-      contentWarning: json['contentWarning'] as int?,
+      contentWarning: contentWarningStoreCode(
+        contentWarning: json['contentWarning'],
+        legacyNsfw: json['nsfw'],
+      ),
       sources: sourcesList.map((s) {
         final srcMap = s as Map<String, dynamic>;
         return ExtensionStoreSource(

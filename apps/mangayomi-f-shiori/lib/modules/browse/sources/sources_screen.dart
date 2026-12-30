@@ -8,6 +8,8 @@ import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi/modules/browse/sources/widgets/source_list_tile.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi/modules/widgets/error_state.dart';
 import 'package:mangayomi/modules/browse/widgets/extension_server_warning_banner.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
@@ -96,8 +98,21 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
       child: sourcesStream.when(
         data: (snapshotData) {
           final showNSFW = ref.watch(showNSFWStateProvider);
+          final allowedContentWarnings = ref.watch(
+            extensionAllowedContentWarningsStateProvider,
+          );
+          final applyToInstalled = ref.watch(
+            applyExtensionContentWarningsToInstalledStateProvider,
+          );
           List<Source> sources = snapshotData
-              .where((e) => showNSFW || !(e.isNsfw ?? false))
+              .where(
+                (e) => isSourceVisibleWithContentWarnings(
+                  e,
+                  showNSFW: showNSFW,
+                  allowedContentWarnings: allowedContentWarnings,
+                  applyToInstalled: applyToInstalled,
+                ),
+              )
               .toList();
           if (sources.isEmpty) {
             return Column(
@@ -214,7 +229,9 @@ class _SourcesScreenState extends ConsumerState<SourcesScreen> {
                 // scroll under the translucent bar, which is what gives it
                 // something to blur, and only the last one clears it.
                 SliverToBoxAdapter(
-                  child: SizedBox(height: pageBottomInsets(context, systemBar: true).bottom),
+                  child: SizedBox(
+                    height: pageBottomInsets(context, systemBar: true).bottom,
+                  ),
                 ),
               ],
             ),

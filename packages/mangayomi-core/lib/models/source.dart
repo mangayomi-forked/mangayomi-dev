@@ -5,6 +5,7 @@ import 'package:mangayomi_core/eval/model/filter.dart';
 import 'package:mangayomi_core/eval/model/m_source.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 part 'source.g.dart';
 
 @collection
@@ -27,6 +28,9 @@ class Source {
   bool? isPinned;
 
   bool? isNsfw;
+
+  /// Exact content warning level: "safe", "mixed" or "nsfw".
+  String? contentWarning;
 
   String? sourceCode;
 
@@ -103,6 +107,7 @@ class Source {
     this.isActive = true,
     this.isAdded = false,
     this.isNsfw = false,
+    this.contentWarning,
     this.isFullData = false,
     this.hasCloudflare = false,
     this.isPinned = false,
@@ -150,7 +155,21 @@ class Source {
     isFullData = json['isFullData'];
     isManga = json['isManga'];
     itemType = ItemType.values[json['itemType'] ?? 0];
-    isNsfw = json['isNsfw'];
+    contentWarning =
+        normalizeContentWarningLevel(json['contentWarning']) ??
+        (json['nsfw'] != null
+            ? (json['nsfw'] == true ||
+                      json['nsfw'] == 1 ||
+                      json['nsfw'] == '1' ||
+                      json['nsfw'] == 'true'
+                  ? contentWarningNsfw
+                  : contentWarningSafe)
+            : json['isNsfw'] != null
+            ? (json['isNsfw'] == true ? contentWarningNsfw : contentWarningSafe)
+            : null);
+    isNsfw = contentWarning != null
+        ? contentWarning != contentWarningSafe
+        : json['isNsfw'];
     isPinned = json['isPinned'];
     lang = json['lang'];
     lastUsed = json['lastUsed'];
@@ -192,6 +211,7 @@ class Source {
     'isManga': isManga,
     'itemType': itemType.index,
     'isNsfw': isNsfw,
+    'contentWarning': contentWarning,
     'isPinned': isPinned,
     'lang': lang,
     'lastUsed': lastUsed,

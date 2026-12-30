@@ -26,6 +26,9 @@ import 'package:mangayomi_core/utils/headers.dart';
 import 'package:mangayomi_core/utils/language.dart';
 import 'package:mangayomi/modules/library/widgets/search_text_form_field.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/browse_library_filter.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi/modules/widgets/bottom_text_widget.dart';
 import 'package:mangayomi/modules/manga/widgets/manga_image_card_widget.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
@@ -45,6 +48,12 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
   String _query = "";
   final _textEditingController = TextEditingController();
   late final bool _showNSFW = ref.read(showNSFWStateProvider);
+  late final List<String>? _allowedContentWarnings = ref.read(
+    extensionAllowedContentWarningsStateProvider,
+  );
+  late final bool _applyToInstalled = ref.read(
+    applyExtensionContentWarningsToInstalledStateProvider,
+  );
   final _fetchGate = FetchGate(3);
 
   /// Every installed source for this item type, before the pinned-only and
@@ -60,8 +69,16 @@ class _GlobalSearchScreenState extends ConsumerState<GlobalSearchScreen> {
     final sources = ref.read(onlyIncludePinnedSourceStateProvider)
         ? sourceRepository.getPinnedByItemType(widget.itemType)
         : sourceRepository.getAddedByItemType(widget.itemType);
-    if (_showNSFW) return sources;
-    return sources.where((e) => !(e.isNsfw ?? false)).toList();
+    return sources
+        .where(
+          (e) => isSourceVisibleWithContentWarnings(
+            e,
+            showNSFW: _showNSFW,
+            allowedContentWarnings: _allowedContentWarnings,
+            applyToInstalled: _applyToInstalled,
+          ),
+        )
+        .toList();
   }();
 
   /// Sources that finished with nothing to show, id to the reason.
@@ -304,10 +321,16 @@ class _SourceSearchScreenState extends ConsumerState<SourceSearchScreen> {
     }
     try {
       _errorMessage = "";
+      final hideLibraryEntries = ref.read(
+        hideLibraryEntriesInBrowseStateProvider,
+      );
+      final librarySnapshot = hideLibraryEntries
+          ? snapshotBrowseLibrary(widget.source)
+          : BrowseLibrarySnapshot.empty;
       // No query: same "Popular" request the source's own tab makes, so an
       // empty global search reads as a discovery feed rather than a blank
       // page, without inventing a heavier request just for this screen.
-      pages = widget.query.trim().isEmpty
+      final fetched = widget.query.trim().isEmpty
           ? await ref.read(
               getPopularProvider(source: widget.source, page: 1).future,
             )
@@ -318,6 +341,12 @@ class _SourceSearchScreenState extends ConsumerState<SourceSearchScreen> {
                 query: widget.query,
                 filterList: const [],
               ).future,
+            );
+      pages = fetched == null
+          ? null
+          : MPages(
+              list: filterBrowseEntriesByLibrary(fetched.list, librarySnapshot),
+              hasNextPage: fetched.hasNextPage,
             );
       if (mounted) {
         setState(() {

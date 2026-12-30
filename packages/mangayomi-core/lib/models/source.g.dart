@@ -141,6 +141,11 @@ const SourceSchema = CollectionSchema(
       name: r'versionLast',
       type: IsarType.string,
     ),
+    r'contentWarning': PropertySchema(
+      id: 35,
+      name: r'contentWarning',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _sourceEstimateSize,
@@ -241,6 +246,12 @@ int _sourceEstimateSize(
   }
   {
     final value = object.dateFormatLocale;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final value = object.contentWarning;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -385,6 +396,7 @@ void _sourceSerialize(
   writer.writeLong(offsets[32], object.updatedAt);
   writer.writeString(offsets[33], object.version);
   writer.writeString(offsets[34], object.versionLast);
+  writer.writeString(offsets[35], object.contentWarning);
 }
 
 Source _sourceDeserialize(
@@ -433,6 +445,7 @@ Source _sourceDeserialize(
     updatedAt: reader.readLongOrNull(offsets[32]),
     version: reader.readStringOrNull(offsets[33]),
     versionLast: reader.readStringOrNull(offsets[34]),
+    contentWarning: reader.readStringOrNull(offsets[35]),
     updateRepo: reader.readObjectOrNull<Repo>(
       offsets[31],
       RepoSchema.deserialize,
@@ -508,11 +521,10 @@ P _sourceDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 25:
       return (reader.readObjectOrNull<Repo>(
-            offset,
-            RepoSchema.deserialize,
-            allOffsets,
-          ))
-          as P;
+        offset,
+        RepoSchema.deserialize,
+        allOffsets,
+      )) as P;
     case 26:
       return (reader.readStringOrNull(offset)) as P;
     case 27:
@@ -538,6 +550,8 @@ P _sourceDeserializeProp<P>(
     case 33:
       return (reader.readStringOrNull(offset)) as P;
     case 34:
+      return (reader.readStringOrNull(offset)) as P;
+    case 35:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');

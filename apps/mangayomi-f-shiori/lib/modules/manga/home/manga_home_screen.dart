@@ -14,6 +14,8 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/settings.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/repositories/manga_repository.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/browse_library_filter.dart';
 import 'package:mangayomi_core/modules/library/providers/library_state_provider.dart';
 import 'package:mangayomi_core/modules/manga/home/providers/state_provider.dart';
 import 'package:mangayomi/modules/manga/home/widget/filter_widget.dart';
@@ -83,6 +85,7 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
   late bool isLocal = source.name == "local" && source.lang == "";
   late List<dynamic> filters = isLocal ? [] : getFilterList(source: source);
   final List<MManga> _mangaList = [];
+  bool _pendingAutoLoad = false;
   late StreamSubscription<List<Manga>> _mangaStreamSub;
   Map<String, Manga> _libraryIndex = {};
   List<TypeMangaSelector> _types(BuildContext context) {
@@ -94,44 +97,78 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
     ];
   }
 
-  Future<MPages?> _loadMore() async {
-    MPages? mangaRes;
-    if (_isLoading) {
-      if (source.isFullData!) {
-        await Future.delayed(const Duration(milliseconds: 500));
-        _fullDataLength = _fullDataLength + 50;
-      } else {
-        if (_selectedIndex == 0 && !_isSearch && _query.isEmpty) {
-          mangaRes = await ref.read(
-            getPopularProvider(source: source, page: _page + 1).future,
-          );
-        } else if (_selectedIndex == 1 && !_isSearch && _query.isEmpty) {
-          mangaRes = await ref.read(
-            getLatestUpdatesProvider(source: source, page: _page + 1).future,
-          );
-        } else if (_selectedIndex == 2 && (_isSearch && _query.isNotEmpty) ||
-            _isFiltering) {
-          mangaRes = await ref.read(
-            searchProvider(
-              source: source,
-              query: _query,
-              page: _page + 1,
-              filterList: filters,
-            ).future,
-          );
-        }
-      }
-      if (mangaRes!.list.isNotEmpty) {
-        if (mounted) {
-          setState(() {
-            _page = _page + 1;
-            _hasNextPage = mangaRes!.hasNextPage;
-          });
-        }
-      }
+  BrowseLibrarySnapshot _librarySnapshot() {
+    if (!ref.read(hideLibraryEntriesInBrowseStateProvider)) {
+      return BrowseLibrarySnapshot.empty;
     }
+    return snapshotBrowseLibrary(source);
+  }
 
-    return mangaRes;
+  void _scheduleAutoLoad({bool force = false}) {
+    if (_pendingAutoLoad || _isLoading || (!_hasNextPage && !force)) return;
+    _pendingAutoLoad = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _pendingAutoLoad = false;
+      if (!mounted || _isLoading || (!_hasNextPage && !force)) return;
+      setState(() => _isLoading = true);
+      _loadMore().then((value) {
+        if (!mounted) return;
+        setState(() {
+          if (value != null) _mangaList.addAll(value.list);
+          _isLoading = false;
+        });
+      });
+    });
+  }
+
+  Future<MPages?> _loadMore() async {
+    if (!_isLoading) return null;
+    if (source.isFullData!) {
+      await Future.delayed(const Duration(milliseconds: 500));
+      _fullDataLength = _fullDataLength + 50;
+      return null;
+    }
+    final librarySnapshot = _librarySnapshot();
+    var nextPage = _page + 1;
+    const maxHiddenPages = 20;
+    for (var attempt = 0; attempt < maxHiddenPages; attempt++) {
+      MPages? mangaRes;
+      if (_selectedIndex == 0 && !_isSearch && _query.isEmpty) {
+        mangaRes = await ref.read(
+          getPopularProvider(source: source, page: nextPage).future,
+        );
+      } else if (_selectedIndex == 1 && !_isSearch && _query.isEmpty) {
+        mangaRes = await ref.read(
+          getLatestUpdatesProvider(source: source, page: nextPage).future,
+        );
+      } else if (_selectedIndex == 2 && (_isSearch && _query.isNotEmpty) ||
+          _isFiltering) {
+        mangaRes = await ref.read(
+          searchProvider(
+            source: source,
+            query: _query,
+            page: nextPage,
+            filterList: filters,
+          ).future,
+        );
+      }
+      if (mangaRes == null) return null;
+      final visible = filterBrowseEntriesByLibrary(
+        mangaRes.list,
+        librarySnapshot,
+      );
+      if (mounted) {
+        setState(() {
+          _page = nextPage;
+          _hasNextPage = mangaRes!.hasNextPage;
+        });
+      }
+      if (visible.isNotEmpty || !mangaRes.hasNextPage) {
+        return MPages(list: visible, hasNextPage: mangaRes.hasNextPage);
+      }
+      nextPage++;
+    }
+    return MPages(list: const [], hasNextPage: _hasNextPage);
   }
 
   @override
@@ -681,7 +718,14 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                         }
                       }
                       if (_mangaList.isEmpty && data!.list.isNotEmpty) {
-                        _mangaList.addAll(data.list);
+                        final visible = filterBrowseEntriesByLibrary(
+                          data.list,
+                          _librarySnapshot(),
+                        );
+                        _mangaList.addAll(visible);
+                        if (visible.isEmpty && data.hasNextPage) {
+                          _scheduleAutoLoad(force: true);
+                        }
                       }
                       Widget buildProgressIndicator() {
                         return !(data!.list.isNotEmpty &&
@@ -722,6 +766,16 @@ class _MangaHomeScreenState extends ConsumerState<MangaHomeScreen> {
                       }
 
                       if (data!.list.isEmpty) {
+                        return ShioriEmptyState(
+                          icon: Symbols.search_off_rounded,
+                          title: l10n.no_result,
+                          compact: true,
+                        );
+                      }
+                      if (_mangaList.isEmpty) {
+                        if (data.hasNextPage || _hasNextPage) {
+                          return const ShioriLoading();
+                        }
                         return ShioriEmptyState(
                           icon: Symbols.search_off_rounded,
                           title: l10n.no_result,

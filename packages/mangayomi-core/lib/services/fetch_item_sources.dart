@@ -1,8 +1,11 @@
 import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi_core/services/extension_update.dart';
 import 'package:mangayomi_core/services/fetch_sources_list.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
 part 'fetch_item_sources.g.dart';
@@ -20,10 +23,25 @@ Future<void> fetchItemSourcesList(
   if (!(ref.watch(checkForExtensionsUpdateStateProvider) || reFresh)) return;
   final repos = ref.read(extensionsRepoStateProvider(itemType));
   final androidProxyServer = ref.watch(androidProxyServerStateProvider);
+  final showNSFW = ref.read(showNSFWStateProvider);
+  final allowedContentWarnings = ref.read(
+    extensionAllowedContentWarningsStateProvider,
+  );
+  final applyToInstalled = ref.read(
+    applyExtensionContentWarningsToInstalledStateProvider,
+  );
+  bool allowedForUpdate(Source source) =>
+      isSourceUpdateAllowedWithContentWarnings(
+        source,
+        showNSFW: showNSFW,
+        allowedContentWarnings: allowedContentWarnings,
+        applyToInstalled: applyToInstalled,
+      );
 
   if (id != null) {
     final existingSource = await sourceRepository.findByIdAsync(id);
     if (existingSource != null && (existingSource.isAdded ?? false)) {
+      if (!allowedForUpdate(existingSource)) return;
       await installExtensionUpdate(
         installed: existingSource,
         repos: repos,
@@ -34,6 +52,7 @@ Future<void> fetchItemSourcesList(
     }
     if (existingSource != null &&
         (existingSource.sourceCodeUrl ?? '').isNotEmpty) {
+      if (!allowedForUpdate(existingSource)) return;
       // Direct install: download the extension binary directly and configure it.
       // Avoids fetching and parsing all remote repository indexes!
       await updateSource(
@@ -51,6 +70,7 @@ Future<void> fetchItemSourcesList(
         itemType: itemType,
       )).where((s) => s.id == id).firstOrNull;
       if (listing == null || (listing.sourceCodeUrl ?? '').isEmpty) continue;
+      if (!allowedForUpdate(listing)) continue;
       await updateSource(listing, androidProxyServer, repo, itemType);
       return;
     }
@@ -69,6 +89,7 @@ Future<void> fetchItemSourcesList(
       readRepos.add(repo.jsonUrl!);
       for (final source in listed) {
         if (source.id == null) continue;
+        if (!allowedForUpdate(source)) continue;
         (offers[source.id!] ??= []).add(ExtensionOffer(repo, source));
       }
     } catch (e, st) {

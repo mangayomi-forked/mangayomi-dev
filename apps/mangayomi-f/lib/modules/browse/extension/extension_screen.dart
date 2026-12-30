@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_qjs/quickjs/ffi.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi/modules/widgets/custom_sliver_grouped_list_view.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/source.dart';
@@ -114,6 +116,12 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
       extensionsRepoStateProvider(widget.itemType),
     );
     final showNSFW = ref.watch(showNSFWStateProvider);
+    final allowedContentWarnings = ref.watch(
+      extensionAllowedContentWarningsStateProvider,
+    );
+    final applyToInstalled = ref.watch(
+      applyExtensionContentWarningsToInstalledStateProvider,
+    );
 
     final l10n = l10nLocalizations(context)!;
     final tvHorizontalInset = tvHorizontalSafeInset(context);
@@ -153,7 +161,12 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
                   false) {
                 continue;
               }
-              if (!showNSFW && (element.isNsfw ?? false)) {
+              if (!isSourceVisibleWithContentWarnings(
+                element,
+                showNSFW: showNSFW,
+                allowedContentWarnings: allowedContentWarnings,
+                applyToInstalled: applyToInstalled,
+              )) {
                 continue;
               }
               if (element.sourceCodeLanguage == SourceCodeLanguage.mihon) {
@@ -184,7 +197,9 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
               // Nothing to list is the one case where a reader cannot tell an
               // empty install from a database this build cannot decode, so the
               // notice has to survive here too.
-              final unreadable = sourceRepository.unreadableFor(widget.itemType);
+              final unreadable = sourceRepository.unreadableFor(
+                widget.itemType,
+              );
               if (unreadable > 0) {
                 return ListView(
                   children: [
@@ -233,10 +248,7 @@ class _ExtensionScreenState extends ConsumerState<ExtensionScreen> {
                   // it something to blur) and only the last one clears it.
                   SliverToBoxAdapter(
                     child: SizedBox(
-                      height: pageBottomInsets(
-                        context,
-                        systemBar: true,
-                      ).bottom,
+                      height: pageBottomInsets(context, systemBar: true).bottom,
                     ),
                   ),
                 ],

@@ -6,6 +6,8 @@ import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/models/source.dart';
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi/modules/browse/sources/widgets/source_list_tile.dart';
 import 'package:mangayomi_core/utils/language.dart';
@@ -19,6 +21,12 @@ class SourcesFilterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = l10nLocalizations(context)!;
     final showNSFW = ref.watch(showNSFWStateProvider);
+    final allowedContentWarnings = ref.watch(
+      extensionAllowedContentWarningsStateProvider,
+    );
+    final applyToInstalled = ref.watch(
+      applyExtensionContentWarningsToInstalledStateProvider,
+    );
     return Scaffold(
       appBar: AppBar(title: Text(l10n.sources)),
       body: Padding(
@@ -29,7 +37,14 @@ class SourcesFilterScreen extends ConsumerWidget {
           builder: (context, snapshot) {
             if (snapshot.hasData && snapshot.data!.isNotEmpty) {
               final entries = snapshot.data!
-                  .where((e) => showNSFW || !(e.isNsfw ?? false))
+                  .where(
+                    (e) => isSourceVisibleWithContentWarnings(
+                      e,
+                      showNSFW: showNSFW,
+                      allowedContentWarnings: allowedContentWarnings,
+                      applyToInstalled: applyToInstalled,
+                    ),
+                  )
                   .toList();
               return CustomScrollView(
                 slivers: [

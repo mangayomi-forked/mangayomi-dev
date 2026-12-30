@@ -12,6 +12,8 @@ import 'package:mangayomi_core/modules/main_view/providers/tv_mode_provider.dart
 import 'package:mangayomi_core/modules/more/settings/browse/providers/browse_state_provider.dart';
 import 'package:mangayomi/modules/browse/widgets/extension_server_warning_banner.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/browse_preferences_providers.dart';
+import 'package:mangayomi_core/utils/content_warnings.dart';
 import 'package:mangayomi_core/providers/reader_state_provider.dart';
 
 class BrowseSScreen extends ConsumerWidget {
@@ -23,6 +25,15 @@ class BrowseSScreen extends ConsumerWidget {
       onlyIncludePinnedSourceStateProvider,
     );
     final showNSFW = ref.watch(showNSFWStateProvider);
+    final hideLibraryEntries = ref.watch(
+      hideLibraryEntriesInBrowseStateProvider,
+    );
+    final allowedContentWarnings = ref.watch(
+      extensionAllowedContentWarningsStateProvider,
+    );
+    final applyToInstalled = ref.watch(
+      applyExtensionContentWarningsToInstalledStateProvider,
+    );
     final checkForExtensionUpdates = ref.watch(
       checkForExtensionsUpdateStateProvider,
     );
@@ -127,6 +138,13 @@ class BrowseSScreen extends ConsumerWidget {
                     .read(onlyIncludePinnedSourceStateProvider.notifier)
                     .set(v),
               ),
+              ShioriSwitchRow(
+                title: l10n.hide_library_entries,
+                value: hideLibraryEntries,
+                onChanged: (v) => ref
+                    .read(hideLibraryEntriesInBrowseStateProvider.notifier)
+                    .set(v),
+              ),
             ],
           ),
           ShioriSettingsGroup(
@@ -138,6 +156,35 @@ class BrowseSScreen extends ConsumerWidget {
                 value: showNSFW,
                 onChanged: (v) =>
                     ref.read(showNSFWStateProvider.notifier).set(v),
+              ),
+              ShioriSettingRow(
+                title: l10n.allowed_content_warnings,
+                subtitle: _contentWarningSummary(
+                  l10n,
+                  effectiveAllowedContentWarnings(
+                    allowedContentWarnings: allowedContentWarnings,
+                    showNSFW: showNSFW,
+                  ),
+                ),
+                trailing: const Icon(Symbols.chevron_forward_rounded),
+                onTap: () => _showAllowedContentWarningsDialog(
+                  context,
+                  ref,
+                  l10n,
+                  showNSFW: showNSFW,
+                  allowedContentWarnings: allowedContentWarnings,
+                ),
+              ),
+              ShioriSwitchRow(
+                title: l10n.apply_content_warnings_to_installed,
+                subtitle: l10n.apply_content_warnings_to_installed_summary,
+                value: applyToInstalled,
+                onChanged: (v) => ref
+                    .read(
+                      applyExtensionContentWarningsToInstalledStateProvider
+                          .notifier,
+                    )
+                    .set(v),
               ),
             ],
           ),
@@ -159,6 +206,74 @@ class BrowseSScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+String _contentWarningLabel(dynamic l10n, String level) {
+  return switch (level) {
+    contentWarningMixed => l10n.content_warning_mixed,
+    contentWarningNsfw => l10n.content_warning_nsfw,
+    _ => l10n.content_warning_safe,
+  };
+}
+
+String _contentWarningSummary(dynamic l10n, List<String> levels) {
+  if (levels.isEmpty) return '';
+  return levels.map((level) => _contentWarningLabel(l10n, level)).join(', ');
+}
+
+void _showAllowedContentWarningsDialog(
+  BuildContext context,
+  WidgetRef ref,
+  dynamic l10n, {
+  required bool showNSFW,
+  required List<String>? allowedContentWarnings,
+}) {
+  final selected = effectiveAllowedContentWarnings(
+    allowedContentWarnings: allowedContentWarnings,
+    showNSFW: showNSFW,
+  ).toSet();
+  showDialog<void>(
+    context: context,
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) => ShioriDialog(
+        title: l10n.allowed_content_warnings,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final level in allContentWarningLevels)
+              CheckboxListTile(
+                value: selected.contains(level),
+                title: Text(_contentWarningLabel(l10n, level)),
+                onChanged: (value) {
+                  setState(() {
+                    if (value == true) {
+                      selected.add(level);
+                    } else {
+                      selected.remove(level);
+                    }
+                  });
+                  final saved = [
+                    for (final item in allContentWarningLevels)
+                      if (selected.contains(item)) item,
+                  ];
+                  ref
+                      .read(
+                        extensionAllowedContentWarningsStateProvider.notifier,
+                      )
+                      .set(saved);
+                },
+              ),
+          ],
+        ),
+        actions: [
+          ShioriButton.quiet(
+            label: l10n.ok,
+            onPressed: () => Navigator.pop(ctx),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 Future<void> _clearAllSources(BuildContext context) async {

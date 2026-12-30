@@ -108,8 +108,7 @@ Future<List<Source>> fetchRepoSources({
                     source.itemType == itemType &&
                     (source.appMinVerReq == null ||
                         source.appMinVerReq!.isEmpty ||
-                        compareVersions(appVersion, source.appMinVerReq!) >
-                            -1),
+                        compareVersions(appVersion, source.appMinVerReq!) > -1),
               )
               .toList();
         }
@@ -376,6 +375,7 @@ Future<void> updateSource(
     ..typeSource = source.typeSource
     ..lang = source.lang
     ..isNsfw = source.isNsfw
+    ..contentWarning = source.contentWarning
     ..name = source.name
     ..version = source.version
     ..versionLast = source.version
@@ -406,6 +406,7 @@ Future<void> _addNewSource(Source source, Repo? repo, ItemType itemType) async {
     ..typeSource = source.typeSource
     ..lang = source.lang
     ..isNsfw = source.isNsfw
+    ..contentWarning = source.contentWarning
     ..name = source.name
     ..version = source.version
     ..versionLast = source.version
