@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shiori/shiori.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
@@ -18,18 +19,18 @@ Future<void> showExtensionServerUpdatePrompt(
   );
 }
 
-class ExtensionServerUpdateDialog extends StatefulWidget {
+class ExtensionServerUpdateDialog extends ConsumerStatefulWidget {
   final ExtensionServerUpdate update;
 
   const ExtensionServerUpdateDialog({required this.update, super.key});
 
   @override
-  State<ExtensionServerUpdateDialog> createState() =>
+  ConsumerState<ExtensionServerUpdateDialog> createState() =>
       _ExtensionServerUpdateDialogState();
 }
 
 class _ExtensionServerUpdateDialogState
-    extends State<ExtensionServerUpdateDialog> {
+    extends ConsumerState<ExtensionServerUpdateDialog> {
   bool _isUpdating = false;
   bool _isDone = false;
   int _total = 0;
@@ -255,6 +256,7 @@ class _ExtensionServerUpdateDialogState
     try {
       await installExtensionServerUpdate(
         release: widget.update.release,
+        ref: ref,
         onProgress: (received, total) {
           if (!mounted) return;
           setState(() {

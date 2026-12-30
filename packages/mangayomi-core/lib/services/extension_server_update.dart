@@ -137,6 +137,7 @@ Future<ExtensionServerUpdateRelease?> fetchLatestAcceptedRelease({
 Future<void> installExtensionServerUpdate({
   required ExtensionServerUpdateRelease release,
   required void Function(int receivedBytes, int totalBytes) onProgress,
+  dynamic ref,
   http.Client? client,
 }) async {
   final settings = settingsRepository.currentOrNull;
@@ -158,14 +159,14 @@ Future<void> installExtensionServerUpdate({
       onProgress: onProgress,
       client: client,
     );
-    await MExtensionServerPlatform().stopServer();
+    await MExtensionServerPlatform(ref).stopServer();
     try {
       await _installBundle(bundleZip, installDir);
     } catch (_) {
-      await MExtensionServerPlatform().startServer();
+      await MExtensionServerPlatform(ref).startServer();
       rethrow;
     }
-    await MExtensionServerPlatform().startServer();
+    await MExtensionServerPlatform(ref).startServer();
   } finally {
     if (await tempDir.exists()) {
       try {
