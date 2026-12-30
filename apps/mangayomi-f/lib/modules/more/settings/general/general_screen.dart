@@ -24,6 +24,11 @@ import 'package:mangayomi/modules/widgets/tv_escapable_slider.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:mangayomi/modules/onboarding/providers/onboarding_state_provider.dart';
 import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
+import 'package:mangayomi_core/models/category.dart';
+import 'package:mangayomi_core/providers/library_update_categories_provider.dart';
+import 'package:mangayomi_core/repositories/category_repository.dart';
+
+enum _CategoryUpdateState { neutral, included, excluded }
 
 class GeneralScreen extends ConsumerStatefulWidget {
   const GeneralScreen({super.key});
@@ -116,6 +121,14 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
               title: Text(l10n.skip_in_library_updates),
               subtitle: Text(
                 _updateRestrictionsLabel(context),
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+            ),
+            ListTile(
+              onTap: () => _showCategoryUpdateDialog(context),
+              title: Text(l10n.categories),
+              subtitle: Text(
+                _categoryUpdateSummary(context),
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),
@@ -736,6 +749,148 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     );
     if (accepted != true) return;
     ref.read(libraryUpdateRestrictionsProvider.notifier).set(value);
+  }
+
+  List<Category> _sortedCategories() {
+    return [...categoryRepository.getAll()]..sort((a, b) {
+      final type = a.forItemType.index.compareTo(b.forItemType.index);
+      if (type != 0) return type;
+      final pos = (a.pos ?? 0).compareTo(b.pos ?? 0);
+      if (pos != 0) return pos;
+      return (a.name ?? '').compareTo(b.name ?? '');
+    });
+  }
+
+  String _categoryUpdateSummary(BuildContext context) {
+    final l10n = l10nLocalizations(context)!;
+    final includedIds = ref.watch(libraryUpdateCategoriesProvider);
+    final categories = _sortedCategories();
+    final includedNames = [
+      for (final category in categories)
+        if (includedIds.contains(category.id)) category.name ?? '',
+    ];
+    final excludedNames = [
+      for (final category in categories)
+        if (category.shouldUpdate == false) category.name ?? '',
+    ];
+    final includeLabel = includedNames.isEmpty
+        ? l10n.all
+        : includedNames.join(', ');
+    final excludeLabel = excludedNames.isEmpty
+        ? l10n.none
+        : excludedNames.join(', ');
+    return '${l10n.include}: $includeLabel\n${l10n.exclude}: $excludeLabel';
+  }
+
+  Future<void> _showCategoryUpdateDialog(BuildContext context) async {
+    final l10n = l10nLocalizations(context)!;
+    final categories = _sortedCategories();
+    final includedIds = ref.read(libraryUpdateCategoriesProvider);
+    final states = <int, _CategoryUpdateState>{
+      for (final category in categories)
+        category.id!: category.shouldUpdate == false
+            ? _CategoryUpdateState.excluded
+            : includedIds.contains(category.id)
+            ? _CategoryUpdateState.included
+            : _CategoryUpdateState.neutral,
+    };
+    final accepted = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: Text(l10n.categories),
+          content: SizedBox(
+            width: dialogContext.width(0.8),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.library_update_categories_details),
+                if (categories.isNotEmpty)
+                  SizedBox(
+                    height: dialogContext.height(0.4),
+                    child: ListView.builder(
+                      shrinkWrap: true,
+                      itemCount: categories.length,
+                      itemBuilder: (context, index) {
+                        final category = categories[index];
+                        final state =
+                            states[category.id!] ??
+                            _CategoryUpdateState.neutral;
+                        final primary = Theme.of(context).colorScheme.primary;
+                        final (icon, label, color) = switch (state) {
+                          _CategoryUpdateState.neutral => (
+                            Icons.check_box_outline_blank,
+                            l10n.not_selected,
+                            null,
+                          ),
+                          _CategoryUpdateState.included => (
+                            Icons.check_box,
+                            l10n.selected,
+                            primary,
+                          ),
+                          _CategoryUpdateState.excluded => (
+                            Icons.disabled_by_default_outlined,
+                            l10n.excluded,
+                            primary,
+                          ),
+                        };
+                        return ListTile(
+                          title: Text(category.name ?? ''),
+                          trailing: Tooltip(
+                            message: label,
+                            child: Icon(
+                              icon,
+                              color: color,
+                              semanticLabel: label,
+                            ),
+                          ),
+                          onTap: () => setDialogState(() {
+                            states[category.id!] = switch (state) {
+                              _CategoryUpdateState.neutral =>
+                                _CategoryUpdateState.included,
+                              _CategoryUpdateState.included =>
+                                _CategoryUpdateState.excluded,
+                              _CategoryUpdateState.excluded =>
+                                _CategoryUpdateState.neutral,
+                            };
+                          }),
+                        );
+                      },
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: Text(l10n.cancel),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: Text(l10n.ok),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted != true) return;
+    final included = <int>[];
+    for (final category in categories) {
+      final state = states[category.id!] ?? _CategoryUpdateState.neutral;
+      final excluded = state == _CategoryUpdateState.excluded;
+      if (state == _CategoryUpdateState.included) {
+        included.add(category.id!);
+      }
+      final wasExcluded = category.shouldUpdate == false;
+      if (wasExcluded != excluded) {
+        category.shouldUpdate = !excluded;
+        await categoryRepository.save(category);
+      }
+    }
+    ref.read(libraryUpdateCategoriesProvider.notifier).set(included);
+    if (mounted) setState(() {});
   }
 
   void _showAutoLibraryUpdateDialog(
