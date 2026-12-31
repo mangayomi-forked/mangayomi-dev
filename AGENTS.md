@@ -148,6 +148,15 @@ accepts newer revisions in the same `x.y.z` line (for example `^1.0.9.4` does
 not accept `1.0.10.0`). The range check itself is shared from
 `packages/mangayomi-core/lib/utils/extension_server_compatibility.dart`.
 
+## Sync API compatibility
+
+The sync wire protocol has its own API line (`syncApiVersion` in
+`packages/mangayomi_sync/lib/src/api_version.dart`), separate from app release
+versions: builds sharing major.minor sync, and a missing version counts as the
+`0.1.0` baseline. The standalone sync server's version `0.y.x` must share major
+and minor with the API line. See `.agents/skills/sync-server-api/SKILL.md` for
+the wire behavior, mismatch messages and bump steps.
+
 ## App-specific facts
 
 - Generated code is committed and hand-edited, because the generators do not
