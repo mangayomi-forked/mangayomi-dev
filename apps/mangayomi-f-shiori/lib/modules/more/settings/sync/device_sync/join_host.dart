@@ -156,7 +156,7 @@ Future<void> joinHost(
         invite.fingerprint,
         addresses: invite.addresses,
       );
-      synching.setSyncOn(true);
+      await synching.setSyncOn(true);
       botToast(l10n.device_sync_paired, second: 3);
       await ref
           .read(syncServerProvider(syncId: 1).notifier)

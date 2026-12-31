@@ -103,14 +103,13 @@ class SyncScreen extends ConsumerWidget {
                       title: Text(l10n.sync_on),
                       onChanged: !connectedHost
                           ? null
-                          : (value) {
-                              ref
-                                  .read(synchingProvider(syncId: 1).notifier)
-                                  .setSyncOn(value);
+                          : (value) async {
+                              final notifier = ref.read(
+                                synchingProvider(syncId: 1).notifier,
+                              );
+                              await notifier.setSyncOn(value);
                               if (!value) {
-                                ref
-                                    .read(synchingProvider(syncId: 1).notifier)
-                                    .setAutoSyncFrequency(0);
+                                await notifier.setAutoSyncFrequency(0);
                               }
                             },
                     ),
@@ -337,11 +336,12 @@ class SyncScreen extends ConsumerWidget {
             width: context.width(0.8),
             child: RadioGroup(
               groupValue: syncPreference.autoSyncFrequency,
-              onChanged: (value) {
-                ref
+              onChanged: (value) async {
+                final navigator = Navigator.of(context);
+                await ref
                     .read(synchingProvider(syncId: 1).notifier)
                     .setAutoSyncFrequency(value!);
-                Navigator.pop(context);
+                navigator.pop();
               },
               child: SuperListView.builder(
                 shrinkWrap: true,

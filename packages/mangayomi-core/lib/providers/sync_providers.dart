@@ -106,13 +106,13 @@ class Synching extends _$Synching {
     ref.invalidateSelf();
   }
 
-  void setSyncOn(bool value) {
-    syncPreferenceRepository.save(state..syncOn = value);
+  Future<void> setSyncOn(bool value) async {
+    await syncPreferenceRepository.save(state..syncOn = value);
     ref.invalidateSelf();
   }
 
-  void setAutoSyncFrequency(int value) {
-    syncPreferenceRepository.save(state..autoSyncFrequency = value);
+  Future<void> setAutoSyncFrequency(int value) async {
+    await syncPreferenceRepository.save(state..autoSyncFrequency = value);
     ref.invalidateSelf();
   }
 

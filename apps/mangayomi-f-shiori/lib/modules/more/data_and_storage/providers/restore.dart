@@ -116,14 +116,14 @@ Future<void> doRestore(
         // rather than leave it running, since the next sync would otherwise
         // pull the server's old data back down and undo the restore.
         final syncNotifier = ref.read(synchingProvider(syncId: 1).notifier);
-        syncNotifier.setSyncOn(false);
-        syncNotifier.setAutoSyncFrequency(0);
+        await syncNotifier.setSyncOn(false);
+        await syncNotifier.setAutoSyncFrequency(0);
         if (l10n != null) botToast(l10n.sync_disabled_after_restore);
       } else if (syncAfterRestore == true && l10n != null) {
         // Sync may have been disabled by a previous restore — re-enable it
         // before pushing, since startSync below is the connection check
         // (its own error handling reports an unreachable host).
-        ref.read(synchingProvider(syncId: 1).notifier).setSyncOn(true);
+        await ref.read(synchingProvider(syncId: 1).notifier).setSyncOn(true);
         // Not awaited: this pushes to the sync server over the network, and
         // shouldn't hold up the restore flow (e.g. a caller's busy dialog)
         // waiting on it. It owns clearing the guard once it settles.

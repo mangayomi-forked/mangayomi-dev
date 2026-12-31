@@ -95,14 +95,13 @@ class SyncScreen extends ConsumerWidget {
                       value: syncPreference.syncOn,
                       onChanged: !connectedHost
                           ? null
-                          : (value) {
-                              ref
-                                  .read(synchingProvider(syncId: 1).notifier)
-                                  .setSyncOn(value);
+                          : (value) async {
+                              final notifier = ref.read(
+                                synchingProvider(syncId: 1).notifier,
+                              );
+                              await notifier.setSyncOn(value);
                               if (!value) {
-                                ref
-                                    .read(synchingProvider(syncId: 1).notifier)
-                                    .setAutoSyncFrequency(0);
+                                await notifier.setAutoSyncFrequency(0);
                               }
                             },
                     ),
@@ -113,9 +112,11 @@ class SyncScreen extends ConsumerWidget {
                       options: frequencyChoices,
                       onChanged: !syncPreference.syncOn
                           ? null
-                          : (v) => ref
-                                .read(synchingProvider(syncId: 1).notifier)
-                                .setAutoSyncFrequency(v),
+                          : (v) async {
+                              await ref
+                                  .read(synchingProvider(syncId: 1).notifier)
+                                  .setAutoSyncFrequency(v);
+                            },
                     ),
                     if (syncPreference.lastSync != null)
                       ShioriSettingRow(

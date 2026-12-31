@@ -167,7 +167,7 @@ class _DeviceSyncScreenState extends ConsumerState<DeviceSyncScreen> {
       if (prefs.server != SyncPreference.thisDeviceHost) {
         await synching.useThisDeviceAsHost();
       }
-      synching.setSyncOn(true);
+      await synching.setSyncOn(true);
       return;
     }
     final confirmed = await showShioriConfirm(
