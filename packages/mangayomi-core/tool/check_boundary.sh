@@ -22,7 +22,7 @@ if [ ! -d "$LIB" ] || [ ! -d "$TEST" ] || [ ! -f "$PUBSPEC" ]; then
 fi
 
 # The only path dependencies this package may hold.
-ALLOWED_PATHS="../../packages/volume_controller ../../rust_builder"
+ALLOWED_PATHS="../mangayomi_sync ../../packages/volume_controller ../../rust_builder"
 
 offenders=$(
   find "$LIB" "$TEST" -type f -name '*.dart' -print | sort |
