@@ -173,6 +173,7 @@ class SyncServer {
       ],
       fingerprint: identity.fingerprint,
       code: code,
+      targetKind: SyncTargetKind.server,
     );
     _inviteExpires = DateTime.now().add(lasting);
     _log.info('Pairing open for ${lasting.inMinutes} min');
@@ -241,6 +242,27 @@ class SyncServer {
       json = jsonDecode(utf8.decode(request.body));
     } on FormatException {
       return _plain(400);
+    }
+    final reply = syncApiHostReply(json, kind: SyncTargetKind.server);
+    if (reply != null) {
+      if (reply.status == 426) {
+        final peer = json is Map && json[syncApiVersionKey] is String
+            ? json[syncApiVersionKey] as String
+            : null;
+        final check = checkSyncApiVersion(peer);
+        _log.info(
+          'Refused a sync from ${request.peerAddress}: device speaks '
+          '${check.peerVersion ?? 'unknown'}, server speaks $syncApiVersion '
+          '(${check.verdict == SyncApiVerdict.targetNeedsUpdate ? 'server is behind' : 'device app is behind'})',
+        );
+      } else {
+        _log.fine('Version probe from ${request.peerAddress}');
+      }
+      return Answer(
+        status: reply.status,
+        body: utf8.encode(jsonEncode(reply.body)),
+        approvePeer: false,
+      );
     }
     try {
       final response = _engine.handle(json);

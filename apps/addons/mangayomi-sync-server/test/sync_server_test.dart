@@ -99,6 +99,48 @@ void main() {
     expect(database.devices().first.lastSyncAt, isNotNull);
   });
 
+  test('a version probe answers with the server line and kind', () async {
+    final phone = await paired('Phone');
+    final (status, body) = await phone.sync({
+      'apiVersion': '9.9.9',
+      'since': -1,
+    });
+    expect(status, 200);
+    final response = jsonDecode(body) as Map<String, dynamic>;
+    expect(response['apiVersion'], isA<String>());
+    expect(response['kind'], 'server');
+    expect(database.devices().single.lastSyncAt, isNull);
+  });
+
+  test(
+    'an incompatible device is refused with 426 and stores nothing',
+    () async {
+      final phone = await paired('Phone');
+      final (status, body) = await phone.sync({
+        'apiVersion': '9.9.9',
+        'since': 0,
+        'categories': [category(1, 'Reading', 10)],
+      });
+      expect(status, 426);
+      final response = jsonDecode(body) as Map<String, dynamic>;
+      expect(response['error'], 'api_version');
+      expect(response['apiVersion'], isA<String>());
+      expect(response['kind'], 'server');
+      expect(database.devices().single.lastSyncAt, isNull);
+      final (_, pulled) = await phone.sync({'since': 0});
+      expect((jsonDecode(pulled)['categories'] as List), isEmpty);
+    },
+  );
+
+  test('a device from before versioning still syncs', () async {
+    final phone = await paired('Phone');
+    final (status, _) = await phone.sync({
+      'since': 0,
+      'categories': [category(1, 'Reading', 10)],
+    });
+    expect(status, 200);
+  });
+
   test('a refused pairing leaves the device out', () async {
     final invite = await server.openPairing();
     final device = await peer();

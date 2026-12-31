@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:mangayomi_sync/mangayomi_sync.dart';
+
 import 'admin_page.dart';
 import 'data_dir.dart';
 import 'database.dart';
@@ -187,6 +189,7 @@ class AdminServer {
     final counts = _database.counts();
     return {
       'version': serverVersion,
+      'apiVersion': syncApiVersion,
       'fingerprint': _server.identity.fingerprint,
       'port': _server.port,
       'rows': counts.rows,
