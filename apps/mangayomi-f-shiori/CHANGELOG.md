@@ -5,6 +5,32 @@ All notable changes to this project are documented here, in the format from
 
 ## Unreleased
 
+## Version 1.0.0
+
+### [2027-01-01]
+
+#### Added
+
+- Sync between your devices, with or without a computer: one device can host sync and the others pair by QR code or link, or you can run the standalone sync server (a download link is on the sync screen). Sync includes auto sync, manual upload and download, and paired device management.
+- Sync checks the app or server version before pairing and syncing and says which side needs an update when they differ.
+- Automatic backups have their own Backups screen to restore, save a copy or delete them, and a setting chooses how many automatic backups to keep.
+- Library updates can include or exclude categories, and can refresh details such as covers, titles and descriptions along with new chapters, with a setting to turn that on or off.
+- Images in manga descriptions are shown, with a setting to turn them off.
+- Reader additions: a vertical chapter navigator, show content in the cutout area, load ahead only on Wi-Fi, and show actions on long tap.
+- A default category can be chosen for new library entries.
+- Browse safeguards: hide entries already in the library, and choose allowed content warnings (Safe, Mixed, 18+) with an option to apply them to installed extensions.
+- Clean up tools in Data and storage: clear cookies, clear WebView data, reindex downloads, and reset a title's reader settings.
+
+#### Changed
+
+- The old account-based sync (email login) is removed; sync now runs between your own devices or through the sync server you run.
+- Extension server updates now prompt on launch when a newer version is available, keep the server address in sync after updating, and restart a stale server on start.
+
+#### Fixed
+
+- Editing an extension and the video player work again with older extensions.
+- The volume control plugin was updated to a fixed version.
+
 ## Version 1.0.0-beta
 
 ### [2026-12-29]
