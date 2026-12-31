@@ -16,6 +16,42 @@ void main() {
     expect(parsed.addresses, invite.addresses);
     expect(parsed.fingerprint, fingerprint);
     expect(parsed.code, invite.code);
+    expect(parsed.apiVersion, syncApiVersion);
+    expect(parsed.targetKind, SyncTargetKind.device);
+  });
+
+  test('a server invite keeps its version and kind', () {
+    final invite = PairingInvite(
+      addresses: ['https://192.168.1.20:53319'],
+      fingerprint: fingerprint,
+      code: 'K7Q2-M9XD-4TPA',
+      apiVersion: '0.2.3',
+      targetKind: SyncTargetKind.server,
+    );
+    final parsed = PairingInvite.parse(invite.toLink())!;
+    expect(parsed.apiVersion, '0.2.3');
+    expect(parsed.targetKind, SyncTargetKind.server);
+  });
+
+  test('a link from before versioning is the baseline, kind unknown', () {
+    final link =
+        'mangayomi-sync://pair?u=https://10.0.0.2:53319'
+        '&f=$fingerprint&c=ABCDEFGH';
+    final parsed = PairingInvite.parse(link)!;
+    expect(parsed.apiVersion, syncApiBaselineVersion);
+    expect(parsed.targetKind, SyncTargetKind.unknown);
+  });
+
+  test('an unknown kind is left out of the link', () {
+    final invite = PairingInvite(
+      addresses: ['https://10.0.0.2:53319'],
+      fingerprint: fingerprint,
+      code: 'ABCDEFGH',
+      targetKind: SyncTargetKind.unknown,
+    );
+    final link = invite.toLink();
+    expect(Uri.parse(link).queryParameters.containsKey('k'), isFalse);
+    expect(PairingInvite.parse(link)!.targetKind, SyncTargetKind.unknown);
   });
 
   test('a lowercase fingerprint is read as the same one', () {

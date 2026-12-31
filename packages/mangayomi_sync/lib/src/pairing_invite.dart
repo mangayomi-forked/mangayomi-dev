@@ -5,11 +5,15 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'api_version.dart';
+
 class PairingInvite {
   const PairingInvite({
     required this.addresses,
     required this.fingerprint,
     required this.code,
+    this.apiVersion = syncApiVersion,
+    this.targetKind = SyncTargetKind.device,
   });
 
   static const scheme = 'mangayomi-sync';
@@ -19,10 +23,26 @@ class PairingInvite {
   final String fingerprint;
   final String code;
 
+  /// The wire version line the host speaks, so an incompatible device can
+  /// say so before trying to pair or sync.
+  final String apiVersion;
+
+  /// What the host is, for telling the user which side to update.
+  final SyncTargetKind targetKind;
+
   String toLink() => Uri(
     scheme: scheme,
     host: 'pair',
-    queryParameters: {'u': addresses, 'f': fingerprint, 'c': code},
+    queryParameters: {
+      'u': addresses,
+      'f': fingerprint,
+      'c': code,
+      'v': apiVersion,
+      if (targetKind == SyncTargetKind.server)
+        'k': 'server'
+      else if (targetKind == SyncTargetKind.device)
+        'k': 'device',
+    },
   ).toString();
 
   /// The invite in [link], or null when it is not one.
@@ -47,6 +67,11 @@ class PairingInvite {
       addresses: addresses,
       fingerprint: fingerprint,
       code: code,
+      // Missing means a host from before versioning: the baseline. A
+      // present value is kept as sent; the check treats an unreadable one
+      // as the baseline too.
+      apiVersion: params['v']?.firstOrNull ?? syncApiBaselineVersion,
+      targetKind: parseSyncTargetKind(params['k']?.firstOrNull),
     );
   }
 
