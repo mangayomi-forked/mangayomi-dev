@@ -14,6 +14,9 @@ One development home for the **2 Mangayomi apps** and the core they share:
 - `packages/mangayomi-core/`: the business half shared by both apps, holding
   models, services, storage, extension evaluation, shared state, utilities,
   translations, and the native bridge.
+- `packages/mangayomi_sync/`: the pure-Dart sync protocol shared by the core,
+  both apps, and the sync server; `packages/mangayomi_sync_host/`: the Rust
+  mutual-TLS host crate shared by both apps and the sync server.
 
 Both apps depend on the core by relative path
 (`../../packages/mangayomi-core`), never by a published version. There are no
@@ -54,8 +57,8 @@ path dependency, one pull request can change `packages/mangayomi-core/` and
 either or both apps together; keep core changes compatible with both apps. Use
 conventional commit messages.
 
-CI runs analyzer and tests for both apps and the core, plus the core boundary
-check. The required `merge-gate` check must pass before merge. See `AGENTS.md`
+CI runs analyzer and tests for both apps and the core, the pure-Dart sync
+package tests, plus the core boundary check. The required `merge-gate` check must pass before merge. See `AGENTS.md`
 for the full checks, CI, and release rules.
 
 ## Releasing

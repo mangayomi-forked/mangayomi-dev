@@ -12,8 +12,9 @@ repository ruleset. All share the `merge-gate` commit status.
 
 A PR's effective diff is compared against `main` (merge-base to PR head):
 
-- `core`: any change under `packages/mangayomi-core/`. Core PRs run core CI
-  and both app CI jobs (forked and shiori).
+- `core`: any change under `packages/mangayomi-core/`, or under the shared
+  root packages `packages/mangayomi_sync/` or `packages/mangayomi_sync_host/`.
+  Core PRs run core CI and both app CI jobs (forked and shiori).
 - `ui`: only app changes. Runs only the touched app job(s).
 - `other`: root/workflow-only changes. Runs no CI.
 

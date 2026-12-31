@@ -18,10 +18,15 @@ the architecture flag.
   `lib/repositories/` storage, `lib/eval/` extensions, `lib/providers/` shared
   state, `lib/utils/` and `lib/l10n/` strings, and the native bridge under
   `lib/ffi/` and `lib/src/rust/`. Flutter, Riverpod, Isar.
+- `packages/mangayomi_sync/`: the pure-Dart sync protocol shared by the core,
+  both apps and the sync server. `packages/mangayomi_sync_host/`: the Rust
+  mutual-TLS sync host crate shared by both app Rust crates and the sync
+  server's native library.
 - Both app `pubspec.yaml` files consume the core by relative path:
   `../../packages/mangayomi-core`. The app depends on it by path, never by a
   published version. The core never imports the app; the app imports core by
-  package URI only and never reaches into core by filesystem path.
+  package URI only and never reaches into core by filesystem path. The shared
+  root packages are consumed by relative path the same way.
 - There are no submodules; do not add one.
 - `.github/` at the repository root owns all workflows and templates. Do not
   add app-local `.github/` directories or workflow files.
@@ -41,6 +46,9 @@ flutter analyze
 flutter test
 ```
 
+For the pure-Dart sync package (`packages/mangayomi_sync/`): `dart pub get`
+and `dart test`.
+
 From the repository root, also run the core boundary check:
 
 ```bash
@@ -55,7 +63,9 @@ release build locally.
 ## CI
 
 Root workflows in `.github/workflows/` run analyzer and tests for both apps and
-the core, plus the core boundary check.
+the core, the pure-Dart sync package tests, plus the core boundary check. They
+trigger on `packages/mangayomi_sync/**` and `packages/mangayomi_sync_host/**`
+as well as the core and app paths.
 
 Pull request automation validates PRs and the required `merge-gate` check
 aggregates the required jobs; `merge-gate` must be green before merge.
@@ -109,11 +119,15 @@ not accept `1.0.10.0`). The range check itself is shared from
   takes the next id in declaration order, existing ids never move.
 - Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
   `hook/build.dart` compiles the image decoder from `lib/native/image_decoder/`.
-  `apps/mangayomi-f/packages/volume_controller` is vendored.
+  `apps/mangayomi-f/packages/volume_controller` is vendored. Both app Rust
+  crates depend on the shared root crate `packages/mangayomi_sync_host/` and
+  expose the `rust/src/api/sync_host.rs` wrapper; the generated Dart bindings
+  live in `packages/mangayomi-core/lib/src/rust/`.
 - Shiori extras: `packages/shiori/` is the design system,
-  `packages/mangayomi_sync/` the shared sync format,
-  `packages/remote_webview_interceptor/` the sentinel web view, and `server/`
-  the sync server.
+  `packages/remote_webview_interceptor/` the sentinel web view, and
+  `apps/mangayomi-f-shiori/server/` the sync server. The sync engine lives at
+  root `packages/mangayomi_sync/` and the host crate at
+  `packages/mangayomi_sync_host/`.
 - Platform folders (`android/`, `ios/`, `linux/`, `macos/`, `windows/`) stay
   with each app.
 

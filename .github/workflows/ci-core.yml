@@ -22,6 +22,8 @@ on:
     branches: [main]
     paths:
       - 'packages/mangayomi-core/**'
+      - 'packages/mangayomi_sync/**'
+      - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-core.yml'
 
 permissions:
@@ -181,6 +183,16 @@ jobs:
           if [ "$boundary_rc" -ne 0 ]; then
             sed '/^[[:space:]]*$/d' "$work/boundary.log" > "$work/boundary.detail"
             record_failure "boundary" "$work/boundary.detail"
+          fi
+
+          echo "::group::dart test (packages/mangayomi_sync)"
+          (cd packages/mangayomi_sync && dart pub get && dart test --reporter expanded) 2>&1 | tee "$work/sync-test.log"
+          sync_test_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$sync_test_rc" -ne 0 ]; then
+            extract_tail "$work/sync-test.log" 10 > "$work/sync-test.detail"
+            record_failure "sync test" "$work/sync-test.detail"
           fi
 
           echo "::group::flutter test ($project_dir)"

@@ -80,7 +80,9 @@ jobs:
           extra_files=()
 
           for f in "${changed[@]}"; do
-            if [[ "$f" == packages/mangayomi-core/* ]]; then
+            if [[ "$f" == packages/mangayomi-core/* ]] ||
+               [[ "$f" == packages/mangayomi_sync/* ]] ||
+               [[ "$f" == packages/mangayomi_sync_host/* ]]; then
               core=true
             fi
             if [[ "$f" == apps/mangayomi-f/* ]]; then

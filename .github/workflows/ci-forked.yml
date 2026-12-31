@@ -23,6 +23,8 @@ on:
     paths:
       - 'apps/mangayomi-f/**'
       - 'packages/mangayomi-core/**'
+      - 'packages/mangayomi_sync/**'
+      - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-forked.yml'
 
 permissions:

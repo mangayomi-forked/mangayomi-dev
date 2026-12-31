@@ -8,19 +8,19 @@ server, see [server/README.md](../server/README.md).
 
 ```
  device A ──┐                         ┌── a device that hosts (the app)
-            │  mutual TLS, HTTP/1.1   │      lib/services/sync_host/
+            │  mutual TLS, HTTP/1.1   │      packages/mangayomi-core/lib/services/sync_host/
  device B ──┼────────────────────────►┤
             │  POST /pair             │── or the sync server
- device C ──┘  POST /api/sync/v1      └──    server/
+ device C ──┘  POST /api/sync/v1      └──    apps/mangayomi-f-shiori/server/
 ```
 
 | Part | Where | What it does |
 | --- | --- | --- |
 | `mangayomi_sync` | `packages/mangayomi_sync/` | Pure Dart, shared by the app and the server: `SyncEngine` (what a host does with a sync request), request validation, `PairingInvite`, `PairedDevice`, the `SyncStore` interface and an in-memory store for tests. |
-| `mangayomi_sync_host` | `rust/sync_host/` | The transport, in Rust: identities (ECDSA P-256 self-signed certificates), the mutual-TLS server and client (rustls, TLS 1.3 only), the pairing window, connection limits. It decides who may send a request. What a request means is left to a handler on the Dart side. |
-| The app as host | `lib/services/sync_host/` | `SyncHostService` runs the Rust host inside the app and answers requests with `SyncEngine` over an Isar store (`IsarSyncStore`, `HostRow`). `SyncSecrets` keeps the identity and pinned fingerprints in the OS secure storage. |
-| The app as device | `lib/services/sync/`, `lib/services/sync_server.dart` | Collects local changes, sends them, applies the response. `SyncTransport` picks how the request travels: to another host over mutual TLS (`PeerSyncTransport`), to this device's own host directly, or over plain HTTP to the older account-based server. |
-| The sync server | `server/` | A command-line program: the same Rust host (built from `server/native`, loaded through FFI) and the same `SyncEngine`, over SQLite. Adds the CLI, the admin API and page on 127.0.0.1, and service files. |
+| `mangayomi_sync_host` | `packages/mangayomi_sync_host/` | The transport, in Rust: identities (ECDSA P-256 self-signed certificates), the mutual-TLS server and client (rustls, TLS 1.3 only), the pairing window, connection limits. It decides who may send a request. What a request means is left to a handler on the Dart side. |
+| The app as host | `packages/mangayomi-core/lib/services/sync_host/` | `SyncHostService` runs the Rust host inside the app and answers requests with `SyncEngine` over an Isar store (`IsarSyncStore`, `HostRow`). `SyncSecrets` keeps the identity and pinned fingerprints in the OS secure storage. The app-facing Rust wrapper lives in each app's `rust/src/api/sync_host.rs`; the generated bindings live in `packages/mangayomi-core/lib/src/rust/`. |
+| The app as device | `packages/mangayomi-core/lib/services/sync/`, `packages/mangayomi-core/lib/services/sync_server.dart` | Collects local changes, sends them, applies the response. `SyncTransport` picks how the request travels: to another host over mutual TLS (`PeerSyncTransport`), to this device's own host directly, or over plain HTTP to the older account-based server. |
+| The sync server | `apps/mangayomi-f-shiori/server/` | A command-line program: the same Rust host (built from `apps/mangayomi-f-shiori/server/native`, loaded through FFI) and the same `SyncEngine`, over SQLite. Adds the CLI, the admin API and page on 127.0.0.1, and service files. |
 
 Because the host and the server run the same engine behind the same
 transport, a device does not know or care which one it syncs with.
@@ -276,17 +276,18 @@ database otherwise. `devices` reads the database.
 cd packages/mangayomi_sync && dart test
 
 # The Rust host
-cd rust && cargo test -p mangayomi_sync_host
+cd packages/mangayomi_sync_host && cargo test
 
 # The server (build its native library first)
-cd server/native && cargo build
-cd server && dart test
+cd apps/mangayomi-f-shiori/server/native && cargo build
+cd apps/mangayomi-f-shiori/server && dart test
 ```
 
-The `Sync server` workflow (`.github/workflows/sync_server.yml`) runs these
-on every change to `server/`, `packages/mangayomi_sync/` or
-`rust/sync_host/`, and packs the server for Linux x64 and arm64, macOS arm64
-and Windows x64. A `sync-server-v*` tag publishes the archives as a release.
+Root CI (`.github/workflows/ci-core.yml`) runs the `mangayomi_sync` tests as
+part of the core checks, and the core and app CI workflows trigger on changes
+to `packages/mangayomi_sync/` and `packages/mangayomi_sync_host/`. The server
+tests need its native library built first and are run locally; the server
+lives at `apps/mangayomi-f-shiori/server/`.
 
 A change to the protocol has to land in `mangayomi_sync`, where both the app
 and the server pick it up. Devices and hosts on different versions stay
