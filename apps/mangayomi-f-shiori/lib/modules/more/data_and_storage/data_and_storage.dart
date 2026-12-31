@@ -4,6 +4,7 @@ import 'package:archive/archive.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shiori/shiori.dart';
+import 'package:mangayomi/modules/more/data_and_storage/widgets/data_maintenance_rows.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/library_cleanup_rows.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -190,7 +191,7 @@ class DataAndStorage extends ConsumerWidget {
           ),
           ShioriSettingsGroup(
             title: l10n.group_cleanup,
-            children: const [LibraryCleanupRows()],
+            children: const [LibraryCleanupRows(), DataMaintenanceRows()],
           ),
           ShioriSettingsGroup(
             title: l10n.storage,

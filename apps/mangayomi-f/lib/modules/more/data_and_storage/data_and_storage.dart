@@ -10,6 +10,7 @@ import 'package:mangayomi/modules/more/data_and_storage/providers/backup_compres
 import 'package:mangayomi/modules/more/data_and_storage/providers/backup_encryption.dart';
 import 'package:mangayomi/modules/more/data_and_storage/providers/storage_usage.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/backup_encryption_password_dialog.dart';
+import 'package:mangayomi/modules/more/data_and_storage/widgets/data_maintenance_tiles.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/rollback_last_change_tile.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/source_management_tiles.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/unified_restore.dart';
@@ -202,6 +203,18 @@ class DataAndStorage extends ConsumerWidget {
             const MissingSourceCheckTile(),
             const DeleteSourceTile(),
             const MergeDuplicateMangaTile(),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 20),
+              child: Row(
+                children: [
+                  Text(
+                    l10n.group_cleanup,
+                    style: TextStyle(fontSize: 13, color: context.primaryColor),
+                  ),
+                ],
+              ),
+            ),
+            const DataMaintenanceTiles(),
             ListTile(
               onTap: () {
                 showDialog(
