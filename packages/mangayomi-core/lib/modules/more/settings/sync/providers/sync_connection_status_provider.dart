@@ -1,9 +1,8 @@
-import 'dart:convert';
-
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/services/http/m_client.dart';
-import 'package:mangayomi_core/services/secure_storage.dart';
+import 'package:mangayomi_core/services/sync/sync_transport.dart';
+import 'package:mangayomi_core/services/sync_host/sync_secrets.dart';
 import 'package:mangayomi_core/src/rust/api/sync_host.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -69,62 +68,27 @@ class SyncConnectionState extends _$SyncConnectionState {
     SyncConnectionStatus result;
     try {
       if (addresses.isEmpty) throw StateError('No host address');
-      final identity = await _peerIdentity();
-      final body = utf8.encode(jsonEncode({'since': _maxSafeInteger}));
-      SyncPeerResponse? response;
-      Object? failure;
-      StackTrace? failureStack;
-      for (final address in addresses) {
-        try {
-          response = await SyncPeerClient(
-            identity: identity,
-            baseUrl: address,
-            hostFingerprint: fingerprint,
-            timeoutSeconds: 6,
-          ).sendSync(body: body);
-          break;
-        } catch (error, stack) {
-          failure = error;
-          failureStack = stack;
-        }
-      }
-      if (response == null) Error.throwWithStackTrace(failure!, failureStack!);
-      result = response.status == 200
-          ? SyncConnectionStatus.connected
-          : SyncConnectionStatus.unauthorized;
+      final identity = await SyncSecrets().identity();
+      await PeerSyncTransport.trying(
+        addresses,
+        (address) => SyncPeerClient(
+          identity: identity,
+          baseUrl: address,
+          hostFingerprint: fingerprint,
+          timeoutSeconds: 6,
+        ),
+      ).postSync({'since': _maxSafeInteger});
+      result = SyncConnectionStatus.connected;
+    } on SyncRefused catch (refused) {
+      result = refused.status == 401 || refused.status == 403
+          ? SyncConnectionStatus.unauthorized
+          : SyncConnectionStatus.unreachable;
     } catch (_) {
+      // Unreachable is the answer here, shown as such: not an error.
       result = SyncConnectionStatus.unreachable;
     }
     if (ref.mounted) state = result;
   }
-
-  /// This device's identity, made the first time it is needed. Same
-  /// secure-storage entry as the host service reads.
-  Future<SyncIdentity> _peerIdentity() async {
-    final stored = await secureStorage.read(key: _identityKey);
-    if (stored != null) {
-      final json = jsonDecode(stored) as Map<String, dynamic>;
-      final certificatePem = json['certificatePem'] as String;
-      return SyncIdentity(
-        privateKeyPem: json['privateKeyPem'] as String,
-        certificatePem: certificatePem,
-        fingerprint: syncFingerprintOfCertificate(
-          certificatePem: certificatePem,
-        ),
-      );
-    }
-    final identity = await syncGenerateIdentity();
-    await secureStorage.write(
-      key: _identityKey,
-      value: jsonEncode({
-        'privateKeyPem': identity.privateKeyPem,
-        'certificatePem': identity.certificatePem,
-      }),
-    );
-    return identity;
-  }
-
-  static const _identityKey = 'sync_identity';
 
   static const _maxSafeInteger = 9007199254740991;
 

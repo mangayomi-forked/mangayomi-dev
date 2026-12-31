@@ -22,8 +22,8 @@ import 'package:mangayomi_core/repositories/manga_repository.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
 import 'package:mangayomi_core/repositories/track_repository.dart';
 import 'package:mangayomi_core/repositories/update_repository.dart';
-import 'package:mangayomi_core/services/sync/sync_row_fit.dart';
 import 'package:mangayomi_core/services/sync/sync_wire_types.dart';
+import 'package:mangayomi_sync/mangayomi_sync.dart';
 
 // Local reader-only settings that make no sense on another device (paths,
 // device-specific proxy/JRE locations). Stripped before upload, and

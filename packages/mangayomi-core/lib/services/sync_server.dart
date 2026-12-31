@@ -12,6 +12,7 @@ import 'package:crypto/crypto.dart';
 import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/l10n/generated/app_localizations.dart';
 import 'package:mangayomi_core/models/manga.dart';
+import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/blend_level_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/flex_scheme_color_state_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/appearance/providers/floating_navigation_bar_state_provider.dart';
@@ -31,6 +32,9 @@ import 'package:mangayomi_core/services/sync/sync_api_client.dart';
 import 'package:mangayomi_core/services/sync/sync_change_collector.dart';
 import 'package:mangayomi_core/services/sync/sync_entity_applier.dart';
 import 'package:mangayomi_core/services/sync/sync_transport.dart';
+import 'package:mangayomi_core/services/sync_host/sync_host_providers.dart';
+import 'package:mangayomi_core/services/sync_host/sync_secrets.dart';
+import 'package:mangayomi_core/src/rust/api/sync_host.dart';
 import 'package:mangayomi_core/utils/client_id.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
@@ -412,6 +416,29 @@ class SyncServer extends _$SyncServer {
   List<UnsentSyncRow> _unsent = const [];
 
   Future<SyncTransport> _openTransport() async {
+    final prefs = ref.read(synchingProvider(syncId: syncId));
+    if (prefs.server == SyncPreference.thisDeviceHost) {
+      return LocalSyncTransport(await ref.read(syncHostEngineProvider.future));
+    }
+    final hostFingerprint = prefs.hostFingerprint;
+    if (hostFingerprint != null && prefs.peerAddresses.isNotEmpty) {
+      final identity = await SyncSecrets().identity();
+      return PeerSyncTransport.trying(
+        prefs.peerAddresses,
+        (address) => SyncPeerClient(
+          identity: identity,
+          baseUrl: address,
+          hostFingerprint: hostFingerprint,
+          timeoutSeconds: 120,
+        ),
+        onReached: (address) {
+          if (!ref.mounted) return;
+          ref
+              .read(synchingProvider(syncId: syncId).notifier)
+              .rememberHostAddress(address);
+        },
+      );
+    }
     return HttpSyncTransport(_apiClient, _getServer(), _getAccessToken());
   }
 
@@ -461,8 +488,7 @@ Future<void> autoSyncIfDue(dynamic ref, {int syncId = 1}) async {
 
   final syncPrefs = ref.read(synchingProvider(syncId: syncId));
   if (!syncPrefs.syncOn) return;
-  final authToken = syncPrefs.authToken;
-  if (authToken == null || authToken.isEmpty) return;
+  if (!syncPrefs.isConnected) return;
 
   final autoSyncFrequency = syncPrefs.autoSyncFrequency;
   if (autoSyncFrequency <= 0) return;
