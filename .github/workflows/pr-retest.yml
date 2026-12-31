@@ -642,14 +642,35 @@ jobs:
               else
                 message="This change that includes ${core_subject} passes on ${TESTED_HEAD}, allow to merge on ${TESTED_MAIN}"
               fi
-            elif $core_failed; then
-              message="This change that includes ${core_subject} is failing on ${core_detail}"
-            elif $addon_failed; then
-              message="This change that includes ${core_subject} is failing on ${addon_detail}"
-            elif $forked_failed && $shiori_failed; then
-              message="This change that includes ${core_subject} will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
             else
-              message="This change that includes ${core_subject} is failing on unknown failure"
+              if ! $core_failed && ! $addon_failed && $forked_failed && $shiori_failed; then
+                message="This change that includes ${core_subject} will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
+              else
+                core_fail_details=()
+                if $core_failed; then
+                  core_fail_details+=("$core_detail")
+                fi
+                if $addon_failed; then
+                  core_fail_details+=("$addon_detail")
+                fi
+                if $forked_failed; then
+                  core_fail_details+=("$(failure_detail mangayomi-f "artifacts/forked/ci-summary-forked.txt")")
+                fi
+                if $shiori_failed; then
+                  core_fail_details+=("$(failure_detail mangayomi-f-shiori "artifacts/shiori/ci-summary-shiori.txt")")
+                fi
+                details=""
+                for d in "${core_fail_details[@]}"; do
+                  if [ -n "$details" ]; then
+                    details="${details}; "
+                  fi
+                  details="${details}${d}"
+                done
+                if [ -z "$details" ]; then
+                  details="unknown failure"
+                fi
+                message="This change that includes ${core_subject} is failing on ${details}"
+              fi
             fi
           elif [ "$PR_CLASS" = "ui" ]; then
             if $main_advanced; then

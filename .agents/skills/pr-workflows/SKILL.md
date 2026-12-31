@@ -53,7 +53,10 @@ server failure detail on failure.
 - Gate passes only when the PR is up to date with `main` and checks pass. For
   `other`, it passes when up to date with `main`.
 - A core PR may pass with one app failing (the other app passing) but not with
-  both failing, core failing, or the sync server check failing.
+  both failing, core failing, or the sync server check failing. On failure the
+  comment names every failed component (core, sync server, and each app) joined
+  with `; `, except when the only failures are both apps, which keeps the
+  "will likely not work with either" sentence.
 - A `ui` PR must pass every touched app job and, when an addon is also touched,
   the sync server check.
 - An `addon` PR cannot merge without the sync server check passing.
