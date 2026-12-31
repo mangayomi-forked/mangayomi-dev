@@ -52,16 +52,19 @@ Subject (`component_subject`) is built from all touched parts in this order:
 - one other part: `<part> change`, e.g. `shared sync packages change`
 - several parts: `changes to a, b and c`
 
-Message branch order (first match wins):
+Message branch order (first matching condition wins). "result" is `pass` only
+when the core check passed, the sync server check passed, and not both app
+checks failed; a failed sync server check always makes `result` = `fail`, so it
+never reaches the pass rows.
 
-| Case | Message | Gate |
+| Branch condition | Message | Gate |
 | --- | --- | --- |
 | main advanced | `This change that includes <subject> is failing on main advanced during test; retest required` | failure `main advanced during test; retest required` |
-| pass, one app failed | `This change that includes <subject> passes on <pass app>, fails on <fail app>. This is allowed, as we do not expect people to maintain all UI. After PR is merged, a Github Issue will be created so other UI will be aware of requirement to change.` | success (keep-up issue on merge) |
-| pass, both apps passed | `This change that includes <subject> passes on <head>, allow to merge on <main>` | success `PR checks passed on main <12-char sha>` |
-| core check failed | `This change that includes <subject> is failing on <core detail>` | failure `PR checks failed; see bot comment` |
-| sync server check failed | `This change that includes <subject> is failing on <sync server detail>` | failure |
-| both apps failed | `This change that includes <subject> will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci` | failure |
+| result pass, exactly one app failed (core and sync server passed) | `This change that includes <subject> passes on <pass app>, fails on <fail app>. This is allowed, as we do not expect people to maintain all UI. After PR is merged, a Github Issue will be created so other UI will be aware of requirement to change.` | success (keep-up issue on merge) |
+| result pass, both apps passed (core and sync server passed) | `This change that includes <subject> passes on <head>, allow to merge on <main>` | success `PR checks passed on main <12-char sha>` |
+| result fail, core check failed | `This change that includes <subject> is failing on <core detail>` | failure `PR checks failed; see bot comment` |
+| result fail, core passed, sync server check failed (regardless of app results) | `This change that includes <subject> is failing on <sync server detail>` | failure |
+| result fail, core and sync server passed, both apps failed | `This change that includes <subject> will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci` | failure |
 | otherwise | `This change that includes <subject> is failing on unknown failure` | failure |
 
 Pass requires: core check passed, sync server check passed, and not both app
