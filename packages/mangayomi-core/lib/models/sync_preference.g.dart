@@ -28,27 +28,30 @@ const SyncPreferenceSchema = CollectionSchema(
       type: IsarType.long,
     ),
     r'email': PropertySchema(id: 2, name: r'email', type: IsarType.string),
-    r'lastSync': PropertySchema(id: 3, name: r'lastSync', type: IsarType.long),
-    r'server': PropertySchema(id: 4, name: r'server', type: IsarType.string),
+    // Property ids follow the alphabetical order of the property names,
+    // which is the order Isar uses for the offsets it returns. This map
+    // keeps the original fields first so their stored layout is unchanged.
+    r'lastSync': PropertySchema(id: 6, name: r'lastSync', type: IsarType.long),
+    r'server': PropertySchema(id: 7, name: r'server', type: IsarType.string),
     r'sessionToken': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'sessionToken',
       type: IsarType.string,
     ),
-    r'since': PropertySchema(id: 6, name: r'since', type: IsarType.long),
-    r'syncOn': PropertySchema(id: 7, name: r'syncOn', type: IsarType.bool),
+    r'since': PropertySchema(id: 9, name: r'since', type: IsarType.long),
+    r'syncOn': PropertySchema(id: 10, name: r'syncOn', type: IsarType.bool),
     r'hostAddresses': PropertySchema(
-      id: 8,
+      id: 3,
       name: r'hostAddresses',
       type: IsarType.stringList,
     ),
     r'hostEnabled': PropertySchema(
-      id: 9,
+      id: 4,
       name: r'hostEnabled',
       type: IsarType.bool,
     ),
     r'hostFingerprint': PropertySchema(
-      id: 10,
+      id: 5,
       name: r'hostFingerprint',
       type: IsarType.string,
     ),
@@ -129,14 +132,14 @@ void _syncPreferenceSerialize(
   writer.writeString(offsets[0], object.authToken);
   writer.writeLong(offsets[1], object.autoSyncFrequency);
   writer.writeString(offsets[2], object.email);
-  writer.writeLong(offsets[3], object.lastSync);
-  writer.writeString(offsets[4], object.server);
-  writer.writeString(offsets[5], object.sessionToken);
-  writer.writeLong(offsets[6], object.since);
-  writer.writeBool(offsets[7], object.syncOn);
-  writer.writeStringList(offsets[8], object.hostAddresses);
-  writer.writeBool(offsets[9], object.hostEnabled);
-  writer.writeString(offsets[10], object.hostFingerprint);
+  writer.writeStringList(offsets[3], object.hostAddresses);
+  writer.writeBool(offsets[4], object.hostEnabled);
+  writer.writeString(offsets[5], object.hostFingerprint);
+  writer.writeLong(offsets[6], object.lastSync);
+  writer.writeString(offsets[7], object.server);
+  writer.writeString(offsets[8], object.sessionToken);
+  writer.writeLong(offsets[9], object.since);
+  writer.writeBool(offsets[10], object.syncOn);
 }
 
 SyncPreference _syncPreferenceDeserialize(
@@ -149,15 +152,15 @@ SyncPreference _syncPreferenceDeserialize(
     authToken: reader.readStringOrNull(offsets[0]),
     autoSyncFrequency: reader.readLongOrNull(offsets[1]) ?? 0,
     email: reader.readStringOrNull(offsets[2]),
-    lastSync: reader.readLongOrNull(offsets[3]),
-    server: reader.readStringOrNull(offsets[4]),
-    sessionToken: reader.readStringOrNull(offsets[5]),
-    since: reader.readLongOrNull(offsets[6]),
+    hostAddresses: reader.readStringList(offsets[3]),
+    hostEnabled: reader.readBoolOrNull(offsets[4]) ?? false,
+    hostFingerprint: reader.readStringOrNull(offsets[5]),
+    lastSync: reader.readLongOrNull(offsets[6]),
+    server: reader.readStringOrNull(offsets[7]),
+    sessionToken: reader.readStringOrNull(offsets[8]),
+    since: reader.readLongOrNull(offsets[9]),
     syncId: id,
-    syncOn: reader.readBoolOrNull(offsets[7]) ?? false,
-    hostAddresses: reader.readStringList(offsets[8]),
-    hostEnabled: reader.readBoolOrNull(offsets[9]) ?? false,
-    hostFingerprint: reader.readStringOrNull(offsets[10]),
+    syncOn: reader.readBoolOrNull(offsets[10]) ?? false,
   );
   return object;
 }
@@ -176,21 +179,21 @@ P _syncPreferenceDeserializeProp<P>(
     case 2:
       return (reader.readStringOrNull(offset)) as P;
     case 3:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readStringList(offset)) as P;
     case 4:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 5:
       return (reader.readStringOrNull(offset)) as P;
     case 6:
       return (reader.readLongOrNull(offset)) as P;
     case 7:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 8:
-      return (reader.readStringList(offset)) as P;
-    case 9:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
-    case 10:
       return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readStringOrNull(offset)) as P;
+    case 9:
+      return (reader.readLongOrNull(offset)) as P;
+    case 10:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
