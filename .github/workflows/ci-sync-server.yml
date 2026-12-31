@@ -1,0 +1,317 @@
+name: Sync Server CI
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Git ref to check out
+        required: false
+        type: string
+        default: ''
+      base_ref:
+        description: Base ref to check out before merging (optional)
+        required: false
+        type: string
+        default: ''
+      merge_ref:
+        description: Ref to merge into the checked out base (optional)
+        required: false
+        type: string
+        default: ''
+  push:
+    branches: [main]
+    paths:
+      - 'apps/addons/mangayomi-sync-server/**'
+      - 'packages/mangayomi_sync/**'
+      - 'packages/mangayomi_sync_host/**'
+      - '.github/workflows/ci-sync-server.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: sync server check
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.base_ref || inputs.ref || github.sha }}
+          fetch-depth: ${{ inputs.merge_ref != '' && '0' || '1' }}
+          persist-credentials: false
+
+      - name: Merge PR head onto base
+        if: ${{ inputs.merge_ref }}
+        shell: bash
+        env:
+          MERGE_REF: ${{ inputs.merge_ref }}
+        run: |
+          set -euo pipefail
+          summary_file="ci-summary-sync-server.txt"
+          if ! git fetch --no-tags origin "$MERGE_REF" > merge-fetch.log 2>&1; then
+            {
+              echo "FAIL"
+              echo "Failed stages: merge"
+              echo
+              echo "## merge"
+              echo "git fetch $MERGE_REF failed"
+              tail -n 10 merge-fetch.log
+            } > "$summary_file"
+            exit 1
+          fi
+          if ! git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" merge --no-ff --no-edit FETCH_HEAD > merge.log 2>&1; then
+            {
+              echo "FAIL"
+              echo "Failed stages: merge"
+              echo
+              echo "## merge"
+              tail -n 10 merge.log
+            } > "$summary_file"
+            exit 1
+          fi
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Run checks
+        shell: bash
+        run: |
+          set +e
+          set -o pipefail
+
+          addon_dir="apps/addons/mangayomi-sync-server"
+          summary_file="ci-summary-sync-server.txt"
+          work="$(mktemp -d)"
+          blocks="$work/blocks"
+          : > "$blocks"
+          failed_stages=()
+          summary_written=0
+
+          extract_tail() {
+            tail -n "$2" "$1" | sed '/^[[:space:]]*$/d'
+          }
+
+          finalize_summary() {
+            if [ "$summary_written" -eq 1 ]; then
+              summary_written=1
+              return 0
+            fi
+            if [ "${#failed_stages[@]}" -eq 0 ]; then
+              printf 'PASS\n' > "$summary_file"
+            else
+              local joined="" stage
+              for stage in "${failed_stages[@]}"; do
+                if [ -n "$joined" ]; then
+                  joined="$joined, "
+                fi
+                joined="$joined$stage"
+              done
+              {
+                echo "FAIL"
+                echo "Failed stages: $joined"
+                echo
+                cat "$blocks"
+              } > "$summary_file"
+            fi
+            summary_written=1
+          }
+
+          trap 'finalize_summary || true' EXIT
+
+          record_failure() {
+            local stage="$1"
+            local detail_file="$2"
+            local max_lines=10
+            local line_count
+            failed_stages+=("$stage")
+            line_count="$(awk 'END { print NR }' "$detail_file")"
+            {
+              echo "## $stage"
+              if [ "$line_count" -eq 0 ]; then
+                echo "(no output captured)"
+              else
+                head -n "$max_lines" "$detail_file"
+                if [ "$line_count" -gt "$max_lines" ]; then
+                  echo "(truncated)"
+                fi
+              fi
+              echo
+            } >> "$blocks"
+          }
+
+          run_check() {
+            local stage="$1"
+            local name="$2"
+            local dir="$3"
+            local kind="$4"
+            shift 4
+            local log="$work/$name.log"
+            local rc
+            echo "::group::$stage ($dir)"
+            (cd "$dir" && "$@") 2>&1 | tee "$log"
+            rc=${PIPESTATUS[0]}
+            echo "::endgroup::"
+            if [ "$rc" -ne 0 ]; then
+              if [ "$kind" = "analyze" ]; then
+                grep -iE '(^|[^A-Za-z])error([^A-Za-z]|$)' "$log" > "$work/$name.detail" || true
+                if [ ! -s "$work/$name.detail" ]; then
+                  extract_tail "$log" 10 > "$work/$name.detail"
+                fi
+              else
+                extract_tail "$log" 10 > "$work/$name.detail"
+              fi
+              record_failure "$stage" "$work/$name.detail"
+            fi
+            return "$rc"
+          }
+
+          if ! run_check "sync pub get" sync-pub-get packages/mangayomi_sync tail dart pub get; then
+            finalize_summary
+            cat "$summary_file"
+            exit 1
+          fi
+
+          run_check "sync analyze" sync-analyze packages/mangayomi_sync analyze dart analyze
+          run_check "sync test" sync-test packages/mangayomi_sync tail dart test --reporter expanded
+
+          run_check "sync host test" sync-host-test packages/mangayomi_sync_host tail cargo test
+
+          run_check "native build" native-build "$addon_dir/native" tail cargo build
+
+          if ! run_check "addon pub get" addon-pub-get "$addon_dir" tail dart pub get; then
+            finalize_summary
+            cat "$summary_file"
+            exit 1
+          fi
+
+          run_check "addon analyze" addon-analyze "$addon_dir" analyze dart analyze
+          run_check "addon test" addon-test "$addon_dir" tail dart test --reporter expanded
+
+          echo "::group::boundary guard ($addon_dir)"
+          guard_log="$work/boundary-guard.log"
+          : > "$guard_log"
+
+          # Path dependencies in the addon pubspec may only point to the
+          # shared Dart sync package.
+          awk '
+            /^[^ \t#]/ { section = $0; sub(/:.*/, "", section); dep = ""; next }
+            section !~ /^(dependencies|dev_dependencies|dependency_overrides)$/ { next }
+            /^  [A-Za-z0-9_]+:/ { dep = $0; sub(/^  /, "", dep); sub(/:.*/, "", dep); next }
+            /^[ \t]+path:/ {
+              if (dep == "") next
+              v = $0
+              sub(/^[ \t]+path:[ \t]*/, "", v)
+              sub(/[ \t]*(#.*)?$/, "", v)
+              gsub(/"/, "", v)
+              if (v != "../../../packages/mangayomi_sync")
+                printf "pubspec.yaml: path dependency outside the shared sync packages: %s\n", v
+            }
+          ' "$addon_dir/pubspec.yaml" >> "$guard_log"
+
+          # Path dependencies in the native Cargo manifest may only point to
+          # the shared Rust sync host crate.
+          awk '
+            /path[ \t]*=/ {
+              line = $0
+              while (match(line, /path[ \t]*=[ \t]*["\047][^"\047]*["\047]/)) {
+                v = substr(line, RSTART, RLENGTH)
+                line = substr(line, RSTART + RLENGTH)
+                sub(/^path[ \t]*=[ \t]*["\047]/, "", v)
+                sub(/["\047]$/, "", v)
+                if (v != "../../../../packages/mangayomi_sync_host")
+                  printf "native/Cargo.toml: path dependency outside the shared sync packages: %s\n", v
+              }
+            }
+          ' "$addon_dir/native/Cargo.toml" >> "$guard_log"
+
+          # Manifests must not name the core package or either app.
+          grep -nE 'mangayomi-core|mangayomi_core|mangayomi-f|apps/' \
+            "$addon_dir/pubspec.yaml" "$addon_dir/native/Cargo.toml" \
+            | sed 's/^/manifest: /' >> "$guard_log" || true
+
+          # Dart sources must not import the core package or either app, must
+          # not mention them in paths, and must not escape the addon with
+          # relative imports except into the shared sync packages.
+          dart_files="$(find "$addon_dir/lib" "$addon_dir/bin" "$addon_dir/test" -type f -name '*.dart' | sort)"
+          if [ -n "$dart_files" ]; then
+            printf '%s\n' "$dart_files" \
+              | xargs grep -nH -E 'package:mangayomi_core/|package:mangayomi/|mangayomi-core|mangayomi_core|mangayomi-f|apps/' \
+              >> "$guard_log" 2>/dev/null || true
+            printf '%s\n' "$dart_files" \
+              | awk -v addon="$addon_dir" '
+                function norm(p,   n, parts, i, out) {
+                  n = split(p, parts, "/")
+                  out = ""
+                  for (i = 1; i <= n; i++) {
+                    if (parts[i] == "" || parts[i] == ".") continue
+                    if (parts[i] == "..") {
+                      if (out == "") return "<outside-repo>"
+                      if (index(out, "/") == 0) { out = ""; continue }
+                      sub(/\/[^\/]*$/, "", out)
+                      continue
+                    }
+                    if (out == "") out = parts[i]
+                    else out = out "/" parts[i]
+                  }
+                  return out == "" ? "/" : out
+                }
+                {
+                  file = $0
+                  dir = file
+                  sub(/\/[^\/]*$/, "", dir)
+                  lineno = 0
+                  while ((getline line < file) > 0) {
+                    lineno++
+                    if (line !~ /^[ \t]*(import|export)[ \t]/) continue
+                    uri = ""
+                    if (match(line, /[\047"][^\047"]+[\047"]/))
+                      uri = substr(line, RSTART + 1, RLENGTH - 2)
+                    else if (match(line, /<[^>]+>/))
+                      uri = substr(line, RSTART + 1, RLENGTH - 2)
+                    if (uri == "") continue
+                    if (uri ~ /^[A-Za-z][A-Za-z0-9+._-]*:/) continue
+                    if (uri ~ /^\//) continue
+                    resolved = norm(dir "/" uri)
+                    if (index(resolved, addon "/") == 1) continue
+                    if (index(resolved, "packages/mangayomi_sync/") == 1) continue
+                    if (resolved == "packages/mangayomi_sync") continue
+                    if (index(resolved, "packages/mangayomi_sync_host/") == 1) continue
+                    if (resolved == "packages/mangayomi_sync_host") continue
+                    printf "%s:%d: relative import leaves the addon allowed paths: %s\n", file, lineno, uri
+                  }
+                  close(file)
+                }
+              ' >> "$guard_log"
+          fi
+
+          if [ -s "$guard_log" ]; then
+            sed '/^[[:space:]]*$/d' "$guard_log" > "$work/boundary-guard.detail"
+            cat "$work/boundary-guard.detail"
+            record_failure "boundary guard" "$work/boundary-guard.detail"
+          else
+            echo "boundary guard: OK, the addon only reaches the shared sync packages"
+          fi
+          echo "::endgroup::"
+
+          finalize_summary
+          cat "$summary_file"
+
+          if [ "${#failed_stages[@]}" -gt 0 ]; then
+            exit 1
+          fi
+          exit 0
+
+      - name: Upload summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ci-summary-sync-server
+          path: ci-summary-sync-server.txt
+          if-no-files-found: error
