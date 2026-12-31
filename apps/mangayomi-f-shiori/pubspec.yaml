@@ -127,6 +127,13 @@ dependency_overrides:
   protobuf: ^5.0.0
   ffi: ^2.1.3
   html: 0.15.6
+  # The published Linux side aborts the process when no ALSA mixer exists: it
+  # throws from GTK plugin instance init, and the throw escapes because several
+  # bundled libraries each define the C++ exception runtime. The local copy in
+  # packages/volume_controller reports the failure instead. Revert to the hosted
+  # package once upstream stops throwing there.
+  volume_controller:
+    path: packages/volume_controller
 
 dev_dependencies:
   flutter_test:

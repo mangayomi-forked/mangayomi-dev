@@ -1994,12 +1994,11 @@ packages:
     source: hosted
     version: "15.4.0"
   volume_controller:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
-      name: volume_controller
-      sha256: a77534cf64fab42c47b7fc7a9fdc85fb8566c9477790bd1de53e3ed7991f0c94
-      url: "https://pub.dev"
-    source: hosted
+      path: "packages/volume_controller"
+      relative: true
+    source: path
     version: "3.7.1"
   wakelock_plus:
     dependency: "direct main"
