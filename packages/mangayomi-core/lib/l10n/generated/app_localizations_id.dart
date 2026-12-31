@@ -4767,6 +4767,13 @@ class AppLocalizationsId extends AppLocalizations {
       'Tanpa server: salah satu perangkat Anda menjadi host, yang lain dipasangkan dengannya';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'Perangkat ini sebagai host';
 
   @override

@@ -4750,6 +4750,13 @@ class AppLocalizationsAs extends AppLocalizations {
       'কোনো চাৰ্ভাৰৰ প্ৰয়োজন নাই: আপোনাৰ এটা ডিভাইচ হ\'ষ্ট হয়, বাকীবোৰ তাৰ সৈতে পেয়াৰ হয়';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'এই ডিভাইচটো হ\'ষ্ট হিচাপে';
 
   @override

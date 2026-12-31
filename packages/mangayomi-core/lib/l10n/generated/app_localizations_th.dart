@@ -4734,6 +4734,13 @@ class AppLocalizationsTh extends AppLocalizations {
       'ไม่ต้องใช้เซิร์ฟเวอร์: อุปกรณ์หนึ่งเป็นโฮสต์ อุปกรณ์อื่นจับคู่กับเครื่องนั้น';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'ใช้อุปกรณ์นี้เป็นโฮสต์';
 
   @override

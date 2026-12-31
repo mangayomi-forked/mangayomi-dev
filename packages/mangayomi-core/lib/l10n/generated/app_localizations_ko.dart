@@ -4660,6 +4660,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get device_sync_summary => '서버 불필요: 기기 하나가 호스트가 되고 나머지 기기가 페어링합니다';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => '이 기기를 호스트로';
 
   @override

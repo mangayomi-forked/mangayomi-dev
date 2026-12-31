@@ -4583,6 +4583,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get device_sync_summary => '无需服务器：一台设备作为主机，其他设备与之配对';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => '将此设备作为主机';
 
   @override

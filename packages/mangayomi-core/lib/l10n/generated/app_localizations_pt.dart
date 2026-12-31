@@ -4799,6 +4799,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem servidor: um dos seus dispositivos é o anfitrião, os outros emparelham-se com ele';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'Este dispositivo como anfitrião';
 
   @override

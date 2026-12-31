@@ -8471,6 +8471,18 @@ abstract class AppLocalizations {
   /// **'No server needed: one of your devices hosts, the others pair with it'**
   String get device_sync_summary;
 
+  /// No description provided for @device_sync_server_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Run a sync server'**
+  String get device_sync_server_title;
+
+  /// No description provided for @device_sync_server_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the server on a computer you own so your devices keep syncing while the app is closed.'**
+  String get device_sync_server_summary;
+
   /// No description provided for @device_sync_host_section.
   ///
   /// In en, this message translates to:

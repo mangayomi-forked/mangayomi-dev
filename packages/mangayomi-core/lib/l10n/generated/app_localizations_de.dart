@@ -4799,6 +4799,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kein Server nötig: Eines deiner Geräte ist der Host, die anderen koppeln sich damit';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'Dieses Gerät als Host';
 
   @override

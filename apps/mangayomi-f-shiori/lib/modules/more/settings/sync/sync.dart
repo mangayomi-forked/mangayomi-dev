@@ -10,7 +10,10 @@ import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/modules/more/settings/sync/device_sync/join_host.dart';
+import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/external_browser.dart';
+import 'package:mangayomi_core/services/sync/sync_server_link.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 
 class SyncScreen extends ConsumerWidget {
@@ -68,6 +71,13 @@ class SyncScreen extends ConsumerWidget {
                           : l10n.device_sync_summary,
                       trailing: const Icon(Symbols.chevron_forward_rounded),
                       onTap: () => context.push('/deviceSync'),
+                    ),
+                    ShioriSettingRow(
+                      icon: Symbols.dns_rounded,
+                      title: l10n.device_sync_server_title,
+                      subtitle: l10n.device_sync_server_summary,
+                      trailing: const Icon(Symbols.chevron_forward_rounded),
+                      onTap: () => _openSyncServerPage(context),
                     ),
                     if (connectedHost)
                       _connectionStatusTile(context, ref, connectionStatus),
@@ -173,6 +183,13 @@ class SyncScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  Future<void> _openSyncServerPage(BuildContext context) async {
+    final l10n = l10nLocalizations(context)!;
+    if (!await ExternalBrowser.open(syncServerReleaseUrl)) {
+      botToast(l10n.update_browser_failed);
+    }
   }
 
   Widget _connectionStatusTile(

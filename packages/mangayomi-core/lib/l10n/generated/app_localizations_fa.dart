@@ -4781,6 +4781,13 @@ class AppLocalizationsFa extends AppLocalizations {
       'بدون نیاز به سرور: یکی از دستگاه‌هایتان میزبان می‌شود و بقیه با آن جفت می‌شوند';
 
   @override
+  String get device_sync_server_title => 'Run a sync server';
+
+  @override
+  String get device_sync_server_summary =>
+      'Run the server on a computer you own so your devices keep syncing while the app is closed.';
+
+  @override
   String get device_sync_host_section => 'این دستگاه به‌عنوان میزبان';
 
   @override

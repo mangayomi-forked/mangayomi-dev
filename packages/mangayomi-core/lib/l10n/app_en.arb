@@ -2040,6 +2040,8 @@
   "update_all_skip_foreign": "Only from their own repository",
   "device_sync": "Sync between your devices",
   "device_sync_summary": "No server needed: one of your devices hosts, the others pair with it",
+  "device_sync_server_title": "Run a sync server",
+  "device_sync_server_summary": "Run the server on a computer you own so your devices keep syncing while the app is closed.",
   "device_sync_host_section": "This device as host",
   "device_sync_host": "Host sync on this device",
   "device_sync_host_info": "Your other devices sync with this one over your local network or Tailscale, encrypted, and only once paired. Keep the app open on this device so they can sync.",
