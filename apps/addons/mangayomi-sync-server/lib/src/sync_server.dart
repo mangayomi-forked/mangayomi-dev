@@ -250,10 +250,13 @@ class SyncServer {
             ? json[syncApiVersionKey] as String
             : null;
         final check = checkSyncApiVersion(peer);
+        final note = check.verdict == SyncApiVerdict.targetNeedsUpdate
+            ? 'device app is behind, needs ${check.requiredVersion ?? syncApiVersion}'
+            : 'server is behind, device speaks ${check.peerVersion ?? 'unknown'}';
         _log.info(
-          'Refused a sync from ${request.peerAddress}: device speaks '
-          '${check.peerVersion ?? 'unknown'}, server speaks $syncApiVersion '
-          '(${check.verdict == SyncApiVerdict.targetNeedsUpdate ? 'server is behind' : 'device app is behind'})',
+          'Refused a sync from ${request.peerAddress}: $note '
+          '(device ${check.peerVersion ?? 'unknown'}, '
+          'server $syncApiVersion)',
         );
       } else {
         _log.fine('Version probe from ${request.peerAddress}');
