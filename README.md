@@ -3,6 +3,8 @@
 </p>
 
 > 🔍 If you are looking for the app releases, please check out [Mangayomi F](https://github.com/mangayomi-forked/mangayomi-f) or [Mangayomi F Shiori](https://github.com/mangayomi-forked/mangayomi-f-shiori).
+> 
+> 📦 If you wish to host your own sync server, checkout [Mangayomi Sync Server](https://github.com/mangayomi-forked/mangayomi-sync-server).
 
 # mangayomi-dev
 
