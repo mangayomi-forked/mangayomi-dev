@@ -1,3 +1,7 @@
+> 🌱 This a release repo that does not accept PR, Issues, or discussions. Please checkout [mangayomi-forked/mangayomi-dev](https://github.com/mangayomi-forked/mangayomi-dev) if you find a bug, would like to request for a feature, or would like to contribute to the project.
+> 
+
+
 # Mangayomi sync server
 
 Keeps your Mangayomi library in sync across your devices on a computer you own. Devices pair with it by QR code or link; there are no accounts.
