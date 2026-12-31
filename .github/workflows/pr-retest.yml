@@ -35,8 +35,10 @@ jobs:
       main_sha: ${{ steps.prep.outputs.main_sha }}
       class: ${{ steps.prep.outputs.class }}
       apps: ${{ steps.prep.outputs.apps }}
+      addons: ${{ steps.prep.outputs.addons }}
       touch_forked: ${{ steps.prep.outputs.touch_forked }}
       touch_shiori: ${{ steps.prep.outputs.touch_shiori }}
+      touch_addon: ${{ steps.prep.outputs.touch_addon }}
       out_of_date: ${{ steps.prep.outputs.out_of_date }}
       extra_files_json: ${{ steps.prep.outputs.extra_files_json }}
       workflows_touched: ${{ steps.prep.outputs.workflows_touched }}
@@ -173,7 +175,7 @@ jobs:
 
           pr_class=$(printf '%s' "$payload" | jq -r '.class // empty')
           case "$pr_class" in
-            core|ui|other) ;;
+            core|ui|addon|other) ;;
             *)
               set_gate_failure "$head_sha" "unknown previous bot classification; push a commit first"
               echo "::error::Unknown bot classification: $pr_class"
@@ -182,8 +184,10 @@ jobs:
           esac
 
           apps_csv=$(printf '%s' "$payload" | jq -r '(.apps // []) | join(",")')
+          addons_csv=$(printf '%s' "$payload" | jq -r '(.addons // []) | join(",")')
           touch_forked=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-f")) != null')
           touch_shiori=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-f-shiori")) != null')
+          touch_addon=$(printf '%s' "$payload" | jq -r '((.addons // []) | length) > 0')
           warnings_json=$(printf '%s' "$payload" | jq -c '.warnings // []')
           extra_json=$(printf '%s' "$payload" | jq -c '.extra_paths // []')
           workflows_touched=$(printf '%s' "$payload" | jq -r '(.workflows_touched // false)')
@@ -191,6 +195,11 @@ jobs:
           if [ "$pr_class" = "ui" ] && [ "$touch_forked" != "true" ] && [ "$touch_shiori" != "true" ]; then
             set_gate_failure "$head_sha" "previous bot result has no touched app; push a commit first"
             echo "::error::UI bot result has no touched apps"
+            exit 1
+          fi
+          if [ "$pr_class" = "addon" ] && [ "$touch_addon" != "true" ]; then
+            set_gate_failure "$head_sha" "previous bot result has no touched addon; push a commit first"
+            echo "::error::Addon bot result has no touched addon"
             exit 1
           fi
 
@@ -201,8 +210,10 @@ jobs:
             echo "main_sha=$main_sha"
             echo "class=$pr_class"
             echo "apps=$apps_csv"
+            echo "addons=$addons_csv"
             echo "touch_forked=$touch_forked"
             echo "touch_shiori=$touch_shiori"
+            echo "touch_addon=$touch_addon"
             echo "out_of_date=$out_of_date"
             printf 'extra_files_json=%s\n' "$extra_json"
             echo "workflows_touched=$workflows_touched"
@@ -272,6 +283,17 @@ jobs:
       base_ref: ${{ needs.prepare.outputs.main_sha }}
       merge_ref: refs/pull/${{ needs.prepare.outputs.pr_number }}/head
 
+  sync-server:
+    name: sync server CI
+    needs: [prepare]
+    if: ${{ needs.prepare.outputs.authorized == 'true' && (needs.prepare.outputs.class == 'core' || needs.prepare.outputs.touch_addon == 'true') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-sync-server.yml
+    with:
+      base_ref: ${{ needs.prepare.outputs.main_sha }}
+      merge_ref: refs/pull/${{ needs.prepare.outputs.pr_number }}/head
+
   merge-check:
     name: merge check
     needs: [prepare]
@@ -298,7 +320,7 @@ jobs:
 
   report:
     name: report retest result
-    needs: [prepare, core, forked, shiori, merge-check]
+    needs: [prepare, core, forked, shiori, sync-server, merge-check]
     if: ${{ always() && !cancelled() && needs.prepare.result == 'success' && needs.prepare.outputs.authorized == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -317,8 +339,10 @@ jobs:
       TESTED_MAIN: ${{ needs.prepare.outputs.main_sha }}
       PR_CLASS: ${{ needs.prepare.outputs.class }}
       APPS_CSV: ${{ needs.prepare.outputs.apps }}
+      ADDONS_CSV: ${{ needs.prepare.outputs.addons }}
       TOUCH_FORKED: ${{ needs.prepare.outputs.touch_forked }}
       TOUCH_SHIORI: ${{ needs.prepare.outputs.touch_shiori }}
+      TOUCH_ADDON: ${{ needs.prepare.outputs.touch_addon }}
       PR_OUT_OF_DATE: ${{ needs.prepare.outputs.out_of_date }}
       EXTRA_FILES_JSON: ${{ needs.prepare.outputs.extra_files_json }}
       WORKFLOWS_TOUCHED: ${{ needs.prepare.outputs.workflows_touched }}
@@ -332,7 +356,7 @@ jobs:
 
           mkdir -p artifacts
           if [ "$PR_CLASS" = "core" ]; then
-            for comp in core forked shiori; do
+            for comp in core forked shiori sync-server; do
               mkdir -p "artifacts/$comp"
               gh run download "$RUN_ID" --repo "$REPO" --name "ci-summary-$comp" --dir "artifacts/$comp" >/dev/null 2>&1 || true
             done
@@ -345,6 +369,13 @@ jobs:
               mkdir -p artifacts/shiori
               gh run download "$RUN_ID" --repo "$REPO" --name "ci-summary-shiori" --dir artifacts/shiori >/dev/null 2>&1 || true
             fi
+            if [ "$TOUCH_ADDON" = "true" ]; then
+              mkdir -p artifacts/sync-server
+              gh run download "$RUN_ID" --repo "$REPO" --name "ci-summary-sync-server" --dir artifacts/sync-server >/dev/null 2>&1 || true
+            fi
+          elif [ "$PR_CLASS" = "addon" ]; then
+            mkdir -p artifacts/sync-server
+            gh run download "$RUN_ID" --repo "$REPO" --name "ci-summary-sync-server" --dir artifacts/sync-server >/dev/null 2>&1 || true
           fi
 
           summary_pass() {
@@ -399,6 +430,7 @@ jobs:
           comp_pass[core]=false
           comp_pass[forked]=false
           comp_pass[shiori]=false
+          comp_pass[sync-server]=false
 
           eval_comp() {
             local comp="$1"
@@ -415,16 +447,23 @@ jobs:
           core_failed=false
           forked_failed=false
           shiori_failed=false
+          addon_failed=false
           core_detail=""
+          addon_detail=""
           result=fail
 
           if [ "$PR_CLASS" = "core" ]; then
             eval_comp core
             eval_comp forked
             eval_comp shiori
+            eval_comp sync-server
             if [ "${comp_pass[core]}" != "true" ]; then
               core_failed=true
               core_detail=$(failure_detail mangayomi-core "artifacts/core/ci-summary-core.txt")
+            fi
+            if [ "${comp_pass[sync-server]}" != "true" ]; then
+              addon_failed=true
+              addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
             fi
             if [ "${comp_pass[forked]}" != "true" ]; then
               forked_failed=true
@@ -438,7 +477,7 @@ jobs:
             else
               passed_apps+=(mangayomi-f-shiori)
             fi
-            if $core_failed; then
+            if $core_failed || $addon_failed; then
               result=fail
             elif $forked_failed && $shiori_failed; then
               result=fail
@@ -464,10 +503,29 @@ jobs:
                 fail_details+=("$(failure_detail mangayomi-f-shiori "artifacts/shiori/ci-summary-shiori.txt")")
               fi
             fi
-            if [ "${#failed_apps[@]}" -eq 0 ]; then
+            if [ "$TOUCH_ADDON" = "true" ]; then
+              eval_comp sync-server
+              if [ "${comp_pass[sync-server]}" != "true" ]; then
+                addon_failed=true
+                addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
+                fail_details+=("$addon_detail")
+              fi
+            fi
+            if [ "${#failed_apps[@]}" -eq 0 ] && ! $addon_failed; then
               result=pass
             else
               result=fail
+            fi
+          elif [ "$PR_CLASS" = "addon" ]; then
+            eval_comp sync-server
+            if [ "${comp_pass[sync-server]}" != "true" ]; then
+              addon_failed=true
+              addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
+            fi
+            if $addon_failed; then
+              result=fail
+            else
+              result=pass
             fi
           else
             if [ "$MERGE_CHECK_RESULT" = "success" ]; then
@@ -502,6 +560,8 @@ jobs:
               message="This change that includes core change is failing on main advanced during test; retest required"
             elif [ "$PR_CLASS" = "ui" ]; then
               message="${ui_fail_prefix}, ci failed at main advanced during test; retest required"
+            elif [ "$PR_CLASS" = "addon" ]; then
+              message="This is a sync server addon change, ci failed at main advanced during test; retest required"
             else
               message=""
             fi
@@ -510,6 +570,8 @@ jobs:
           elif [ "$PR_CLASS" = "core" ]; then
             if $core_failed; then
               message="This change that includes core change is failing on ${core_detail}"
+            elif $addon_failed; then
+              message="This change that includes core change is failing on ${addon_detail}"
             elif $forked_failed && $shiori_failed; then
               message="This change that includes core change will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
             else
@@ -527,6 +589,9 @@ jobs:
               details="unknown failure"
             fi
             message="${ui_fail_prefix}, ci failed at ${details}"
+          elif [ "$PR_CLASS" = "addon" ]; then
+            addon_fail_detail="${addon_detail:-unknown failure}"
+            message="This is a sync server addon change, ci failed at ${addon_fail_detail}"
           else
             message=""
           fi
@@ -543,6 +608,15 @@ jobs:
             apps_json=$(printf '%s' "$APPS_CSV" | jq -Rc 'split(",")')
           else
             apps_json='[]'
+          fi
+          if [ -n "$ADDONS_CSV" ]; then
+            addons_json=$(printf '%s' "$ADDONS_CSV" | jq -Rc 'split(",")')
+          else
+            addons_json='[]'
+          fi
+          addon_result=pass
+          if $addon_failed; then
+            addon_result=fail
           fi
           if [ "${#failed_apps[@]}" -gt 0 ]; then
             failing_json=$(json_array "${failed_apps[@]}")
@@ -568,14 +642,16 @@ jobs:
             --arg main "$TESTED_MAIN" \
             --arg class "$PR_CLASS" \
             --argjson apps "$apps_json" \
+            --argjson addons "$addons_json" \
             --arg result "$result" \
             --argjson failing_apps "$failing_json" \
             --argjson passed_apps "$passed_json" \
+            --arg addon_result "$addon_result" \
             --argjson out_of_date "$out_of_date" \
             --argjson extra_paths "$EXTRA_FILES_JSON" \
             --argjson workflows_touched "$WORKFLOWS_TOUCHED" \
             --argjson warnings "$WARNINGS_JSON" \
-            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
+            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,addons:$addons,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,addon_result:$addon_result,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
           marker_json=$(printf '%s' "$marker_json" | sed 's/--/\\u002d\\u002d/g')
 
           {
