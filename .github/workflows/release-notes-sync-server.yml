@@ -1,0 +1,54 @@
+name: Release Notes Sync Server
+
+# The changelog is written once a release exists, so the matching release-only
+# repository syncs CHANGELOG.md into itself and updates its own release message
+# from it. This workflow only validates the target and dispatches that
+# repository's release-notes workflow.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/addons/mangayomi-sync-server/CHANGELOG.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-notes-sync-server-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    env:
+      TARGET_REPO: mangayomi-forked/mangayomi-sync-server
+    steps:
+      - name: Preflight target repository
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          repo_json="$(gh api "repos/$TARGET_REPO")" || {
+            echo "error: cannot access target repository $TARGET_REPO" >&2
+            exit 1
+          }
+          default_branch="$(printf '%s' "$repo_json" | jq -r '.default_branch // empty')"
+          if [ -z "$default_branch" ]; then
+            echo "error: target repository $TARGET_REPO has no default branch" >&2
+            exit 1
+          fi
+          echo "DEFAULT_BRANCH=$default_branch" >> "$GITHUB_ENV"
+          echo "target $TARGET_REPO default branch $default_branch"
+
+      - name: Dispatch release notes workflow
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh workflow run release-notes.yml \
+            --repo "$TARGET_REPO" \
+            --ref "$DEFAULT_BRANCH" \
+            -f source_sha="$GITHUB_SHA"
+          echo "dispatched release-notes.yml on $TARGET_REPO@$DEFAULT_BRANCH for $GITHUB_SHA"
