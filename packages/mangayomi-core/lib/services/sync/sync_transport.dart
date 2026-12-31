@@ -1,10 +1,9 @@
-// How a sync request reaches what this device syncs with: the sync server
-// over HTTP, a host on another device over mutual TLS, or the host running
-// on this very device. Each speaks the same `/api/sync/v1` protocol, so the
-// sync itself does not care which.
+// How a sync request reaches what this device syncs with: a host on another
+// device over mutual TLS, or the host running on this very device. Each
+// speaks the same `/api/sync/v1` protocol, so the sync itself does not care
+// which.
 import 'dart:convert';
 
-import 'package:mangayomi_core/services/sync/sync_api_client.dart';
 import 'package:mangayomi_core/src/rust/api/sync_host.dart';
 import 'package:mangayomi_sync/mangayomi_sync.dart';
 
@@ -62,21 +61,6 @@ class SyncRefused implements Exception {
   @override
   String toString() =>
       'SyncRefused: HTTP $status${reason == null ? '' : ', $reason'}';
-}
-
-class HttpSyncTransport implements SyncTransport {
-  HttpSyncTransport(this._client, this.server, this.accessToken);
-
-  final SyncApiClient _client;
-  final String server;
-  final String accessToken;
-
-  @override
-  Future<bool> checkVersion() => _client.checkVersion(server);
-
-  @override
-  Future<Map<String, dynamic>> postSync(Map<String, dynamic> body) =>
-      _client.postSync(server, accessToken, body);
 }
 
 /// A host on another device or a sync server it was paired with, which

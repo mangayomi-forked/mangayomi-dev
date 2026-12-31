@@ -6,16 +6,19 @@ part 'sync_preference.g.dart';
 class SyncPreference {
   Id? syncId;
 
+  /// Legacy account-sync field, no longer written or read. Kept in the
+  /// stored schema so existing rows keep their property ids.
   String? email;
 
+  /// Legacy account-sync field, no longer written or read. Kept in the
+  /// stored schema so existing rows keep their property ids.
   String? authToken;
 
   int? since;
 
   String? sessionToken;
 
-  /// `https://ip:port` of a host on another device, the sync server's URL,
-  /// or [thisDeviceHost].
+  /// `https://ip:port` of a host on another device, or [thisDeviceHost].
   String? server;
 
   bool syncOn = false;
@@ -92,12 +95,10 @@ class SyncPreference {
       if (address != server) address,
   ];
 
-  /// Whether this device has something to sync with: the sync server it
-  /// logged into, or a host, its own or one it paired with.
+  /// Whether this device has a host to sync with: a paired host or the host
+  /// this device runs itself.
   @ignore
   bool get isConnected =>
       (server?.isNotEmpty ?? false) &&
-      ((authToken?.isNotEmpty ?? false) ||
-          hostFingerprint != null ||
-          server == thisDeviceHost);
+      (hostFingerprint != null || server == thisDeviceHost);
 }

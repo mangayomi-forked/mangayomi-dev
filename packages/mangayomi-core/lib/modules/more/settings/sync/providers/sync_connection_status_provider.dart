@@ -1,6 +1,5 @@
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
-import 'package:mangayomi_core/services/http/m_client.dart';
 import 'package:mangayomi_core/services/sync/sync_transport.dart';
 import 'package:mangayomi_core/services/sync_host/sync_secrets.dart';
 import 'package:mangayomi_core/src/rust/api/sync_host.dart';
@@ -21,36 +20,16 @@ class SyncConnectionState extends _$SyncConnectionState {
   @override
   SyncConnectionStatus build({required int syncId}) {
     final prefs = ref.watch(synchingProvider(syncId: syncId));
-    final host = _hostStatus(prefs);
-    if (host != null) return host;
-    final server = prefs.server ?? '';
-    final authToken = prefs.authToken ?? '';
-    if (server.isEmpty || authToken.isEmpty) {
-      return SyncConnectionStatus.notConfigured;
-    }
-    _check(server, authToken);
-    return SyncConnectionStatus.checking;
+    return _hostStatus(prefs) ?? SyncConnectionStatus.notConfigured;
   }
 
   void recheck() {
     final prefs = ref.read(synchingProvider(syncId: syncId));
-    final host = _hostStatus(prefs);
-    if (host != null) {
-      state = host;
-      return;
-    }
-    final server = prefs.server ?? '';
-    final authToken = prefs.authToken ?? '';
-    if (server.isEmpty || authToken.isEmpty) {
-      state = SyncConnectionStatus.notConfigured;
-      return;
-    }
-    state = SyncConnectionStatus.checking;
-    _check(server, authToken);
+    state = _hostStatus(prefs) ?? SyncConnectionStatus.notConfigured;
   }
 
   /// For a host: this device's own is always there; another device's is
-  /// checked in the background. Null when [prefs] is not about a host.
+  /// checked in the background. Null when [prefs] has no host configured.
   SyncConnectionStatus? _hostStatus(SyncPreference prefs) {
     if (prefs.server == SyncPreference.thisDeviceHost) {
       return SyncConnectionStatus.connected;
@@ -91,35 +70,4 @@ class SyncConnectionState extends _$SyncConnectionState {
   }
 
   static const _maxSafeInteger = 9007199254740991;
-
-  Future<void> _check(String server, String authToken) async {
-    final http = MClient.init(reqcopyWith: {'useDartHttpClient': true});
-    final url = server.endsWith('/')
-        ? server.substring(0, server.length - 1)
-        : server;
-    SyncConnectionStatus result;
-    try {
-      final response = await http
-          .get(
-            Uri.parse('$url/api/account/settings'),
-            headers: {
-              'Cookie': 'id=$authToken',
-              'Authorization': 'Bearer $authToken',
-            },
-          )
-          .timeout(const Duration(seconds: 6));
-      if (response.statusCode == 200 || response.statusCode == 404) {
-        result = SyncConnectionStatus.connected;
-      } else if (response.statusCode == 401 || response.statusCode == 403) {
-        result = SyncConnectionStatus.unauthorized;
-      } else {
-        result = SyncConnectionStatus.unreachable;
-      }
-    } catch (_) {
-      result = SyncConnectionStatus.unreachable;
-    }
-    if (ref.mounted) {
-      state = result;
-    }
-  }
 }

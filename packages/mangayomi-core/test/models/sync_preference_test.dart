@@ -84,10 +84,18 @@ void main() {
       expect(SyncPreference(hostFingerprint: 'FP').isConnected, isFalse);
     });
 
-    test('true for a server with an auth token', () {
+    test('false for a server with only a legacy auth token', () {
       expect(
         SyncPreference(server: 'https://a:1', authToken: 'auth').isConnected,
-        isTrue,
+        isFalse,
+      );
+      expect(
+        SyncPreference(
+          server: 'https://a:1',
+          email: 'user@example.com',
+          authToken: 'auth',
+        ).isConnected,
+        isFalse,
       );
     });
 
@@ -95,6 +103,13 @@ void main() {
       expect(
         SyncPreference(
           server: 'https://a:1',
+          hostFingerprint: 'FP',
+        ).isConnected,
+        isTrue,
+      );
+      expect(
+        SyncPreference(
+          server: SyncPreference.thisDeviceHost,
           hostFingerprint: 'FP',
         ).isConnected,
         isTrue,
