@@ -17,6 +17,7 @@ import 'package:mangayomi/modules/more/data_and_storage/widgets/rollback_last_ch
 import 'package:mangayomi/modules/more/data_and_storage/widgets/source_management_tiles.dart';
 import 'package:mangayomi/modules/more/data_and_storage/widgets/unified_restore.dart';
 import 'package:mangayomi_core/utils/file_picker_directory.dart';
+import 'package:mangayomi_core/providers/backup_preferences_providers.dart';
 import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/backup_password_storage.dart';
@@ -29,6 +30,7 @@ class DataAndStorage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final backupFrequency = ref.watch(backupFrequencyStateProvider);
     final autoBackupLocation = ref.watch(autoBackupLocationStateProvider);
+    final autoBackupRetention = ref.watch(autoBackupRetentionProvider);
     final downloadLocationState = ref.watch(downloadLocationStateProvider);
     final totalChapterCacheSize = ref.watch(totalChapterCacheSizeStateProvider);
     final clearChapterCacheOnAppLaunch = ref.watch(
@@ -116,6 +118,22 @@ class DataAndStorage extends ConsumerWidget {
                 onChanged: (v) =>
                     ref.read(backupFrequencyStateProvider.notifier).set(v),
               ),
+              ShioriValueRow<int>(
+                icon: Symbols.delete_sweep_rounded,
+                title: l10n.auto_backup_retention,
+                value: autoBackupRetention,
+                options: [
+                  for (final count in const [0, 3, 5, 10, 20])
+                    ShioriChoice(
+                      count,
+                      count == 0
+                          ? l10n.backup_retention_keep_all
+                          : l10n.backup_retention_count(count),
+                    ),
+                ],
+                onChanged: (v) =>
+                    ref.read(autoBackupRetentionProvider.notifier).set(v),
+              ),
               if (!Platform.isIOS)
                 ShioriSettingRow(
                   icon: Symbols.folder_rounded,
@@ -134,6 +152,11 @@ class DataAndStorage extends ConsumerWidget {
                     }
                   },
                 ),
+              ShioriSettingRow(
+                icon: Symbols.settings_backup_restore_rounded,
+                title: l10n.backups,
+                onTap: () => context.push('/backups'),
+              ),
               ShioriSwitchRow(
                 icon: Symbols.lock_rounded,
                 title: l10n.encrypt_backups,

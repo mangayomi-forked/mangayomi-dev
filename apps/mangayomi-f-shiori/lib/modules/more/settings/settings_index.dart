@@ -58,6 +58,12 @@ final settingsIndex = <SettingsEntry>[
     route: '/general',
   ),
   SettingsEntry(
+    title: (l) => l.library_update_refresh_metadata,
+    subtitle: (l) => l.library_update_refresh_metadata_summary,
+    section: (l) => l.general,
+    route: '/general',
+  ),
+  SettingsEntry(
     title: (l) => l.dns_over_https,
     subtitle: null,
     section: (l) => l.general,
@@ -1013,6 +1019,18 @@ final settingsIndex = <SettingsEntry>[
     subtitle: null,
     section: (l) => l.data_and_storage,
     route: '/dataAndStorage',
+  ),
+  SettingsEntry(
+    title: (l) => l.auto_backup_retention,
+    subtitle: null,
+    section: (l) => l.data_and_storage,
+    route: '/dataAndStorage',
+  ),
+  SettingsEntry(
+    title: (l) => l.backups,
+    subtitle: null,
+    section: (l) => l.data_and_storage,
+    route: '/backups',
   ),
   SettingsEntry(
     title: (l) => l.encrypt_backups,

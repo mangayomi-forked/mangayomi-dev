@@ -71,6 +71,7 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
     final autoUpdateWifiOnly = ref.watch(
       autoLibraryUpdateWifiOnlyStateProvider,
     );
+    final refreshMetadata = ref.watch(libraryUpdateRefreshMetadataProvider);
     final doHState = ref.watch(doHProviderStateProvider);
     final availableProviders = ref.watch(availableDoHProvidersProvider);
     final weights = [
@@ -120,6 +121,14 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
                       .read(autoLibraryUpdateWifiOnlyStateProvider.notifier)
                       .set(v),
                 ),
+              ShioriSwitchRow(
+                title: l10n.library_update_refresh_metadata,
+                subtitle: l10n.library_update_refresh_metadata_summary,
+                value: refreshMetadata,
+                onChanged: (v) => ref
+                    .read(libraryUpdateRefreshMetadataProvider.notifier)
+                    .set(v),
+              ),
               _UpdateRestrictionsRow(),
               const _LibraryUpdateCategoriesRow(),
             ],

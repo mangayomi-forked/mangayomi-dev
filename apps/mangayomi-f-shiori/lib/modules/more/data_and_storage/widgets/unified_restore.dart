@@ -32,13 +32,22 @@ import 'package:shiori/shiori.dart';
 /// the result, like the first-run screen, need to tell that apart from a
 /// restore that went through.
 Future<bool> performRestore(BuildContext context, WidgetRef ref) async {
+  final file = await FilePicker.pickFile(
+    linuxOptions: const LinuxOptions(lockParentWindow: true),
+  );
+  if (file?.path == null || !context.mounted) return false;
+  return performRestoreFromPath(context, ref, file!.path!);
+}
+
+/// The same restore flow as [performRestore] for a backup already chosen by
+/// path, such as one picked from the automatic backups list.
+Future<bool> performRestoreFromPath(
+  BuildContext context,
+  WidgetRef ref,
+  String path,
+) async {
   String? safetyBackupPath;
   try {
-    final file = await FilePicker.pickFile(
-      linuxOptions: const LinuxOptions(lockParentWindow: true),
-    );
-    if (file?.path == null || !context.mounted) return false;
-    final path = file!.path!;
     // A successful restore pushes to the sync server automatically, so a
     // wrong backup here could overwrite good server data — ask first.
     final (hasServer, syncOn) = _syncState(ref);
