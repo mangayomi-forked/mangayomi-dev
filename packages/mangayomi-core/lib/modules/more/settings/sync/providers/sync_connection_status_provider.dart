@@ -3,6 +3,7 @@ import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_provide
 import 'package:mangayomi_core/services/sync/sync_transport.dart';
 import 'package:mangayomi_core/services/sync_host/sync_secrets.dart';
 import 'package:mangayomi_core/src/rust/api/sync_host.dart';
+import 'package:mangayomi_sync/mangayomi_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'sync_connection_status_provider.g.dart';
@@ -56,7 +57,7 @@ class SyncConnectionState extends _$SyncConnectionState {
           hostFingerprint: fingerprint,
           timeoutSeconds: 6,
         ),
-      ).postSync({'since': _maxSafeInteger});
+      ).postSync({'apiVersion': syncApiVersion, 'since': _maxSafeInteger});
       result = SyncConnectionStatus.connected;
     } on SyncRefused catch (refused) {
       result = refused.status == 401 || refused.status == 403
