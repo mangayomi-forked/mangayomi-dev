@@ -37,6 +37,21 @@ const SyncPreferenceSchema = CollectionSchema(
     ),
     r'since': PropertySchema(id: 6, name: r'since', type: IsarType.long),
     r'syncOn': PropertySchema(id: 7, name: r'syncOn', type: IsarType.bool),
+    r'hostAddresses': PropertySchema(
+      id: 8,
+      name: r'hostAddresses',
+      type: IsarType.stringList,
+    ),
+    r'hostEnabled': PropertySchema(
+      id: 9,
+      name: r'hostEnabled',
+      type: IsarType.bool,
+    ),
+    r'hostFingerprint': PropertySchema(
+      id: 10,
+      name: r'hostFingerprint',
+      type: IsarType.string,
+    ),
   },
 
   estimateSize: _syncPreferenceEstimateSize,
@@ -62,6 +77,24 @@ int _syncPreferenceEstimateSize(
   var bytesCount = offsets.last;
   {
     final value = object.authToken;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
+  {
+    final list = object.hostAddresses;
+    if (list != null) {
+      bytesCount += 3 + list.length * 3;
+      {
+        for (var i = 0; i < list.length; i++) {
+          final value = list[i];
+          bytesCount += value.length * 3;
+        }
+      }
+    }
+  }
+  {
+    final value = object.hostFingerprint;
     if (value != null) {
       bytesCount += 3 + value.length * 3;
     }
@@ -101,6 +134,9 @@ void _syncPreferenceSerialize(
   writer.writeString(offsets[5], object.sessionToken);
   writer.writeLong(offsets[6], object.since);
   writer.writeBool(offsets[7], object.syncOn);
+  writer.writeStringList(offsets[8], object.hostAddresses);
+  writer.writeBool(offsets[9], object.hostEnabled);
+  writer.writeString(offsets[10], object.hostFingerprint);
 }
 
 SyncPreference _syncPreferenceDeserialize(
@@ -119,6 +155,9 @@ SyncPreference _syncPreferenceDeserialize(
     since: reader.readLongOrNull(offsets[6]),
     syncId: id,
     syncOn: reader.readBoolOrNull(offsets[7]) ?? false,
+    hostAddresses: reader.readStringList(offsets[8]),
+    hostEnabled: reader.readBoolOrNull(offsets[9]) ?? false,
+    hostFingerprint: reader.readStringOrNull(offsets[10]),
   );
   return object;
 }
@@ -146,6 +185,12 @@ P _syncPreferenceDeserializeProp<P>(
       return (reader.readLongOrNull(offset)) as P;
     case 7:
       return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 8:
+      return (reader.readStringList(offset)) as P;
+    case 9:
+      return (reader.readBoolOrNull(offset) ?? false) as P;
+    case 10:
+      return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
   }
