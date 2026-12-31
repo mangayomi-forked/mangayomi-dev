@@ -72,6 +72,7 @@ class LibraryUpdateNotifier extends Notifier<LibraryUpdateState> {
     mangaList = filterForUpdate(mangaList, wholeLibrary: wholeLibrary);
     final settings = settingsRepository.current;
     final downloadNew = settings.downloadNewChapters ?? false;
+    final refreshMetadata = settings.libraryUpdateRefreshMetadata ?? true;
     final failures = <UpdateError>[];
     var queued = 0;
     BackgroundWork.begin(BackgroundWorkKind.libraryUpdate);
@@ -101,12 +102,12 @@ class LibraryUpdateNotifier extends Notifier<LibraryUpdateState> {
                     chapter.id,
                 }
               : const <int?>{};
-          await ref.read(
-            updateMangaDetailProvider(
-              mangaId: manga.id,
-              isInit: false,
-              showToast: false,
-            ).future,
+          await updateMangaDetailWith(
+            ref,
+            mangaId: manga.id,
+            isInit: false,
+            showToast: false,
+            refreshMetadata: refreshMetadata,
           );
           if (before.isNotEmpty) {
             queued += await _queueNewChapters(manga, before);

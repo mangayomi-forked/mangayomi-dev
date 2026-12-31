@@ -22,6 +22,22 @@ Future<dynamic> updateMangaDetail(
   required int? mangaId,
   required bool isInit,
   bool showToast = true,
+}) {
+  return updateMangaDetailWith(
+    ref,
+    mangaId: mangaId,
+    isInit: isInit,
+    showToast: showToast,
+    refreshMetadata: true,
+  );
+}
+
+Future<dynamic> updateMangaDetailWith(
+  Ref ref, {
+  required int? mangaId,
+  required bool isInit,
+  bool showToast = true,
+  bool refreshMetadata = true,
 }) async {
   try {
     final initialManga = mangaRepository.findById(mangaId!);
@@ -62,22 +78,25 @@ Future<dynamic> updateMangaDetail(
     final imgUrl = getManga.imageUrl.trimmedOrDefault(manga.imageUrl);
     final now = DateTime.now().millisecondsSinceEpoch;
 
+    if (refreshMetadata) {
+      manga
+        ..imageUrl = imgUrl == null
+            ? null
+            : imgUrl.startsWith('http')
+            ? imgUrl
+            : '${source.baseUrl ?? ''}/${imgUrl.getUrlWithoutDomain}'
+        ..name = getManga.name.trimmedOrDefault(manga.name)
+        ..genre = (genre.isEmpty ? null : genre) ?? manga.genre ?? []
+        ..author = getManga.author.trimmedOrDefault(manga.author) ?? ""
+        ..artist = getManga.artist.trimmedOrDefault(manga.artist) ?? ""
+        ..status = getManga.status == Status.unknown
+            ? manga.status
+            : getManga.status ?? Status.unknown
+        ..description =
+            getManga.description.trimmedOrDefault(manga.description) ?? ""
+        ..link = getManga.link.trimmedOrDefault(manga.link);
+    }
     manga
-      ..imageUrl = imgUrl == null
-          ? null
-          : imgUrl.startsWith('http')
-          ? imgUrl
-          : '${source.baseUrl ?? ''}/${imgUrl.getUrlWithoutDomain}'
-      ..name = getManga.name.trimmedOrDefault(manga.name)
-      ..genre = (genre.isEmpty ? null : genre) ?? manga.genre ?? []
-      ..author = getManga.author.trimmedOrDefault(manga.author) ?? ""
-      ..artist = getManga.artist.trimmedOrDefault(manga.artist) ?? ""
-      ..status = getManga.status == Status.unknown
-          ? manga.status
-          : getManga.status ?? Status.unknown
-      ..description =
-          getManga.description.trimmedOrDefault(manga.description) ?? ""
-      ..link = getManga.link.trimmedOrDefault(manga.link)
       ..source = manga.source
       ..lang = manga.lang
       ..itemType = source.itemType
@@ -112,21 +131,24 @@ Future<dynamic> updateMangaDetail(
       );
       aliases.addAll(consolidated.canonicalById);
       current
-        ..imageUrl = metadata.imageUrl
         // Storage paths include the work/chapter labels. Metadata changes must
         // not strand completed archives or partial download folders.
-        ..name = consolidated.storageIds.isNotEmpty
+        ..name = consolidated.storageIds.isNotEmpty || !refreshMetadata
             ? current.name
             : metadata.name
-        ..genre = metadata.genre
-        ..author = metadata.author
-        ..artist = metadata.artist
-        ..status = metadata.status
-        ..description = metadata.description
-        ..link = metadata.link
         ..itemType = metadata.itemType
         ..lastUpdate = now
         ..updatedAt = now;
+      if (refreshMetadata) {
+        current
+          ..imageUrl = metadata.imageUrl
+          ..genre = metadata.genre
+          ..author = metadata.author
+          ..artist = metadata.artist
+          ..status = metadata.status
+          ..description = metadata.description
+          ..link = metadata.link;
+      }
       manga = current;
       final savedMangaId = await mangaRepository.putAsync(manga);
 
