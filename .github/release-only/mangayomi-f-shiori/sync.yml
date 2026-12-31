@@ -1,7 +1,7 @@
 name: Sync App Files
 
 # Started by workflow_dispatch from mangayomi-dev with a commit SHA. It copies
-# the mangayomi-f-shiori app and the shared core into this release
+# the mangayomi-f-shiori app and the shared packages into this release
 # repository and pushes the sync commit to the default branch. It does not
 # build, tag, or create a release. The push does not trigger release or CI
 # workflows because every workflow in this repository is workflow_dispatch only.
@@ -58,6 +58,14 @@ jobs:
             echo "error: packages/mangayomi-core/pubspec.yaml missing from $SOURCE_SHA" >&2
             exit 1
           fi
+          if [ ! -f "$root/packages/mangayomi_sync/pubspec.yaml" ]; then
+            echo "error: packages/mangayomi_sync/pubspec.yaml missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
+          if [ ! -f "$root/packages/mangayomi_sync_host/Cargo.toml" ]; then
+            echo "error: packages/mangayomi_sync_host/Cargo.toml missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
           echo "SRC_ROOT=$root" >> "$GITHUB_ENV"
 
       - name: Prune release repository tree
@@ -74,34 +82,38 @@ jobs:
             exit 1
           }
 
-      - name: Copy app and core
+      - name: Copy app and packages
         run: |
           set -euo pipefail
           while IFS= read -r -d '' entry; do
             cp -a "$entry" "$GITHUB_WORKSPACE/"
           done < <(find "$SRC_ROOT/apps/mangayomi-f-shiori" -mindepth 1 -maxdepth 1 \
             ! -name .github ! -name .git -print0)
-          mkdir -p "$GITHUB_WORKSPACE/packages/mangayomi-core"
-          while IFS= read -r -d '' entry; do
-            cp -a "$entry" "$GITHUB_WORKSPACE/packages/mangayomi-core/"
-          done < <(find "$SRC_ROOT/packages/mangayomi-core" -mindepth 1 -maxdepth 1 \
-            ! -name .git -print0)
+          for package in mangayomi-core mangayomi_sync mangayomi_sync_host; do
+            mkdir -p "$GITHUB_WORKSPACE/packages/$package"
+            while IFS= read -r -d '' entry; do
+              cp -a "$entry" "$GITHUB_WORKSPACE/packages/$package/"
+            done < <(find "$SRC_ROOT/packages/$package" -mindepth 1 -maxdepth 1 \
+              ! -name .git -print0)
+          done
 
-      - name: Rewrite core package paths
+      - name: Rewrite package paths
         run: |
           set -euo pipefail
-          mapfile -t files < <(grep -rlIF --exclude-dir=.git --exclude-dir=.github -- \
-            '../../packages/mangayomi-core' . || true)
+          # The app moves from apps/<app>/ to the release root, so every
+          # shared package path loses two leading "../" segments.
+          mapfile -t files < <(grep -rlE --exclude-dir=.git --exclude-dir=.github -- \
+            '(\.\./)+packages/(mangayomi-core|mangayomi_sync|mangayomi_sync_host)' . || true)
           if [ "${#files[@]}" -eq 0 ]; then
-            echo "error: no references to ../../packages/mangayomi-core found to rewrite" >&2
+            echo "error: no references to the shared packages found to rewrite" >&2
             exit 1
           fi
           for file in "${files[@]}"; do
-            sed -i 's#\.\./\.\./packages/mangayomi-core#packages/mangayomi-core#g' "$file"
+            sed -i -E 's#((\.\./)*)\.\./\.\./(packages/(mangayomi-core|mangayomi_sync|mangayomi_sync_host))#\1\3#g' "$file"
           done
-          if grep -rlIF --exclude-dir=.git --exclude-dir=.github -- \
-            '../../packages/mangayomi-core' .; then
-            echo "error: ../../packages/mangayomi-core still present after rewrite" >&2
+          if grep -rlE --exclude-dir=.git --exclude-dir=.github -- \
+            '(\.\./){3,}packages/(mangayomi-core|mangayomi_sync|mangayomi_sync_host)' .; then
+            echo "error: unresolved package paths remain after rewrite" >&2
             exit 1
           fi
 
