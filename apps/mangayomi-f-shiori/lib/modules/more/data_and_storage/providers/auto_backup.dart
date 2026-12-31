@@ -1,8 +1,10 @@
 import 'dart:io';
 
-import 'package:mangayomi/modules/more/data_and_storage/providers/backup.dart';
+import 'package:mangayomi/modules/more/data_and_storage/providers/backup_compression.dart';
 import 'package:mangayomi_core/providers/storage_provider.dart';
 import 'package:mangayomi_core/repositories/settings_repository.dart';
+import 'package:mangayomi_core/services/local_backup_service.dart';
+import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:path/path.dart' as p;
 part 'auto_backup.g.dart';
@@ -46,6 +48,7 @@ class AutoBackupLocationState extends _$AutoBackupLocationState {
   void set(String location) {
     state = (p.join(_storageProvider!.path, "backup"), location);
     settingsRepository.update((s) => s.autoBackupLocation = location);
+    ref.invalidate(autoBackupsProvider);
   }
 
   Directory? _storageProvider;
@@ -75,27 +78,25 @@ Future<void> checkAndBackup(Ref ref) async {
   );
   if (!DateTime.now().isAfter(startDatebackup)) return;
   _setBackupFrequency(settings.backupFrequency!);
-  final storageProvider = StorageProvider();
-  final backupLocation = ref.read(autoBackupLocationStateProvider).$2;
-  Directory? backupDirectory;
-  if (Platform.isIOS) {
-    backupDirectory = await (storageProvider.getIosBackupDirectory());
-  } else {
-    final defaultDirectory = await storageProvider.getDefaultDirectory();
-    backupDirectory = Directory(
-      backupLocation.isEmpty
-          ? p.join(defaultDirectory!.path, "backup")
-          : backupLocation,
-    );
-  }
-  await storageProvider.createDirectorySafely(backupDirectory!.path);
-  ref.read(
-    doBackUpProvider(
-      list: ref.read(backupFrequencyOptionsStateProvider),
-      path: backupDirectory.path,
-      context: null,
-    ),
+  final backupDirectory = await LocalBackupService.resolveAutoBackupDirectory(
+    create: true,
   );
+  try {
+    final compression = ref.read(backupCompressionLevelProvider);
+    await LocalBackupService.createAutoBackup(
+      list: ref.read(backupFrequencyOptionsStateProvider),
+      directory: backupDirectory.path,
+      compressionLevel: compression.clamp(0, 9).toInt(),
+    );
+  } catch (e, st) {
+    recordError(e, stack: st, source: 'auto_backup_create');
+    return;
+  }
+  final retention = settings.autoBackupRetentionCount ?? 0;
+  if (retention > 0) {
+    await LocalBackupService.pruneAutoBackups(keep: retention);
+  }
+  ref.invalidate(autoBackupsProvider);
 }
 
 Duration? _duration(int? backupFrequency) {
