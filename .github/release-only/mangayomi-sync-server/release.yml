@@ -1,0 +1,451 @@
+name: Build & Release
+
+# Started by workflow_dispatch from mangayomi-dev with a commit SHA. It copies
+# the sync server addon and the shared packages into this release repository,
+# commits the sync, and builds every platform from the synced commit. The
+# release and its tag are created only after every build job passes.
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_sha:
+        description: Full commit SHA from mangayomi-dev
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.repository }}-${{ inputs.source_sha }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      skip: ${{ steps.plan.outputs.skip }}
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
+    steps:
+      - name: Checkout release repository
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+          submodules: false
+          persist-credentials: true
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Fetch source from mangayomi-dev
+        env:
+          SOURCE_SHA: ${{ inputs.source_sha }}
+        run: |
+          set -euo pipefail
+          if ! printf '%s' "$SOURCE_SHA" | grep -Eq '^[0-9a-f]{40}$'; then
+            echo "error: source_sha must be a full 40-character lowercase hex commit SHA" >&2
+            exit 1
+          fi
+          src_dir="$(mktemp -d "$RUNNER_TEMP/mangayomi-dev.XXXXXX")"
+          curl -fsSL "https://codeload.github.com/mangayomi-forked/mangayomi-dev/tar.gz/$SOURCE_SHA" \
+            | tar -xz -C "$src_dir"
+          root="$(find "$src_dir" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+          if [ -z "$root" ]; then
+            echo "error: source tarball did not contain a repository directory" >&2
+            exit 1
+          fi
+          if [ ! -f "$root/apps/addons/mangayomi-sync-server/pubspec.yaml" ]; then
+            echo "error: apps/addons/mangayomi-sync-server/pubspec.yaml missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
+          if [ ! -f "$root/packages/mangayomi_sync/pubspec.yaml" ]; then
+            echo "error: packages/mangayomi_sync/pubspec.yaml missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
+          if [ ! -f "$root/packages/mangayomi_sync_host/Cargo.toml" ]; then
+            echo "error: packages/mangayomi_sync_host/Cargo.toml missing from $SOURCE_SHA" >&2
+            exit 1
+          fi
+          echo "SRC_ROOT=$root" >> "$GITHUB_ENV"
+
+      - name: Plan release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version="$(grep -m1 '^version:' "$SRC_ROOT/apps/addons/mangayomi-sync-server/pubspec.yaml" | sed 's/^version: //; s/+.*//' | tr -d '\r' | xargs || true)"
+          if [ -z "$version" ]; then
+            echo "error: no version found in apps/addons/mangayomi-sync-server/pubspec.yaml" >&2
+            exit 1
+          fi
+          tag="v$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          body="$(mktemp)"
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$tag")"
+          case "$code" in
+            200)
+              echo "release $tag already exists; nothing to do"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+            404)
+              ;;
+            *)
+              echo "error: release lookup for $tag returned HTTP $code" >&2
+              cat "$body" >&2 || true
+              exit 1
+              ;;
+          esac
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$tag")"
+          case "$code" in
+            200)
+              echo "error: tag $tag already exists without a release" >&2
+              exit 1
+              ;;
+            404)
+              ;;
+            *)
+              echo "error: tag lookup for $tag returned HTTP $code" >&2
+              cat "$body" >&2 || true
+              exit 1
+              ;;
+          esac
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - name: Prune release repository tree
+        if: steps.plan.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          test -f .github/workflows/release.yml || {
+            echo "error: .github/workflows/release.yml is missing before prune" >&2
+            exit 1
+          }
+          git rm -r --ignore-unmatch -- . ':(exclude).github' >/dev/null
+          git clean -fdx -e .github
+          test -f .github/workflows/release.yml || {
+            echo "error: .github/workflows/release.yml is missing after prune" >&2
+            exit 1
+          }
+
+      - name: Copy addon and packages
+        if: steps.plan.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' entry; do
+            cp -a "$entry" "$GITHUB_WORKSPACE/"
+          done < <(find "$SRC_ROOT/apps/addons/mangayomi-sync-server" -mindepth 1 -maxdepth 1 \
+            ! -name .github ! -name .git -print0)
+          for package in mangayomi_sync mangayomi_sync_host; do
+            mkdir -p "$GITHUB_WORKSPACE/packages/$package"
+            while IFS= read -r -d '' entry; do
+              cp -a "$entry" "$GITHUB_WORKSPACE/packages/$package/"
+            done < <(find "$SRC_ROOT/packages/$package" -mindepth 1 -maxdepth 1 \
+              ! -name .git -print0)
+          done
+
+      - name: Rewrite package paths
+        if: steps.plan.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          # The addon moves from apps/addons/mangayomi-sync-server/ to the
+          # release root, so a package path loses three leading "../" segments:
+          # the Dart pubspec loses all three, and the Cargo.toml inside native/
+          # keeps one to stay inside the package ("../packages/...").
+          mapfile -t files < <(grep -rlE --exclude-dir=.git --exclude-dir=.github -- \
+            '(\.\./)+packages/(mangayomi_sync|mangayomi_sync_host)' . || true)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "error: no references to the shared packages found to rewrite" >&2
+            exit 1
+          fi
+          for file in "${files[@]}"; do
+            sed -i -E \
+              -e 's#(\.\./){4}packages/#../packages/#g' \
+              -e 's#(\.\./){3}packages/#packages/#g' \
+              "$file"
+          done
+          if grep -rlE --exclude-dir=.git --exclude-dir=.github -- \
+            '(\.\./){3,}packages/(mangayomi-core|mangayomi_sync|mangayomi_sync_host)' .; then
+            echo "error: unresolved package paths remain after rewrite" >&2
+            exit 1
+          fi
+
+      - name: Resolve dependencies
+        if: steps.plan.outputs.skip != 'true'
+        run: dart pub get
+
+      - name: Commit and push sync
+        id: commit
+        if: steps.plan.outputs.skip != 'true'
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes to commit"
+          else
+            git commit -m "chore: sync sync server from mangayomi-dev"
+          fi
+          git push origin "HEAD:refs/heads/$DEFAULT_BRANCH"
+          echo "commit_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.skip != 'true'
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            os: linux
+            arch: x64
+          - runner: ubuntu-24.04-arm
+            os: linux
+            arch: arm64
+          - runner: macos-latest
+            os: macos
+            arch: arm64
+          - runner: macos-15-intel
+            os: macos
+            arch: x64
+          - runner: windows-latest
+            os: windows
+            arch: x64
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - name: Checkout prepared commit
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ needs.prepare.outputs.commit_sha }}
+
+      - name: Setup Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: dart pub get
+        run: dart pub get
+
+      - name: Build archive
+        run: dart run tool/package.dart
+
+      - name: upload artifact sync server
+        uses: actions/upload-artifact@v7
+        with:
+          name: mangayomi-sync-server-${{ needs.prepare.outputs.tag }}-${{ matrix.os }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish-release:
+    if: needs.prepare.outputs.skip != 'true'
+    needs:
+      - prepare
+      - build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      # Only the newest commit on the default branch may publish, so two
+      # attempts for the same version cannot race for one release.
+      - name: Verify default branch head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ needs.prepare.outputs.commit_sha }}
+        run: |
+          set -euo pipefail
+          branch="$(gh api "repos/$GITHUB_REPOSITORY" --jq .default_branch)"
+          head="$(git ls-remote "https://github.com/$GITHUB_REPOSITORY" \
+            "refs/heads/$branch" | cut -f1)"
+          if [ -z "$head" ] || [ "$head" != "$EXPECTED_SHA" ]; then
+            echo "error: default branch $branch is at ${head:-unknown}, expected prepared commit $EXPECTED_SHA" >&2
+            exit 1
+          fi
+          echo "default branch $branch is at $EXPECTED_SHA"
+
+      - name: Re-check release state
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          body="$(mktemp)"
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/releases/tags/$TAG")"
+          case "$code" in
+            200)
+              echo "release $TAG already exists; skipping publish"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+            404)
+              ;;
+            *)
+              echo "error: release lookup for $TAG returned HTTP $code" >&2
+              cat "$body" >&2 || true
+              exit 1
+              ;;
+          esac
+          code="$(curl -sS -o "$body" -w '%{http_code}' \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/git/ref/tags/$TAG")"
+          case "$code" in
+            200)
+              echo "error: tag $TAG already exists without a release" >&2
+              exit 1
+              ;;
+            404)
+              echo "skip=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "error: tag lookup for $TAG returned HTTP $code" >&2
+              cat "$body" >&2 || true
+              exit 1
+              ;;
+          esac
+
+      - name: Download all build artifacts
+        if: steps.state.outputs.skip != 'true'
+        uses: actions/download-artifact@v8
+        with:
+          pattern: mangayomi-sync-server-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: Flatten release assets
+        if: steps.state.outputs.skip != 'true'
+        run: |
+          find release-assets -mindepth 2 -type f -exec mv {} release-assets/ \;
+          find release-assets -mindepth 1 -type d -empty -delete
+          ls -l release-assets
+
+      - name: Verify asset names
+        if: steps.state.outputs.skip != 'true'
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          expected=(
+            "mangayomi-sync-server-$VERSION-linux-x64.tar.gz"
+            "mangayomi-sync-server-$VERSION-linux-arm64.tar.gz"
+            "mangayomi-sync-server-$VERSION-macos-arm64.tar.gz"
+            "mangayomi-sync-server-$VERSION-macos-x64.tar.gz"
+            "mangayomi-sync-server-$VERSION-windows-x64.zip"
+          )
+          for name in "${expected[@]}"; do
+            if [ ! -f "release-assets/$name" ]; then
+              echo "error: expected release asset $name is missing" >&2
+              ls -l release-assets >&2 || true
+              exit 1
+            fi
+          done
+          count="$(find release-assets -maxdepth 1 -type f | wc -l)"
+          if [ "$count" -ne "${#expected[@]}" ]; then
+            echo "error: expected ${#expected[@]} release assets, found $count" >&2
+            ls -l release-assets >&2 || true
+            exit 1
+          fi
+
+      - name: Publish GitHub Release
+        if: steps.state.outputs.skip != 'true'
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "release-assets/*"
+          # The changelog is written once this release exists, so the notes here
+          # stay short rather than being generated from commit titles.
+          body: |
+            The Mangayomi sync server keeps your library, reading progress,
+            history, tracking and settings in sync across your devices, on a
+            machine you own: a home server, a NAS, a Raspberry Pi, or an
+            always-on computer. Devices pair with it by QR code or link; there
+            are no accounts or passwords.
+
+            Unpack the archive for your system and run:
+
+                ./bin/mangayomi-sync-server serve
+
+            On Windows the executable is `bin\mangayomi-sync-server.exe`. On
+            macOS, unpacked downloads are blocked until you allow them:
+
+                xattr -dr com.apple.quarantine mangayomi-sync-server-*
+
+            While the server runs, pair a device from another terminal on the
+            same machine:
+
+                ./bin/mangayomi-sync-server pair
+
+            It shows a QR code and a link. In Mangayomi open Settings -> Sync
+            -> Sync between your devices, then Join a host, and scan or paste
+            it. The server prints the addresses it can be reached at; add
+            `--advertise` to put a public or VPN address first.
+
+            Full instructions, the admin page, service files and backup steps
+            are in the README:
+            https://github.com/mangayomi-forked/mangayomi-dev/blob/main/apps/addons/mangayomi-sync-server/README.md
+          tag: ${{ needs.prepare.outputs.tag }}
+          commit: ${{ needs.prepare.outputs.commit_sha }}
+          # Keep this a draft until every file is attached: an immutable release
+          # rejects uploads once published, so publishing happens in the step below.
+          draft: true
+          # Alpha, beta and rc stages are prereleases, so GitHub never marks
+          # them Latest; stable releases may replace Latest.
+          prerelease: ${{ contains(needs.prepare.outputs.version, 'alpha') || contains(needs.prepare.outputs.version, 'beta') || contains(needs.prepare.outputs.version, 'rc') }}
+          allowUpdates: true
+
+      - name: Verify uploaded assets
+        if: steps.state.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+        run: |
+          set -euo pipefail
+          expected="$(find release-assets -type f | wc -l)"
+          actual="$(gh api "repos/${{ github.repository }}/releases?per_page=100" \
+            --jq "[.[] | select(.tag_name == \"$TAG\")][0].assets | length")"
+          echo "expected $expected assets, found $actual on draft release $TAG"
+          if [ "$expected" -eq 0 ] || [ "$actual" -ne "$expected" ]; then
+            echo "error: release asset upload incomplete; leaving draft unpublished" >&2
+            exit 1
+          fi
+
+      - name: Publish release
+        if: steps.state.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          case "$VERSION" in
+            *alpha*|*beta*|*rc*)
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
+              ;;
+            *)
+              gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+              ;;
+          esac
