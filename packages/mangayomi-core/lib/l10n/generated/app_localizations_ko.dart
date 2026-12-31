@@ -1106,12 +1106,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get last_sync => '마지막 동기화: ';
 
   @override
-  String get sync_login_browser => '브라우저로 로그인';
-
-  @override
-  String get sync_server => '동기화 서버 주소';
-
-  @override
   String get sync_starting => '동기화 시작 중...';
 
   @override

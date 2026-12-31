@@ -518,8 +518,6 @@
   "syncing": "동기화",
   "syncing_subtitle": "셀프 호스팅 서버를 통해 여러 기기 간에 진행 상황을 동기화합니다. 자세한 내용은 디스코드 서버를 확인하세요!",
   "last_sync": "마지막 동기화: ",
-  "sync_login_browser": "브라우저로 로그인",
-  "sync_server": "동기화 서버 주소",
   "sync_starting": "동기화 시작 중...",
   "sync_finished": "동기화 완료",
   "sync_failed": "동기화 실패",

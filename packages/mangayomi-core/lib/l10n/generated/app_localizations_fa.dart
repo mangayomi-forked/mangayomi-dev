@@ -1123,12 +1123,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get last_sync => 'آخرین همگام‌سازی در: ';
 
   @override
-  String get sync_login_browser => 'ورود با مرورگر';
-
-  @override
-  String get sync_server => 'آدرس سرور همگام‌سازی';
-
-  @override
   String get sync_starting => 'شروع همگام‌سازی…';
 
   @override

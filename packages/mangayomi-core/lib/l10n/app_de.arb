@@ -508,7 +508,6 @@
   "last_sync_manga": "Manga zuletzt synchronisiert: ",
   "last_sync_history": "Verlauf zuletzt synchronisiert: ",
   "last_sync_update": "Update zuletzt synchronisiert: ",
-  "sync_server": "Sync Server IP Adresse / Domain",
   "sync_login_invalid_creds": "Ungültiger Email oder Passwort",
   "sync_starting": "Sync gestartet...",
   "sync_finished": "Sync erfolgreich abgeschlossen!",
@@ -1354,7 +1353,6 @@
   "developer_mode": "Entwicklermodus",
   "developer_mode_subtitle": "Entwicklerwerkzeuge für Erweiterungen anzeigen (Erweiterung erstellen, Code bearbeiten)",
   "last_sync": "Letzte Synchronisierung um: ",
-  "sync_login_browser": "Im Browser anmelden",
   "sync_progress_percent": "Synchronisierung… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

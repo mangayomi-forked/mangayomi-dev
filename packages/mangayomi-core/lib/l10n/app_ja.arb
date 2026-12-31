@@ -356,7 +356,6 @@
   "last_sync_manga": "最終マンガ同期: ",
   "last_sync_history": "最終履歴同期: ",
   "last_sync_update": "最終更新同期: ",
-  "sync_server": "同期サーバーアドレス",
   "sync_login_invalid_creds": "無効なメールアドレスまたはパスワード",
   "sync_starting": "同期を開始しています...",
   "sync_finished": "同期完了",
@@ -1455,7 +1454,6 @@
   "developer_mode": "開発者モード",
   "developer_mode_subtitle": "拡張機能の開発者ツール（拡張機能の作成、コード編集）を表示",
   "last_sync": "最終同期日時: ",
-  "sync_login_browser": "ブラウザでログイン",
   "sync_progress_percent": "同期中… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

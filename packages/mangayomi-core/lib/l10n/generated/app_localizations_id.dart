@@ -1126,12 +1126,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get last_sync => 'Sinkronisasi terakhir pada: ';
 
   @override
-  String get sync_login_browser => 'Masuk dengan peramban';
-
-  @override
-  String get sync_server => 'Alamat Server Sinkronisasi';
-
-  @override
   String get sync_starting => 'Memulai sinkronisasi...';
 
   @override

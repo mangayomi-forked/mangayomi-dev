@@ -381,7 +381,6 @@
   "last_sync_manga": "Dernière synchro du manga à :",
   "last_sync_history": "Dernière synchro historique au :",
   "last_sync_update": "Dernière mise à jour de la synchronisation au :",
-  "sync_server": "Adresse du serveur de synchronisation",
   "sync_login_invalid_creds": "E-mail ou mot de passe invalide",
   "sync_starting": "Synchronisation de départ...",
   "sync_finished": "Synchronisation terminée",
@@ -1390,7 +1389,6 @@
     }
   },
   "last_sync": "Dernière synchronisation à : ",
-  "sync_login_browser": "Se connecter avec le navigateur",
   "sync_progress_percent": "Synchronisation… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

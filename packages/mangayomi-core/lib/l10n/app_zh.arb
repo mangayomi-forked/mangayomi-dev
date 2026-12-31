@@ -436,7 +436,6 @@
   "last_sync_manga": "最新漫画同步于: ",
   "last_sync_history": "最后历史同步时间：",
   "last_sync_update": "最后更新同步于: ",
-  "sync_server": "同步服务器地址",
   "sync_login_invalid_creds": "无效的电子邮件或密码",
   "sync_starting": "开始同步...",
   "sync_finished": "同步完成",
@@ -1384,7 +1383,6 @@
   "developer_mode": "开发者模式",
   "developer_mode_subtitle": "显示扩展开发者工具（创建扩展、编辑代码）",
   "last_sync": "上次同步时间：",
-  "sync_login_browser": "使用浏览器登录",
   "sync_progress_percent": "正在同步… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

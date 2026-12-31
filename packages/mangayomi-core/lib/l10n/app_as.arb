@@ -383,7 +383,6 @@
   "last_sync_manga": "শেহতীয়া মাংগা সিংক: ",
   "last_sync_history": "শেহতীয়া ইতিহাস সিংক: ",
   "last_sync_update": "শেহতীয়া আপডেট সিংক: ",
-  "sync_server": "সিংক চাৰ্ভাৰ ঠিকনা",
   "sync_login_invalid_creds": "অবৈধ ইমেইল বা পাছৱৰ্ড",
   "sync_starting": "সিংক আৰম্ভ হৈছে...",
   "sync_finished": "সিংক সম্পূৰ্ণ",
@@ -1351,7 +1350,6 @@
   "developer_mode": "ডিভেলপাৰ ম'ড",
   "developer_mode_subtitle": "এক্সটেনশন ডিভেলপাৰ সঁজুলিসমূহ দেখুৱাওক (এক্সটেনশন সৃষ্টি, ক'ড সম্পাদনা)",
   "last_sync": "সৰ্বশেষ সমন্বয়: ",
-  "sync_login_browser": "ব্ৰাউজাৰৰ সৈতে লগ ইন কৰক",
   "sync_progress_percent": "সমন্বয় হৈ আছে… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

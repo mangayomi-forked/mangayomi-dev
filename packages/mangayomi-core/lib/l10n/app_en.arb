@@ -494,8 +494,6 @@
   "syncing": "Sync",
   "syncing_subtitle": "Sync your progress across multiple devices via a self-hosted \nserver. Check out our discord server for more info!",
   "last_sync": "Last sync at: ",
-  "sync_login_browser": "Log in with browser",
-  "sync_server": "Sync server address",
   "sync_starting": "Starting sync...",
   "sync_finished": "Sync finished",
   "sync_failed": "Sync failed",

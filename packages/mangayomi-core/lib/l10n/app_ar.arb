@@ -431,7 +431,6 @@
   "last_sync_manga": "آخر مزامنة مانغا في:",
   "last_sync_history": "آخر مزامنة للتاريخ في:",
   "last_sync_update": "آخر مزامنة تحديث في:",
-  "sync_server": "عنوان خادم المزامنة",
   "sync_login_invalid_creds": "بريد إلكتروني أو كلمة مرور غير صحيحة",
   "sync_starting": "بدء المزامنة...",
   "sync_finished": "تم الانتهاء من المزامنة",
@@ -1383,7 +1382,6 @@
   "developer_mode": "وضع المطور",
   "developer_mode_subtitle": "إظهار أدوات مطور الإضافات (إنشاء إضافة، تعديل الكود)",
   "last_sync": "آخر مزامنة في: ",
-  "sync_login_browser": "تسجيل الدخول باستخدام المتصفح",
   "sync_progress_percent": "جارٍ المزامنة… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

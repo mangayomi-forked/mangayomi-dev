@@ -1121,12 +1121,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get last_sync => 'Son senkronizasyon: ';
 
   @override
-  String get sync_login_browser => 'Tarayıcı ile giriş yap';
-
-  @override
-  String get sync_server => 'Senkronizasyon Sunucu Adresi';
-
-  @override
   String get sync_starting => 'Senkronizasyonu başlatıyorum.';
 
   @override

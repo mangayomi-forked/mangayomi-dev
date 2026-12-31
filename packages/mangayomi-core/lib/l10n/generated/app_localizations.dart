@@ -2076,18 +2076,6 @@ abstract class AppLocalizations {
   /// **'Last sync at: '**
   String get last_sync;
 
-  /// No description provided for @sync_login_browser.
-  ///
-  /// In en, this message translates to:
-  /// **'Log in with browser'**
-  String get sync_login_browser;
-
-  /// No description provided for @sync_server.
-  ///
-  /// In en, this message translates to:
-  /// **'Sync server address'**
-  String get sync_server;
-
   /// No description provided for @sync_starting.
   ///
   /// In en, this message translates to:

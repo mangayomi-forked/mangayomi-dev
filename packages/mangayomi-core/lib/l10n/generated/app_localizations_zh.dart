@@ -1099,12 +1099,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get last_sync => '上次同步时间：';
 
   @override
-  String get sync_login_browser => '使用浏览器登录';
-
-  @override
-  String get sync_server => '同步服务器地址';
-
-  @override
   String get sync_starting => '开始同步...';
 
   @override

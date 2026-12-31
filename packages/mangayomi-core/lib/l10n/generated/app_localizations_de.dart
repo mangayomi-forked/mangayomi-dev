@@ -1128,12 +1128,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get last_sync => 'Letzte Synchronisierung um: ';
 
   @override
-  String get sync_login_browser => 'Im Browser anmelden';
-
-  @override
-  String get sync_server => 'Sync Server IP Adresse / Domain';
-
-  @override
   String get sync_starting => 'Sync gestartet...';
 
   @override

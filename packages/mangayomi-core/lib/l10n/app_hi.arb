@@ -383,7 +383,6 @@
   "last_sync_manga": "अंतिम मंगा सिंक: ",
   "last_sync_history": "अंतिम इतिहास सिंक: ",
   "last_sync_update": "अंतिम अपडेट सिंक: ",
-  "sync_server": "सिंक सर्वर पता",
   "sync_login_invalid_creds": "अमान्य ईमेल या पासवर्ड",
   "sync_starting": "सिंक शुरू हो रहा है...",
   "sync_finished": "सिंक पूर्ण",
@@ -1381,7 +1380,6 @@
   "developer_mode": "डेवलपर मोड",
   "developer_mode_subtitle": "एक्सटेंशन डेवलपर उपकरण दिखाएं (एक्सटेंशन बनाएं, कोड संपादित करें)",
   "last_sync": "अंतिम सिंक समय: ",
-  "sync_login_browser": "ब्राउज़र से लॉग इन करें",
   "sync_progress_percent": "सिंक हो रहा है… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

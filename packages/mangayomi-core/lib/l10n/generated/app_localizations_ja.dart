@@ -1113,12 +1113,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get last_sync => '最終同期日時: ';
 
   @override
-  String get sync_login_browser => 'ブラウザでログイン';
-
-  @override
-  String get sync_server => '同期サーバーアドレス';
-
-  @override
   String get sync_starting => '同期を開始しています...';
 
   @override

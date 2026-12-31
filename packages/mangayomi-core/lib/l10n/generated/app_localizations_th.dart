@@ -1123,12 +1123,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get last_sync => 'การซิงค์ล่าสุดเมื่อ: ';
 
   @override
-  String get sync_login_browser => 'เข้าสู่ระบบด้วยเบราว์เซอร์';
-
-  @override
-  String get sync_server => 'ที่อยู่เซิร์ฟเวอร์ซิงค์';
-
-  @override
   String get sync_starting => 'กำลังเริ่มการซิงค์...';
 
   @override

@@ -431,7 +431,6 @@
   "last_sync_manga": "Sinkronisasi manga terakhir di:",
   "last_sync_history": "Sinkronisasi riwayat terakhir pada:",
   "last_sync_update": "Sinkronisasi pembaruan terakhir pada:",
-  "sync_server": "Alamat Server Sinkronisasi",
   "sync_login_invalid_creds": "Email atau kata sandi tidak valid",
   "sync_starting": "Memulai sinkronisasi...",
   "sync_finished": "Sinkronisasi selesai",
@@ -1351,7 +1350,6 @@
   "developer_mode": "Mode pengembang",
   "developer_mode_subtitle": "Tampilkan alat pengembang ekstensi (buat ekstensi, edit kode)",
   "last_sync": "Sinkronisasi terakhir pada: ",
-  "sync_login_browser": "Masuk dengan peramban",
   "sync_progress_percent": "Menyinkronkan… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

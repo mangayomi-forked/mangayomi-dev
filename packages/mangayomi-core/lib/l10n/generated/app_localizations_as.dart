@@ -1125,12 +1125,6 @@ class AppLocalizationsAs extends AppLocalizations {
   String get last_sync => 'সৰ্বশেষ সমন্বয়: ';
 
   @override
-  String get sync_login_browser => 'ব্ৰাউজাৰৰ সৈতে লগ ইন কৰক';
-
-  @override
-  String get sync_server => 'সিংক চাৰ্ভাৰ ঠিকনা';
-
-  @override
   String get sync_starting => 'সিংক আৰম্ভ হৈছে...';
 
   @override

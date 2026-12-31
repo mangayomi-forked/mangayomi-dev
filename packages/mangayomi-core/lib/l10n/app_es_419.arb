@@ -720,7 +720,6 @@
   "last_sync_manga": "Última sincronización del manga en:",
   "last_sync_history": "Última sincronización de la historia en:",
   "last_sync_update": "Última actualización sincronizada en:",
-  "sync_server": "Dirección del servidor de sincronización",
   "sync_login_invalid_creds": "Correo electrónico o contraseña inválidos",
   "sync_starting": "Empezando la sincronización...",
   "sync_finished": "Sincronización finalizada",
@@ -1634,7 +1633,6 @@
   "developer_mode": "Modo desarrollador",
   "developer_mode_subtitle": "Mostrar herramientas de desarrollador de extensiones (crear extensión, editar código)",
   "last_sync": "Última sincronización: ",
-  "sync_login_browser": "Iniciar sesión con el navegador",
   "sync_progress_percent": "Sincronizando… {percent}%",
   "@sync_progress_percent": {
     "placeholders": {

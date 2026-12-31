@@ -1141,12 +1141,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get last_sync => 'Последняя синхронизация: ';
 
   @override
-  String get sync_login_browser => 'Войти через браузер';
-
-  @override
-  String get sync_server => 'Адрес сервера синхронизации';
-
-  @override
   String get sync_starting => 'Начало синхронизации...';
 
   @override

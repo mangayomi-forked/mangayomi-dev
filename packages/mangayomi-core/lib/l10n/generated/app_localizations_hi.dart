@@ -1125,12 +1125,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get last_sync => 'अंतिम सिंक समय: ';
 
   @override
-  String get sync_login_browser => 'ब्राउज़र से लॉग इन करें';
-
-  @override
-  String get sync_server => 'सिंक सर्वर पता';
-
-  @override
   String get sync_starting => 'सिंक शुरू हो रहा है...';
 
   @override

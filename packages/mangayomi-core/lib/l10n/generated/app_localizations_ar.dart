@@ -1135,12 +1135,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get last_sync => 'آخر مزامنة في: ';
 
   @override
-  String get sync_login_browser => 'تسجيل الدخول باستخدام المتصفح';
-
-  @override
-  String get sync_server => 'عنوان خادم المزامنة';
-
-  @override
   String get sync_starting => 'بدء المزامنة...';
 
   @override

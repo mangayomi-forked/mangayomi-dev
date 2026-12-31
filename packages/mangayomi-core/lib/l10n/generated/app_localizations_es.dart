@@ -1131,12 +1131,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get last_sync => 'Última sincronización: ';
 
   @override
-  String get sync_login_browser => 'Iniciar sesión con el navegador';
-
-  @override
-  String get sync_server => 'Dirección del servidor de sincronización';
-
-  @override
   String get sync_starting => 'Empezando la sincronización...';
 
   @override
@@ -6387,12 +6381,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get last_sync => 'Última sincronización: ';
-
-  @override
-  String get sync_login_browser => 'Iniciar sesión con el navegador';
-
-  @override
-  String get sync_server => 'Dirección del servidor de sincronización';
 
   @override
   String get sync_starting => 'Empezando la sincronización...';
