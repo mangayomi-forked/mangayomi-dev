@@ -208,6 +208,19 @@ class AboutScreen extends ConsumerWidget {
                               child: FaIcon(FontAwesomeIcons.github),
                             ),
                           ),
+                          IconButton(
+                            onPressed: () {
+                              _launchInBrowser(
+                                Uri.parse(
+                                  'https://discord.com/invite/f4jFf8ZfdD',
+                                ),
+                              );
+                            },
+                            icon: const Padding(
+                              padding: EdgeInsets.only(right: 5),
+                              child: FaIcon(FontAwesomeIcons.discord),
+                            ),
+                          ),
                         ],
                       ),
                     ],
