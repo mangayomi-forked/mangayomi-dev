@@ -30,93 +30,93 @@ const SourceSchema = CollectionSchema(
     ),
     r'baseUrl': PropertySchema(id: 3, name: r'baseUrl', type: IsarType.string),
     r'dateFormat': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'dateFormat',
       type: IsarType.string,
     ),
     r'dateFormatLocale': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'dateFormatLocale',
       type: IsarType.string,
     ),
     r'filterList': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'filterList',
       type: IsarType.string,
     ),
     r'hasCloudflare': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'hasCloudflare',
       type: IsarType.bool,
     ),
-    r'headers': PropertySchema(id: 8, name: r'headers', type: IsarType.string),
-    r'iconUrl': PropertySchema(id: 9, name: r'iconUrl', type: IsarType.string),
-    r'isActive': PropertySchema(id: 10, name: r'isActive', type: IsarType.bool),
-    r'isAdded': PropertySchema(id: 11, name: r'isAdded', type: IsarType.bool),
+    r'headers': PropertySchema(id: 9, name: r'headers', type: IsarType.string),
+    r'iconUrl': PropertySchema(id: 10, name: r'iconUrl', type: IsarType.string),
+    r'isActive': PropertySchema(id: 11, name: r'isActive', type: IsarType.bool),
+    r'isAdded': PropertySchema(id: 12, name: r'isAdded', type: IsarType.bool),
     r'isFullData': PropertySchema(
-      id: 12,
+      id: 13,
       name: r'isFullData',
       type: IsarType.bool,
     ),
-    r'isLocal': PropertySchema(id: 13, name: r'isLocal', type: IsarType.bool),
-    r'isManga': PropertySchema(id: 14, name: r'isManga', type: IsarType.bool),
-    r'isNsfw': PropertySchema(id: 15, name: r'isNsfw', type: IsarType.bool),
+    r'isLocal': PropertySchema(id: 14, name: r'isLocal', type: IsarType.bool),
+    r'isManga': PropertySchema(id: 15, name: r'isManga', type: IsarType.bool),
+    r'isNsfw': PropertySchema(id: 16, name: r'isNsfw', type: IsarType.bool),
     r'isObsolete': PropertySchema(
-      id: 16,
+      id: 17,
       name: r'isObsolete',
       type: IsarType.bool,
     ),
-    r'isPinned': PropertySchema(id: 17, name: r'isPinned', type: IsarType.bool),
+    r'isPinned': PropertySchema(id: 18, name: r'isPinned', type: IsarType.bool),
     r'isTorrent': PropertySchema(
-      id: 18,
+      id: 19,
       name: r'isTorrent',
       type: IsarType.bool,
     ),
     r'itemType': PropertySchema(
-      id: 19,
+      id: 20,
       name: r'itemType',
       type: IsarType.byte,
       enumMap: _SourceitemTypeEnumValueMap,
     ),
-    r'lang': PropertySchema(id: 20, name: r'lang', type: IsarType.string),
-    r'lastUsed': PropertySchema(id: 21, name: r'lastUsed', type: IsarType.bool),
-    r'name': PropertySchema(id: 22, name: r'name', type: IsarType.string),
-    r'notes': PropertySchema(id: 23, name: r'notes', type: IsarType.string),
+    r'lang': PropertySchema(id: 21, name: r'lang', type: IsarType.string),
+    r'lastUsed': PropertySchema(id: 22, name: r'lastUsed', type: IsarType.bool),
+    r'name': PropertySchema(id: 23, name: r'name', type: IsarType.string),
+    r'notes': PropertySchema(id: 24, name: r'notes', type: IsarType.string),
     r'preferenceList': PropertySchema(
-      id: 24,
+      id: 25,
       name: r'preferenceList',
       type: IsarType.string,
     ),
     r'repo': PropertySchema(
-      id: 25,
+      id: 26,
       name: r'repo',
       type: IsarType.object,
 
       target: r'Repo',
     ),
     r'sourceCode': PropertySchema(
-      id: 26,
+      id: 27,
       name: r'sourceCode',
       type: IsarType.string,
     ),
     r'sourceCodeLanguage': PropertySchema(
-      id: 27,
+      id: 28,
       name: r'sourceCodeLanguage',
       type: IsarType.byte,
       enumMap: _SourcesourceCodeLanguageEnumValueMap,
     ),
     r'sourceCodeUrl': PropertySchema(
-      id: 28,
+      id: 29,
       name: r'sourceCodeUrl',
       type: IsarType.string,
     ),
     r'supportLatest': PropertySchema(
-      id: 29,
+      id: 30,
       name: r'supportLatest',
       type: IsarType.bool,
     ),
     r'typeSource': PropertySchema(
-      id: 30,
+      id: 31,
       name: r'typeSource',
       type: IsarType.string,
     ),
@@ -124,25 +124,25 @@ const SourceSchema = CollectionSchema(
       // The id must be this property's position in name order: offsets are
       // looked up by id while their slot positions come from the database's
       // stored schema, so any other id reads a neighbouring column.
-      id: 31,
+      id: 32,
       name: r'updateRepo',
       type: IsarType.object,
 
       target: r'Repo',
     ),
     r'updatedAt': PropertySchema(
-      id: 32,
+      id: 33,
       name: r'updatedAt',
       type: IsarType.long,
     ),
-    r'version': PropertySchema(id: 33, name: r'version', type: IsarType.string),
+    r'version': PropertySchema(id: 34, name: r'version', type: IsarType.string),
     r'versionLast': PropertySchema(
-      id: 34,
+      id: 35,
       name: r'versionLast',
       type: IsarType.string,
     ),
     r'contentWarning': PropertySchema(
-      id: 35,
+      id: 4,
       name: r'contentWarning',
       type: IsarType.string,
     ),
@@ -355,48 +355,48 @@ void _sourceSerialize(
   writer.writeString(offsets[1], object.apiUrl);
   writer.writeString(offsets[2], object.appMinVerReq);
   writer.writeString(offsets[3], object.baseUrl);
-  writer.writeString(offsets[4], object.dateFormat);
-  writer.writeString(offsets[5], object.dateFormatLocale);
-  writer.writeString(offsets[6], object.filterList);
-  writer.writeBool(offsets[7], object.hasCloudflare);
-  writer.writeString(offsets[8], object.headers);
-  writer.writeString(offsets[9], object.iconUrl);
-  writer.writeBool(offsets[10], object.isActive);
-  writer.writeBool(offsets[11], object.isAdded);
-  writer.writeBool(offsets[12], object.isFullData);
-  writer.writeBool(offsets[13], object.isLocal);
-  writer.writeBool(offsets[14], object.isManga);
-  writer.writeBool(offsets[15], object.isNsfw);
-  writer.writeBool(offsets[16], object.isObsolete);
-  writer.writeBool(offsets[17], object.isPinned);
-  writer.writeBool(offsets[18], object.isTorrent);
-  writer.writeByte(offsets[19], object.itemType.index);
-  writer.writeString(offsets[20], object.lang);
-  writer.writeBool(offsets[21], object.lastUsed);
-  writer.writeString(offsets[22], object.name);
-  writer.writeString(offsets[23], object.notes);
-  writer.writeString(offsets[24], object.preferenceList);
+  writer.writeString(offsets[5], object.dateFormat);
+  writer.writeString(offsets[6], object.dateFormatLocale);
+  writer.writeString(offsets[7], object.filterList);
+  writer.writeBool(offsets[8], object.hasCloudflare);
+  writer.writeString(offsets[9], object.headers);
+  writer.writeString(offsets[10], object.iconUrl);
+  writer.writeBool(offsets[11], object.isActive);
+  writer.writeBool(offsets[12], object.isAdded);
+  writer.writeBool(offsets[13], object.isFullData);
+  writer.writeBool(offsets[14], object.isLocal);
+  writer.writeBool(offsets[15], object.isManga);
+  writer.writeBool(offsets[16], object.isNsfw);
+  writer.writeBool(offsets[17], object.isObsolete);
+  writer.writeBool(offsets[18], object.isPinned);
+  writer.writeBool(offsets[19], object.isTorrent);
+  writer.writeByte(offsets[20], object.itemType.index);
+  writer.writeString(offsets[21], object.lang);
+  writer.writeBool(offsets[22], object.lastUsed);
+  writer.writeString(offsets[23], object.name);
+  writer.writeString(offsets[24], object.notes);
+  writer.writeString(offsets[25], object.preferenceList);
   writer.writeObject<Repo>(
-    offsets[25],
+    offsets[26],
     allOffsets,
     RepoSchema.serialize,
     object.repo,
   );
-  writer.writeString(offsets[26], object.sourceCode);
-  writer.writeByte(offsets[27], object.sourceCodeLanguage.index);
-  writer.writeString(offsets[28], object.sourceCodeUrl);
-  writer.writeBool(offsets[29], object.supportLatest);
-  writer.writeString(offsets[30], object.typeSource);
+  writer.writeString(offsets[27], object.sourceCode);
+  writer.writeByte(offsets[28], object.sourceCodeLanguage.index);
+  writer.writeString(offsets[29], object.sourceCodeUrl);
+  writer.writeBool(offsets[30], object.supportLatest);
+  writer.writeString(offsets[31], object.typeSource);
   writer.writeObject<Repo>(
-    offsets[31],
+    offsets[32],
     allOffsets,
     RepoSchema.serialize,
     object.updateRepo,
   );
-  writer.writeLong(offsets[32], object.updatedAt);
-  writer.writeString(offsets[33], object.version);
-  writer.writeString(offsets[34], object.versionLast);
-  writer.writeString(offsets[35], object.contentWarning);
+  writer.writeLong(offsets[33], object.updatedAt);
+  writer.writeString(offsets[34], object.version);
+  writer.writeString(offsets[35], object.versionLast);
+  writer.writeString(offsets[4], object.contentWarning);
 }
 
 Source _sourceDeserialize(
@@ -410,51 +410,51 @@ Source _sourceDeserialize(
     apiUrl: reader.readStringOrNull(offsets[1]),
     appMinVerReq: reader.readStringOrNull(offsets[2]),
     baseUrl: reader.readStringOrNull(offsets[3]),
-    dateFormat: reader.readStringOrNull(offsets[4]),
-    dateFormatLocale: reader.readStringOrNull(offsets[5]),
-    filterList: reader.readStringOrNull(offsets[6]),
-    hasCloudflare: reader.readBoolOrNull(offsets[7]),
-    headers: reader.readStringOrNull(offsets[8]),
-    iconUrl: reader.readStringOrNull(offsets[9]),
+    dateFormat: reader.readStringOrNull(offsets[5]),
+    dateFormatLocale: reader.readStringOrNull(offsets[6]),
+    filterList: reader.readStringOrNull(offsets[7]),
+    hasCloudflare: reader.readBoolOrNull(offsets[8]),
+    headers: reader.readStringOrNull(offsets[9]),
+    iconUrl: reader.readStringOrNull(offsets[10]),
     id: id,
-    isActive: reader.readBoolOrNull(offsets[10]),
-    isAdded: reader.readBoolOrNull(offsets[11]),
-    isFullData: reader.readBoolOrNull(offsets[12]),
-    isLocal: reader.readBoolOrNull(offsets[13]),
-    isManga: reader.readBoolOrNull(offsets[14]),
-    isNsfw: reader.readBoolOrNull(offsets[15]),
-    isObsolete: reader.readBoolOrNull(offsets[16]),
-    isPinned: reader.readBoolOrNull(offsets[17]),
+    isActive: reader.readBoolOrNull(offsets[11]),
+    isAdded: reader.readBoolOrNull(offsets[12]),
+    isFullData: reader.readBoolOrNull(offsets[13]),
+    isLocal: reader.readBoolOrNull(offsets[14]),
+    isManga: reader.readBoolOrNull(offsets[15]),
+    isNsfw: reader.readBoolOrNull(offsets[16]),
+    isObsolete: reader.readBoolOrNull(offsets[17]),
+    isPinned: reader.readBoolOrNull(offsets[18]),
     itemType:
-        _SourceitemTypeValueEnumMap[reader.readByteOrNull(offsets[19])] ??
+        _SourceitemTypeValueEnumMap[reader.readByteOrNull(offsets[20])] ??
         ItemType.manga,
-    lang: reader.readStringOrNull(offsets[20]),
-    lastUsed: reader.readBoolOrNull(offsets[21]),
-    name: reader.readStringOrNull(offsets[22]),
-    notes: reader.readStringOrNull(offsets[23]),
-    preferenceList: reader.readStringOrNull(offsets[24]),
+    lang: reader.readStringOrNull(offsets[21]),
+    lastUsed: reader.readBoolOrNull(offsets[22]),
+    name: reader.readStringOrNull(offsets[23]),
+    notes: reader.readStringOrNull(offsets[24]),
+    preferenceList: reader.readStringOrNull(offsets[25]),
     repo: reader.readObjectOrNull<Repo>(
-      offsets[25],
+      offsets[26],
       RepoSchema.deserialize,
       allOffsets,
     ),
-    sourceCode: reader.readStringOrNull(offsets[26]),
-    sourceCodeUrl: reader.readStringOrNull(offsets[28]),
-    supportLatest: reader.readBoolOrNull(offsets[29]),
-    typeSource: reader.readStringOrNull(offsets[30]),
-    updatedAt: reader.readLongOrNull(offsets[32]),
-    version: reader.readStringOrNull(offsets[33]),
-    versionLast: reader.readStringOrNull(offsets[34]),
-    contentWarning: reader.readStringOrNull(offsets[35]),
+    sourceCode: reader.readStringOrNull(offsets[27]),
+    sourceCodeUrl: reader.readStringOrNull(offsets[29]),
+    supportLatest: reader.readBoolOrNull(offsets[30]),
+    typeSource: reader.readStringOrNull(offsets[31]),
+    updatedAt: reader.readLongOrNull(offsets[33]),
+    version: reader.readStringOrNull(offsets[34]),
+    versionLast: reader.readStringOrNull(offsets[35]),
+    contentWarning: reader.readStringOrNull(offsets[4]),
     updateRepo: reader.readObjectOrNull<Repo>(
-      offsets[31],
+      offsets[32],
       RepoSchema.deserialize,
       allOffsets,
     ),
   );
   object.sourceCodeLanguage =
       _SourcesourceCodeLanguageValueEnumMap[reader.readByteOrNull(
-        offsets[27],
+        offsets[28],
       )] ??
       SourceCodeLanguage.dart;
   return object;
@@ -475,20 +475,18 @@ P _sourceDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 3:
       return (reader.readStringOrNull(offset)) as P;
-    case 4:
-      return (reader.readStringOrNull(offset)) as P;
     case 5:
       return (reader.readStringOrNull(offset)) as P;
     case 6:
       return (reader.readStringOrNull(offset)) as P;
     case 7:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 8:
       return (reader.readStringOrNull(offset)) as P;
+    case 8:
+      return (reader.readBoolOrNull(offset)) as P;
     case 9:
       return (reader.readStringOrNull(offset)) as P;
     case 10:
-      return (reader.readBoolOrNull(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 11:
       return (reader.readBoolOrNull(offset)) as P;
     case 12:
@@ -504,54 +502,56 @@ P _sourceDeserializeProp<P>(
     case 17:
       return (reader.readBoolOrNull(offset)) as P;
     case 18:
-      return (reader.readBool(offset)) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 19:
+      return (reader.readBool(offset)) as P;
+    case 20:
       return (_SourceitemTypeValueEnumMap[reader.readByteOrNull(offset)] ??
               ItemType.manga)
           as P;
-    case 20:
-      return (reader.readStringOrNull(offset)) as P;
     case 21:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 22:
       return (reader.readStringOrNull(offset)) as P;
+    case 22:
+      return (reader.readBoolOrNull(offset)) as P;
     case 23:
       return (reader.readStringOrNull(offset)) as P;
     case 24:
       return (reader.readStringOrNull(offset)) as P;
     case 25:
+      return (reader.readStringOrNull(offset)) as P;
+    case 26:
       return (reader.readObjectOrNull<Repo>(
         offset,
         RepoSchema.deserialize,
         allOffsets,
       )) as P;
-    case 26:
-      return (reader.readStringOrNull(offset)) as P;
     case 27:
+      return (reader.readStringOrNull(offset)) as P;
+    case 28:
       return (_SourcesourceCodeLanguageValueEnumMap[reader.readByteOrNull(
                 offset,
               )] ??
               SourceCodeLanguage.dart)
           as P;
-    case 28:
-      return (reader.readStringOrNull(offset)) as P;
     case 29:
-      return (reader.readBoolOrNull(offset)) as P;
-    case 30:
       return (reader.readStringOrNull(offset)) as P;
+    case 30:
+      return (reader.readBoolOrNull(offset)) as P;
     case 31:
+      return (reader.readStringOrNull(offset)) as P;
+    case 32:
       return (reader.readObjectOrNull<Repo>(
         offset,
         RepoSchema.deserialize,
         allOffsets,
       )) as P;
-    case 32:
-      return (reader.readLongOrNull(offset)) as P;
     case 33:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readLongOrNull(offset)) as P;
     case 34:
       return (reader.readStringOrNull(offset)) as P;
     case 35:
+      return (reader.readStringOrNull(offset)) as P;
+    case 4:
       return (reader.readStringOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
