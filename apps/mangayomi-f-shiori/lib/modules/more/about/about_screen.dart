@@ -132,7 +132,7 @@ class AboutScreen extends ConsumerWidget {
                     IconButton(
                       tooltip: 'Discord',
                       onPressed: () => _launchInBrowser(
-                        Uri.parse('https://discord.com/invite/EjfBuYahsP'),
+                        Uri.parse('https://discord.com/invite/f4jFf8ZfdD'),
                       ),
                       icon: const FaIcon(FontAwesomeIcons.discord),
                     ),
