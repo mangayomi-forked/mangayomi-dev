@@ -5,11 +5,11 @@ body:
   - type: dropdown
     id: app
     attributes:
-      label: Which app are you using?
+      label: Which app are you using/referring to?
       options:
         - Mangayomi F
         - Mangayomi F Shiori
-        - Both
+        - Both Apps
         - Sync server
     validations:
       required: true
