@@ -2166,6 +2166,30 @@ abstract class AppLocalizations {
   /// **'This device is no longer paired with the host'**
   String get sync_status_unauthorized;
 
+  /// No description provided for @sync_api_app_needs_update.
+  ///
+  /// In en, this message translates to:
+  /// **'The target server or device has a higher sync version than this app. Update the app to sync.'**
+  String get sync_api_app_needs_update;
+
+  /// No description provided for @sync_api_server_needs_update.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server needs an update to version {version}.'**
+  String sync_api_server_needs_update(Object version);
+
+  /// No description provided for @sync_api_device_needs_update.
+  ///
+  /// In en, this message translates to:
+  /// **'That device needs an update to version {version}.'**
+  String sync_api_device_needs_update(Object version);
+
+  /// No description provided for @sync_api_target_needs_update.
+  ///
+  /// In en, this message translates to:
+  /// **'The sync server or device needs an update to version {version}.'**
+  String sync_api_target_needs_update(Object version);
+
   /// No description provided for @sync_status_unreachable.
   ///
   /// In en, this message translates to:

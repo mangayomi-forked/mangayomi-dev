@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/services/sync/sync_transport.dart';
 import 'package:mangayomi_core/src/rust/api/sync_host.dart';
+import 'package:mangayomi_sync/mangayomi_sync.dart';
 
 /// A host at one address: answering, refusing, or not there at all.
 class _FakeClient implements SyncPeerClient {
@@ -16,10 +17,12 @@ class _FakeClient implements SyncPeerClient {
   final int status;
   final Map<String, dynamic>? answer;
   var calls = 0;
+  final bodies = <Map<String, dynamic>>[];
 
   @override
   Future<SyncPeerResponse> sendSync({required List<int> body}) async {
     calls++;
+    bodies.add(jsonDecode(utf8.decode(body)) as Map<String, dynamic>);
     if (!reachable) throw const SocketException('unreachable');
     return SyncPeerResponse(
       status: status,
@@ -112,6 +115,153 @@ void main() {
       transport(['home', 'domain']).postSync({}),
       throwsA(isA<SocketException>()),
     );
+  });
+
+  group('checkVersion', () {
+    test('sends a probe with the version and since -1', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        answer: {'apiVersion': syncApiVersion, 'kind': 'device'},
+      );
+      await transport(['home']).checkVersion();
+      expect(clients['home']!.bodies.single, {
+        'apiVersion': syncApiVersion,
+        'since': -1,
+      });
+    });
+
+    test('a same-line answer passes', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        answer: {'apiVersion': '0.1.9', 'kind': 'server'},
+      );
+      await transport(['home']).checkVersion();
+    });
+
+    test('a higher line throws appNeedsUpdate with the kind', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        answer: {'apiVersion': '0.2.0', 'kind': 'server'},
+      );
+      await expectLater(
+        transport(['home']).checkVersion(),
+        throwsA(
+          isA<SyncApiIncompatible>()
+              .having(
+                (e) => e.check.verdict,
+                'verdict',
+                SyncApiVerdict.appNeedsUpdate,
+              )
+              .having((e) => e.kind, 'kind', SyncTargetKind.server),
+        ),
+      );
+    });
+
+    test('a lower line throws targetNeedsUpdate with the line', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        answer: {'apiVersion': '0.0.9', 'kind': 'device'},
+      );
+      await expectLater(
+        transport(['home']).checkVersion(),
+        throwsA(
+          isA<SyncApiIncompatible>()
+              .having(
+                (e) => e.check.verdict,
+                'verdict',
+                SyncApiVerdict.targetNeedsUpdate,
+              )
+              .having(
+                (e) => e.check.requiredVersion,
+                'requiredVersion',
+                '0.1.x',
+              )
+              .having((e) => e.kind, 'kind', SyncTargetKind.device),
+        ),
+      );
+    });
+
+    test('a host that refuses the probe for since is the baseline', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        status: 400,
+        answer: {'error': 'since'},
+      );
+      await transport(['home']).checkVersion();
+    });
+
+    test('a 426 answer throws with its version and kind', () async {
+      clients['home'] = _FakeClient(
+        'home',
+        true,
+        status: 426,
+        answer: {
+          'error': 'api_version',
+          'apiVersion': '0.2.0',
+          'kind': 'server',
+        },
+      );
+      await expectLater(
+        transport(['home']).checkVersion(),
+        throwsA(
+          isA<SyncApiIncompatible>()
+              .having(
+                (e) => e.check.verdict,
+                'verdict',
+                SyncApiVerdict.appNeedsUpdate,
+              )
+              .having((e) => e.kind, 'kind', SyncTargetKind.server),
+        ),
+      );
+    });
+
+    test('an unreachable first address gives way for the probe', () async {
+      clients['domain'] = _FakeClient(
+        'domain',
+        true,
+        answer: {'apiVersion': '0.1.0', 'kind': 'server'},
+      );
+      await transport(['home', 'domain']).checkVersion();
+      expect(clients['home']!.calls, 1);
+      expect(clients['domain']!.calls, 1);
+      expect(reached, ['domain']);
+    });
+
+    test('a refusal is the answer: no other address is tried', () async {
+      clients['home'] = _FakeClient('home', true, status: 403);
+      await expectLater(
+        transport(['home', 'domain']).checkVersion(),
+        throwsA(isA<SyncRefused>().having((e) => e.status, 'status', 403)),
+      );
+      expect(clients['domain']!.calls, 0);
+    });
+  });
+
+  test('a 426 on a sync request throws the incompatibility', () async {
+    clients['home'] = _FakeClient(
+      'home',
+      true,
+      status: 426,
+      answer: {'error': 'api_version', 'apiVersion': '0.0.1', 'kind': 'server'},
+    );
+    await expectLater(
+      transport(['home', 'domain']).postSync({}),
+      throwsA(
+        isA<SyncApiIncompatible>()
+            .having(
+              (e) => e.check.verdict,
+              'verdict',
+              SyncApiVerdict.targetNeedsUpdate,
+            )
+            .having((e) => e.kind, 'kind', SyncTargetKind.server),
+      ),
+    );
+    expect(clients['domain']!.calls, 0);
   });
 
   test('the addresses to try put the last one that answered first', () {

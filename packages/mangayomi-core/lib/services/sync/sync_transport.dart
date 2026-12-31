@@ -8,8 +8,10 @@ import 'package:mangayomi_core/src/rust/api/sync_host.dart';
 import 'package:mangayomi_sync/mangayomi_sync.dart';
 
 abstract interface class SyncTransport {
-  /// Whether the other end speaks this build's protocol.
-  Future<bool> checkVersion();
+  /// Returns normally when the other end speaks a compatible version line;
+  /// throws [SyncApiIncompatible] when one side needs an update, and any
+  /// other transport failure as itself.
+  Future<void> checkVersion();
 
   /// The decoded response. Throws [SyncRefused] when the other end refused
   /// the request, and what reaching it threw when it could not be reached.
@@ -63,6 +65,20 @@ class SyncRefused implements Exception {
       'SyncRefused: HTTP $status${reason == null ? '' : ', $reason'}';
 }
 
+/// The other end speaks another version line than this build: one side has
+/// to be updated before they can sync.
+class SyncApiIncompatible implements Exception {
+  SyncApiIncompatible(this.check, this.kind);
+
+  final SyncApiCheck check;
+  final SyncTargetKind kind;
+
+  @override
+  String toString() =>
+      'SyncApiIncompatible: ${check.verdict.name} '
+      '(${kind.name}, peer ${check.peerVersion ?? 'unknown'})';
+}
+
 /// A host on another device or a sync server it was paired with, which
 /// only answers devices paired with it, reached at the first of its
 /// addresses that answers.
@@ -82,14 +98,62 @@ class PeerSyncTransport implements SyncTransport {
   final _clients = <String, SyncPeerClient>{};
   var _current = 0;
 
-  /// Host and device are both this app, and the host has no version route:
-  /// a mismatch shows as a refused request.
   @override
-  Future<bool> checkVersion() async => true;
+  Future<void> checkVersion() async {
+    final response = await _send(
+      utf8.encode(jsonEncode(syncApiProbeRequest())),
+    );
+    if (response.status == 200) {
+      final map = _decodeOrEmpty(response.body);
+      final check = checkSyncApiVersion(_peerVersion(map));
+      if (check.verdict != SyncApiVerdict.compatible) {
+        throw SyncApiIncompatible(check, parseSyncTargetKind(map['kind']));
+      }
+      return;
+    }
+    if (response.status == 426) {
+      final map = _decodeOrEmpty(response.body);
+      throw SyncApiIncompatible(
+        checkSyncApiVersion(_peerVersion(map)),
+        parseSyncTargetKind(map['kind']),
+      );
+    }
+    if (response.status == 400) {
+      final map = _decodeOrEmpty(response.body);
+      // A host from before versioning rejects the probe for its `since`,
+      // before doing anything with the request: it speaks the baseline.
+      if (map['error'] == 'since') {
+        final check = checkSyncApiVersion(null);
+        if (check.verdict != SyncApiVerdict.compatible) {
+          throw SyncApiIncompatible(check, SyncTargetKind.unknown);
+        }
+        return;
+      }
+    }
+    throw SyncRefused.fromBody(response.status, response.body);
+  }
 
   @override
   Future<Map<String, dynamic>> postSync(Map<String, dynamic> body) async {
-    final bytes = utf8.encode(jsonEncode(body));
+    final response = await _send(utf8.encode(jsonEncode(body)));
+    if (response.status == 426) {
+      final map = _decodeOrEmpty(response.body);
+      final check = checkSyncApiVersion(_peerVersion(map));
+      if (check.verdict != SyncApiVerdict.compatible) {
+        throw SyncApiIncompatible(check, parseSyncTargetKind(map['kind']));
+      }
+      throw SyncRefused.fromBody(426, response.body);
+    }
+    if (response.status != 200) {
+      throw SyncRefused.fromBody(response.status, response.body);
+    }
+    return jsonDecode(utf8.decode(response.body)) as Map<String, dynamic>;
+  }
+
+  /// Sends [bytes] to the first address that answers, starting at the one
+  /// that answered last. Only a failure to reach is retried at the next
+  /// address: a response, whatever its status, is an answer from the host.
+  Future<SyncPeerResponse> _send(List<int> bytes) async {
     Object? failure;
     StackTrace? failureStack;
     for (var tried = 0; tried < _addresses.length; tried++) {
@@ -112,12 +176,24 @@ class PeerSyncTransport implements SyncTransport {
         _current = index;
         onReached?.call(address);
       }
-      if (response.status != 200) {
-        throw SyncRefused.fromBody(response.status, response.body);
-      }
-      return jsonDecode(utf8.decode(response.body)) as Map<String, dynamic>;
+      return response;
     }
     Error.throwWithStackTrace(failure!, failureStack!);
+  }
+
+  static String? _peerVersion(Map<String, dynamic> map) =>
+      map[syncApiVersionKey] is String
+      ? map[syncApiVersionKey] as String
+      : null;
+
+  static Map<String, dynamic> _decodeOrEmpty(List<int> body) {
+    try {
+      final json = jsonDecode(utf8.decode(body));
+      if (json is Map) return Map<String, dynamic>.from(json);
+    } on FormatException {
+      // Not JSON: no version to read.
+    }
+    return const {};
   }
 }
 
@@ -128,7 +204,7 @@ class LocalSyncTransport implements SyncTransport {
   final SyncEngine _engine;
 
   @override
-  Future<bool> checkVersion() async => true;
+  Future<void> checkVersion() async {}
 
   @override
   Future<Map<String, dynamic>> postSync(Map<String, dynamic> body) async {

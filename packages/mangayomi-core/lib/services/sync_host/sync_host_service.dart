@@ -175,6 +175,14 @@ class SyncHostService {
     } on FormatException {
       return _plain(400);
     }
+    final reply = syncApiHostReply(json, kind: SyncTargetKind.device);
+    if (reply != null) {
+      return SyncHostResponse(
+        status: reply.status,
+        body: utf8.encode(jsonEncode(reply.body)),
+        approvePeer: false,
+      );
+    }
     try {
       final response = _engine.handle(json);
       onSynced?.call();

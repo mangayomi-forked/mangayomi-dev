@@ -514,6 +514,25 @@
   "sync_status_checking": "Checking connection...",
   "sync_status_connected": "Connected",
   "sync_status_unauthorized": "This device is no longer paired with the host",
+  "sync_api_app_needs_update": "The target server or device has a higher sync version than this app. Update the app to sync.",
+  "sync_api_server_needs_update": "The sync server needs an update to version {version}.",
+  "@sync_api_server_needs_update": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "sync_api_device_needs_update": "That device needs an update to version {version}.",
+  "@sync_api_device_needs_update": {
+    "placeholders": {
+      "version": {}
+    }
+  },
+  "sync_api_target_needs_update": "The sync server or device needs an update to version {version}.",
+  "@sync_api_target_needs_update": {
+    "placeholders": {
+      "version": {}
+    }
+  },
   "sync_status_unreachable": "Can't reach server",
   "sync_section_general": "General",
   "sync_on": "Enable sync",

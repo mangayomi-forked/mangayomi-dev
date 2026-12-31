@@ -1185,6 +1185,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sync_status_unauthorized => 'لم يعد هذا الجهاز مقترنًا بالمضيف';
 
   @override
+  String get sync_api_app_needs_update =>
+      'The target server or device has a higher sync version than this app. Update the app to sync.';
+
+  @override
+  String sync_api_server_needs_update(Object version) {
+    return 'The sync server needs an update to version $version.';
+  }
+
+  @override
+  String sync_api_device_needs_update(Object version) {
+    return 'That device needs an update to version $version.';
+  }
+
+  @override
+  String sync_api_target_needs_update(Object version) {
+    return 'The sync server or device needs an update to version $version.';
+  }
+
+  @override
   String get sync_status_unreachable => 'تعذر الوصول إلى الخادم';
 
   @override

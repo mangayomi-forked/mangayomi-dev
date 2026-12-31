@@ -20,18 +20,42 @@ enum PeerPairingOutcome {
 
   /// No address in the invite answered as the host it names.
   unreachable,
+
+  /// The host speaks an older version line: it needs an update.
+  targetNeedsUpdate,
+
+  /// The host speaks a newer version line: this app needs an update.
+  appNeedsUpdate,
 }
 
 /// How long the host's user has to accept the device, plus the way there.
 const _pairingTimeout = Duration(minutes: 2, seconds: 15);
 
 /// Pairs with the host [invite] names. On [PeerPairingOutcome.paired], the
-/// address that answered is in `server`.
-Future<({PeerPairingOutcome outcome, String? server})> pairWithHost(
+/// address that answered is in `server`. An invite from another version
+/// line is turned away before anything is sent, with `apiCheck` saying
+/// which side is behind.
+Future<({PeerPairingOutcome outcome, String? server, SyncApiCheck? apiCheck})>
+pairWithHost(
   PairingInvite invite, {
   SyncSecrets? secrets,
   String? deviceName,
 }) async {
+  final check = checkSyncApiVersion(invite.apiVersion);
+  if (check.verdict == SyncApiVerdict.targetNeedsUpdate) {
+    return (
+      outcome: PeerPairingOutcome.targetNeedsUpdate,
+      server: null,
+      apiCheck: check,
+    );
+  }
+  if (check.verdict == SyncApiVerdict.appNeedsUpdate) {
+    return (
+      outcome: PeerPairingOutcome.appNeedsUpdate,
+      server: null,
+      apiCheck: check,
+    );
+  }
   final identity = await (secrets ?? SyncSecrets()).identity();
   deviceName ??= await thisDeviceName();
   for (final address in invite.addresses) {
@@ -57,9 +81,14 @@ Future<({PeerPairingOutcome outcome, String? server})> pairWithHost(
     return (
       outcome: outcome,
       server: outcome == PeerPairingOutcome.paired ? address : null,
+      apiCheck: null,
     );
   }
-  return (outcome: PeerPairingOutcome.unreachable, server: null);
+  return (
+    outcome: PeerPairingOutcome.unreachable,
+    server: null,
+    apiCheck: null,
+  );
 }
 
 /// What the host's user sees when this device asks to pair.

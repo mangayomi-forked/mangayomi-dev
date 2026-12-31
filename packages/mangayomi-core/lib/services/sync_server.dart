@@ -21,6 +21,7 @@ import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/providers/show_updates_badge_state_provider.dart';
 import 'package:mangayomi_core/providers/tint_surfaces_state_provider.dart';
 import 'package:mangayomi_core/services/background_work/background_work.dart';
+import 'package:mangayomi_core/services/sync/sync_api_messages.dart';
 import 'package:mangayomi_core/services/sync/sync_change_collector.dart';
 import 'package:mangayomi_core/services/sync/sync_entity_applier.dart';
 import 'package:mangayomi_core/services/sync/sync_transport.dart';
@@ -30,6 +31,7 @@ import 'package:mangayomi_core/src/rust/api/sync_host.dart';
 import 'package:mangayomi_core/utils/client_id.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
 import 'package:mangayomi_core/utils/log/logger.dart';
+import 'package:mangayomi_sync/mangayomi_sync.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'sync_server.g.dart';
 
@@ -87,12 +89,7 @@ class SyncServer extends _$SyncServer {
         return false;
       }
       _transport = transport;
-      if (!await _transport.checkVersion()) {
-        if (!silent && l10n != null) {
-          botToast(l10n.sync_failed, second: 5);
-        }
-        return false;
-      }
+      await _transport.checkVersion();
       if (!ref.mounted) return false;
       // Cheap safety net: covers a row created earlier in this same running
       // session, which the once-at-launch sweep in main.dart couldn't have
@@ -137,6 +134,18 @@ class SyncServer extends _$SyncServer {
         botToast(l10n.sync_finished, second: 2);
       }
       return true;
+    } on SyncApiIncompatible catch (error, stack) {
+      if (silent || l10n == null) {
+        recordError(error, stack: stack, source: 'sync');
+      } else {
+        toastError(
+          error,
+          stack: stack,
+          source: 'sync',
+          message: syncApiMessage(l10n, error.check, error.kind),
+        );
+      }
+      return false;
     } catch (error, stack) {
       if (silent) {
         recordError(error, stack: stack, source: 'sync');
@@ -195,6 +204,7 @@ class SyncServer extends _$SyncServer {
       if (!ref.mounted) return false;
       final hasChunk = chunkIndex < chunks.length;
       final body = <String, dynamic>{
+        'apiVersion': syncApiVersion,
         'since': since,
         'sessionToken': ?sessionToken,
         'cursors': ?cursors,
