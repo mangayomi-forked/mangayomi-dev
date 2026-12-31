@@ -2064,12 +2064,6 @@ abstract class AppLocalizations {
   /// **'Sync'**
   String get syncing;
 
-  /// No description provided for @sync_logged.
-  ///
-  /// In en, this message translates to:
-  /// **'Login successful'**
-  String get sync_logged;
-
   /// No description provided for @syncing_subtitle.
   ///
   /// In en, this message translates to:
@@ -2181,7 +2175,7 @@ abstract class AppLocalizations {
   /// No description provided for @sync_status_unauthorized.
   ///
   /// In en, this message translates to:
-  /// **'Session expired, please log in again'**
+  /// **'This device is no longer paired with the host'**
   String get sync_status_unauthorized;
 
   /// No description provided for @sync_status_unreachable.
@@ -3773,12 +3767,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Get M-Extension-Server'**
   String get get_m_extension_server;
-
-  /// No description provided for @get_sync_server.
-  ///
-  /// In en, this message translates to:
-  /// **'Get Sync Server here'**
-  String get get_sync_server;
 
   /// No description provided for @undefined.
   ///

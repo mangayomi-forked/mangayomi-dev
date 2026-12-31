@@ -1124,9 +1124,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get syncing => 'Sincronizar';
 
   @override
-  String get sync_logged => 'Inicio de sesión exitoso';
-
-  @override
   String get syncing_subtitle =>
       'Sincroniza tu progreso en varios dispositivos a través de un servidor propio. Echa un vistazo a nuestro servidor Discord para más información.';
 
@@ -1188,7 +1185,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'Sesión expirada, por favor inicie sesión de nuevo';
+      'Este dispositivo ya no está emparejado con el host';
 
   @override
   String get sync_status_unreachable => 'No se puede conectar al servidor';
@@ -2073,9 +2070,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'Obtener M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Obtener servidor de sincronización aquí';
 
   @override
   String get undefined => 'Indefinido';
@@ -6388,9 +6382,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
   String get syncing => 'Sincronizando';
 
   @override
-  String get sync_logged => 'Inicio de sesión exitoso';
-
-  @override
   String get syncing_subtitle =>
       'Sincroniza tu progreso en varios dispositivos a través de un servidor propio. Echa un vistazo a nuestro servidor Discord para más información.';
 
@@ -6452,7 +6443,7 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get sync_status_unauthorized =>
-      'Sesión expirada, por favor inicie sesión de nuevo';
+      'Este dispositivo ya no está emparejado con el host';
 
   @override
   String get sync_status_unreachable => 'No se puede conectar al servidor';
@@ -7337,9 +7328,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get get_m_extension_server => 'Obtener M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Obtener servidor de sincronización aquí';
 
   @override
   String get undefined => 'Indefinido';

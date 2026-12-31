@@ -1122,9 +1122,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get syncing => 'Sincronizando';
 
   @override
-  String get sync_logged => 'Login bem-sucedido';
-
-  @override
   String get syncing_subtitle =>
       'Sincroniza o teu progresso em vários dispositivos através de um \nserver auto-hospedado. Consulta o nosso servidor discord para mais informações!';
 
@@ -1186,7 +1183,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'Sessão expirada, inicie sessão novamente';
+      'Este dispositivo já não está emparelhado com o anfitrião';
 
   @override
   String get sync_status_unreachable => 'Servidor inacessível';
@@ -2066,9 +2063,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'Obter M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Obter servidor de sincronização aqui';
 
   @override
   String get undefined => 'Indefinido';
@@ -6373,9 +6367,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
   String get syncing => 'Sincronizar';
 
   @override
-  String get sync_logged => 'Login bem-sucedido';
-
-  @override
   String get syncing_subtitle =>
       'Sincronize seu progresso em vários dispositivos por meio de um \nservidor auto-hospedado. Confira nosso servidor discord para obter mais informações!';
 
@@ -6437,7 +6428,7 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get sync_status_unauthorized =>
-      'Sessão expirada, inicie sessão novamente';
+      'Este dispositivo não está mais pareado com o host';
 
   @override
   String get sync_status_unreachable => 'Servidor inacessível';
@@ -7318,9 +7309,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get get_m_extension_server => 'Obter M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Obter servidor de sincronização aqui';
 
   @override
   String get undefined => 'Indefinido';

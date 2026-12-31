@@ -1127,9 +1127,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get syncing => 'Sincronizzazione';
 
   @override
-  String get sync_logged => 'Accesso riuscito';
-
-  @override
   String get syncing_subtitle =>
       'Sincronizza i tuoi progressi su più dispositivi tramite un server discord auto-ospitato. Per maggiori informazioni, visita il nostro server discord!';
 
@@ -1191,7 +1188,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'Sessione scaduta, effettua nuovamente l\'accesso';
+      'Questo dispositivo non è più abbinato all\'host';
 
   @override
   String get sync_status_unreachable => 'Server non raggiungibile';
@@ -2073,9 +2070,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'Ottieni M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Ottieni il server di sincronizzazione qui';
 
   @override
   String get undefined => 'Non definito';

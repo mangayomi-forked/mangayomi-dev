@@ -1118,9 +1118,6 @@ class AppLocalizationsAs extends AppLocalizations {
   String get syncing => 'সমন্বয় কৰি আছে';
 
   @override
-  String get sync_logged => 'লগইন সফল';
-
-  @override
   String get syncing_subtitle =>
       'স্ব-হোষ্ট কৰা চাৰ্ভাৰৰ জৰিয়তে একাধিক ডিভাইচত আপোনাৰ প্ৰগতি সমন্বয় কৰক। অধিক তথ্যৰ বাবে আমাৰ ডিস্ক\'ৰ্ড চাৰ্ভাৰ চাওক!';
 
@@ -1182,7 +1179,7 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'অধিবেশনৰ ম্যাদ উকলিল, অনুগ্ৰহ কৰি পুনৰ লগইন কৰক';
+      'এই ডিভাইচটো হোষ্টৰ সৈতে এতিয়া যোৰাবদ্ধ নহয়';
 
   @override
   String get sync_status_unreachable => 'চাৰ্ভাৰ পোৱা নগ\'ল';
@@ -2048,9 +2045,6 @@ class AppLocalizationsAs extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'M-Extension-Server প্ৰাপ্ত কৰক';
-
-  @override
-  String get get_sync_server => 'সিংক চাৰ্ভাৰ ইয়াত প্ৰাপ্ত কৰক';
 
   @override
   String get undefined => 'অপৰিভাষিত';

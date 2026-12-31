@@ -1128,9 +1128,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get syncing => 'مزامنة';
 
   @override
-  String get sync_logged => 'تم تسجيل الدخول بنجاح';
-
-  @override
   String get syncing_subtitle =>
       'قم بمزامنة تقدمك عبر أجهزة متعددة عبر خادم مستضاف ذاتيًا. اطّلع على خادم الخلاف الخاص بنا لمزيد من المعلومات!';
 
@@ -1191,8 +1188,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sync_status_connected => 'متصل';
 
   @override
-  String get sync_status_unauthorized =>
-      'انتهت الجلسة، يرجى تسجيل الدخول مرة أخرى';
+  String get sync_status_unauthorized => 'لم يعد هذا الجهاز مقترنًا بالمضيف';
 
   @override
   String get sync_status_unreachable => 'تعذر الوصول إلى الخادم';
@@ -2062,9 +2058,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'احصل على M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'احصل على خادم المزامنة من هنا';
 
   @override
   String get undefined => 'غير محدد';

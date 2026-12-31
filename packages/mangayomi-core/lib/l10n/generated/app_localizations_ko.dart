@@ -1099,9 +1099,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get syncing => '동기화';
 
   @override
-  String get sync_logged => '로그인 성공';
-
-  @override
   String get syncing_subtitle =>
       '셀프 호스팅 서버를 통해 여러 기기 간에 진행 상황을 동기화합니다. 자세한 내용은 디스코드 서버를 확인하세요!';
 
@@ -1161,7 +1158,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get sync_status_connected => '연결됨';
 
   @override
-  String get sync_status_unauthorized => '세션이 만료되었습니다. 다시 로그인하세요.';
+  String get sync_status_unauthorized => '이 기기는 더 이상 호스트와 페어링되지 않았습니다';
 
   @override
   String get sync_status_unreachable => '서버에 연결할 수 없음';
@@ -2010,9 +2007,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'M-Extension-Server 받기';
-
-  @override
-  String get get_sync_server => '여기에서 동기화 서버 받기';
 
   @override
   String get undefined => '정의되지 않음';
