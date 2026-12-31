@@ -82,21 +82,18 @@ mixin ChapterReaderSettingsMixin on ChapterControllerMixin {
   /// the global settings object. Calls [onSettingsMutated] afterwards so
   /// controllers can react (e.g. invalidate cached settings).
   void setAutoScroll(bool value, double offset) {
-    List<AutoScrollPages>? autoScrollPagesList = [];
-    for (var autoScrollPages in getIsarSetting().autoScrollPages ?? []) {
-      if (autoScrollPages.mangaId != getManga().id) {
-        autoScrollPagesList.add(autoScrollPages);
-      }
-    }
-    autoScrollPagesList.add(
-      AutoScrollPages()
-        ..mangaId = getManga().id
-        ..pageOffset = offset
-        ..autoScroll = value,
-    );
-    settingsRepository.save(
-      getIsarSetting()..autoScrollPages = autoScrollPagesList,
-    );
+    final mangaId = getManga().id;
+    settingsRepository.update((s) {
+      final autoScrollPagesList = <AutoScrollPages>[
+        for (final autoScrollPages in s.autoScrollPages ?? [])
+          if (autoScrollPages.mangaId != mangaId) autoScrollPages,
+        AutoScrollPages()
+          ..mangaId = mangaId
+          ..pageOffset = offset
+          ..autoScroll = value,
+      ];
+      s.autoScrollPages = autoScrollPagesList;
+    });
     onSettingsMutated();
   }
 
@@ -120,20 +117,17 @@ mixin ChapterReaderSettingsMixin on ChapterControllerMixin {
 
   /// Persists the [PageMode] for the current manga / novel.
   void setPageMode(PageMode newPageMode) {
-    List<PersonalPageMode>? personalPageModeLists = [];
-    for (var personalPageMode in getIsarSetting().personalPageModeList ?? []) {
-      if (personalPageMode.mangaId != getManga().id) {
-        personalPageModeLists.add(personalPageMode);
-      }
-    }
-    personalPageModeLists.add(
-      PersonalPageMode()
-        ..mangaId = getManga().id
-        ..pageMode = newPageMode,
-    );
-    settingsRepository.save(
-      getIsarSetting()..personalPageModeList = personalPageModeLists,
-    );
+    final mangaId = getManga().id;
+    settingsRepository.update((s) {
+      final personalPageModeList = <PersonalPageMode>[
+        for (final personalPageMode in s.personalPageModeList ?? [])
+          if (personalPageMode.mangaId != mangaId) personalPageMode,
+        PersonalPageMode()
+          ..mangaId = mangaId
+          ..pageMode = newPageMode,
+      ];
+      s.personalPageModeList = personalPageModeList;
+    });
     onSettingsMutated();
   }
 }

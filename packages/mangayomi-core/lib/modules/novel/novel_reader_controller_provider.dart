@@ -41,21 +41,17 @@ class NovelReaderController extends _$NovelReaderController
   }
 
   void setReaderMode(ReaderMode newReaderMode) {
-    List<PersonalReaderMode>? personalReaderModeLists = [];
-    for (var personalReaderMode
-        in getIsarSetting().personalReaderModeList ?? []) {
-      if (personalReaderMode.mangaId != getManga().id) {
-        personalReaderModeLists.add(personalReaderMode);
-      }
-    }
-    personalReaderModeLists.add(
-      PersonalReaderMode()
-        ..mangaId = getManga().id
-        ..readerMode = newReaderMode,
-    );
-    settingsRepository.save(
-      getIsarSetting()..personalReaderModeList = personalReaderModeLists,
-    );
+    final mangaId = getManga().id;
+    settingsRepository.update((s) {
+      final personalReaderModeList = <PersonalReaderMode>[
+        for (final personalReaderMode in s.personalReaderModeList ?? [])
+          if (personalReaderMode.mangaId != mangaId) personalReaderMode,
+        PersonalReaderMode()
+          ..mangaId = mangaId
+          ..readerMode = newReaderMode,
+      ];
+      s.personalReaderModeList = personalReaderModeList;
+    });
     onSettingsMutated();
   }
 

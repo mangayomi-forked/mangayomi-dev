@@ -342,7 +342,7 @@ class ScanlatorsFilterState extends _$ScanlatorsFilterState {
     return scanlators;
   }
 
-  void set(List<String> filterScanlators) async {
+  void set(List<String> filterScanlators) {
     final settings = settingsRepository.current;
     var value = FilterScanlator()
       ..scanlators = filterScanlators
@@ -357,7 +357,7 @@ class ScanlatorsFilterState extends _$ScanlatorsFilterState {
     settingsRepository.save(
       settings..filterScanlatorList = filterScanlatorList,
     );
-    state = (_getScanlators(), _getFilterScanlator()!, filterScanlators);
+    state = (_getScanlators(), filterScanlators, filterScanlators);
   }
 
   List<String>? _getFilterScanlator() {

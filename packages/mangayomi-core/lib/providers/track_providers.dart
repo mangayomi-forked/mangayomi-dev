@@ -21,10 +21,12 @@ class Tracks extends _$Tracks {
   }
 
   void login(TrackPreference trackPreference) {
+    state = trackPreference;
     trackRepository.savePreference(trackPreference);
   }
 
   void logout() {
+    state = null;
     trackRepository.deletePreference(syncId!);
   }
 
