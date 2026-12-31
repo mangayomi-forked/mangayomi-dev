@@ -1,8 +1,8 @@
 name: Sync Release Repositories
 
-# Manual helper: syncs the app and core files from this commit into one or both
-# release-only repositories without building or creating a release. It only
-# dispatches each target repository's sync.yml workflow.
+# Manual helper: syncs the app, addon and core files from this commit into one
+# or more release-only repositories without building or creating a release. It
+# only dispatches each target repository's sync.yml workflow.
 
 on:
   workflow_dispatch:
@@ -15,6 +15,8 @@ on:
           - both
           - mangayomi-f
           - mangayomi-f-shiori
+          - mangayomi-sync-server
+          - all
 
 permissions:
   contents: read
@@ -44,8 +46,18 @@ jobs:
             mangayomi-f-shiori)
               repos=("mangayomi-forked/mangayomi-f-shiori")
               ;;
+            mangayomi-sync-server)
+              repos=("mangayomi-forked/mangayomi-sync-server")
+              ;;
+            all)
+              repos=(
+                "mangayomi-forked/mangayomi-f"
+                "mangayomi-forked/mangayomi-f-shiori"
+                "mangayomi-forked/mangayomi-sync-server"
+              )
+              ;;
             *)
-              echo "error: unknown target '$TARGET_INPUT'; expected both, mangayomi-f, or mangayomi-f-shiori" >&2
+              echo "error: unknown target '$TARGET_INPUT'; expected both, mangayomi-f, mangayomi-f-shiori, mangayomi-sync-server, or all" >&2
               exit 1
               ;;
           esac
