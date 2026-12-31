@@ -3,8 +3,44 @@ name: CodeQL
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**.go'
+      - '**go.mod'
+      - '**go.sum'
+      - '**.rs'
+      - '**Cargo.toml'
+      - '**Cargo.lock'
+      - '**.py'
+      - '**pyproject.toml'
+      - '**requirements*.txt'
+      - '**.c'
+      - '**.cc'
+      - '**.cpp'
+      - '**.cxx'
+      - '**.h'
+      - '**.hpp'
   pull_request:
     branches: [main]
+    paths:
+      - '.github/workflows/**'
+      - '.github/actions/**'
+      - '**.go'
+      - '**go.mod'
+      - '**go.sum'
+      - '**.rs'
+      - '**Cargo.toml'
+      - '**Cargo.lock'
+      - '**.py'
+      - '**pyproject.toml'
+      - '**requirements*.txt'
+      - '**.c'
+      - '**.cc'
+      - '**.cpp'
+      - '**.cxx'
+      - '**.h'
+      - '**.hpp'
   workflow_dispatch:
   schedule:
     - cron: "30 2 * * 1"
