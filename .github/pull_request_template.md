@@ -7,7 +7,10 @@
 
 - [ ] `apps/mangayomi-f/`
 - [ ] `apps/mangayomi-f-shiori/`
+- [ ] `apps/addons/mangayomi-sync-server/`
 - [ ] `packages/mangayomi-core/`
+- [ ] `packages/mangayomi_sync/`
+- [ ] `packages/mangayomi_sync_host/`
 
 ## How it was tested
 

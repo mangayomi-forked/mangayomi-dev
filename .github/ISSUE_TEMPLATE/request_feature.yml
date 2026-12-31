@@ -1,5 +1,5 @@
 name: ⭐ Feature request
-description: Suggest a feature to improve Mangayomi F or Mangayomi F Shiori
+description: Suggest a feature to improve Mangayomi F, Mangayomi F Shiori, or the sync server
 labels: [Feature request]
 body:
   - type: dropdown
@@ -10,6 +10,7 @@ body:
         - Mangayomi F
         - Mangayomi F Shiori
         - Both
+        - Sync server
     validations:
       required: true
 
@@ -17,7 +18,7 @@ body:
     id: feature-description
     attributes:
       label: Describe your suggested feature
-      description: How can the apps or shared core be improved?
+      description: How can the apps, shared core, or sync server be improved?
       placeholder: |
         Example:
           "It should work like this..."

@@ -1,0 +1,37 @@
+name: ⭐ Feature request
+description: Suggest a feature to improve the sync server
+labels: [Feature request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This repository only holds sync server releases. Source code and development live in [mangayomi-dev](https://github.com/mangayomi-forked/mangayomi-dev).
+
+  - type: textarea
+    id: feature-description
+    attributes:
+      label: Describe your suggested feature
+      description: How can the sync server be improved?
+      placeholder: |
+        Example:
+          "It should work like this..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: other-details
+    attributes:
+      label: Other details
+      placeholder: |
+        Additional details and attachments.
+
+  - type: checkboxes
+    id: acknowledgements
+    attributes:
+      label: Acknowledgements
+      description: Read this carefully, we will close and ignore your issue if you skimmed through this.
+      options:
+        - label: I have searched the existing issues and this is a new ticket, **NOT** a duplicate or related to another open or closed issue.
+          required: true
+        - label: I have written a short but informative title.
+          required: true

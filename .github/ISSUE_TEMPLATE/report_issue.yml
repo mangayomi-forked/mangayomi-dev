@@ -1,5 +1,5 @@
 name: 🐞 Issue report
-description: Report an issue in Mangayomi F, Mangayomi F Shiori, or the shared core
+description: Report an issue in Mangayomi F, Mangayomi F Shiori, the shared core, or the sync server
 labels: [Bug]
 body:
   - type: dropdown
@@ -10,6 +10,7 @@ body:
         - Mangayomi F
         - Mangayomi F Shiori
         - Both
+        - Sync server
     validations:
       required: true
 
@@ -52,7 +53,7 @@ body:
     id: mangayomi-version
     attributes:
       label: Mangayomi version
-      description: You can find your version in **More → About**.
+      description: You can find the app version in **More → About**, or the sync server version from `mangayomi-sync-server --version`.
       placeholder: |
         Example: "1.0.0-beta"
     validations:

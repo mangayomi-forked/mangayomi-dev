@@ -13,6 +13,10 @@ the architecture flag.
 - `apps/mangayomi-f/`: the fork on the framework it used before the
   Shiori rewrite.
 - `apps/mangayomi-f-shiori/`: the app on the Shiori interface.
+- `apps/addons/mangayomi-sync-server/`: the sync server command-line program
+  (Dart CLI plus a Rust native library). It depends only on the shared root
+  packages `packages/mangayomi_sync/` and `packages/mangayomi_sync_host/`,
+  never on `packages/mangayomi-core/` or either app.
 - `packages/mangayomi-core/`: the business half shared by both apps:
   `lib/models/` stored models, `lib/services/` outside work,
   `lib/repositories/` storage, `lib/eval/` extensions, `lib/providers/` shared
@@ -31,9 +35,9 @@ the architecture flag.
 - `.github/` at the repository root owns all workflows and templates. Do not
   add app-local `.github/` directories or workflow files.
 
-`main` is the only development branch. Source for both apps and the core lands
-there; app directories are copied flat into the release-only repositories when
-released.
+`main` is the only development branch. Source for both apps, the core, the
+addon and the shared sync packages lands there; app and addon directories are
+copied flat into their release-only repositories when released.
 
 ## Checks
 
@@ -46,8 +50,17 @@ flutter analyze
 flutter test
 ```
 
-For the pure-Dart sync package (`packages/mangayomi_sync/`): `dart pub get`
-and `dart test`.
+For the pure-Dart sync package (`packages/mangayomi_sync/`): `dart pub get`,
+`dart analyze` and `dart test`. For the Rust host crate
+(`packages/mangayomi_sync_host/`): `cargo test`.
+
+For the sync server addon (`apps/addons/mangayomi-sync-server/`), build its
+native library first, then check the Dart side:
+
+```bash
+cd apps/addons/mangayomi-sync-server/native && cargo build
+cd apps/addons/mangayomi-sync-server && dart pub get && dart analyze && dart test
+```
 
 From the repository root, also run the core boundary check:
 
@@ -62,14 +75,19 @@ release build locally.
 
 ## CI
 
-Root workflows in `.github/workflows/` run analyzer and tests for both apps and
-the core, the pure-Dart sync package tests, plus the core boundary check. They
-trigger on `packages/mangayomi_sync/**` and `packages/mangayomi_sync_host/**`
-as well as the core and app paths.
+Root workflows in `.github/workflows/` run analyzer and tests for both apps,
+the core, the shared sync packages and the sync server addon, plus the core
+boundary check. The app and core CI workflows trigger on
+`packages/mangayomi_sync/**` and `packages/mangayomi_sync_host/**` as well as
+their own paths. The reusable `.github/workflows/ci-sync-server.yml` (job
+`sync server check`) covers the addon and shared sync packages, and triggers on
+`apps/addons/mangayomi-sync-server/**`, `packages/mangayomi_sync/**`,
+`packages/mangayomi_sync_host/**` and its own workflow file.
 
-Pull request automation validates PRs and the required `merge-gate` check
-aggregates the required jobs; `merge-gate` must be green before merge.
-Documentation-only changes skip the build and test jobs.
+Pull request automation classifies changes as core, addon (files under
+`apps/addons/`), ui or other, and runs the matching checks. The required
+`merge-gate` check aggregates the required jobs; `merge-gate` must be green
+before merge. Documentation-only changes skip the build and test jobs.
 
 ## Releasing
 
@@ -85,14 +103,32 @@ changelog change dispatches the release-only repository's `release-notes`
 workflow, which syncs `CHANGELOG.md` into that repository and updates its own
 release message. Running `Sync Release Repositories` manually syncs app and core
 files into one or both release-only repositories (`both`, `mangayomi-f`,
-or `mangayomi-f-shiori`) without building or creating a release. A
-repository secret named `RELEASE_TOKEN` must exist on this repository with
-permission only to trigger workflows (dispatch) in both release-only
-repositories.
+or `mangayomi-f-shiori`), or the addon and shared packages into its release
+repository (`mangayomi-sync-server`, or `all` for every release repository),
+without building or creating a release. A repository secret named
+`RELEASE_TOKEN` must exist on this repository with permission only to trigger
+workflows (dispatch) in all three release-only repositories.
 
 The workflow copies the app directory flat into its release-only repository
 (`mangayomi-f` or `mangayomi-f-shiori`). Release-only repositories are
-generated from `main`; never edit them by hand.
+generated from `main`; never edit them by hand for source, except that their
+workflow files are deployed by hand from the templates under
+`.github/release-only/` (a known limitation: the target repository must be
+created and its workflows copied in before any dispatcher runs).
+
+The sync server releases from its own repository `mangayomi-sync-server`. Its
+version lives in two places in the addon: `version:` in
+`apps/addons/mangayomi-sync-server/pubspec.yaml`, which names the archives and
+drives the release trigger, and `serverVersion` in
+`apps/addons/mangayomi-sync-server/lib/src/admin.dart`, which `--version`, the
+admin API and status report. The release tag is `v<version>`. The root
+dispatcher `.github/workflows/release-sync-server.yml` triggers on a
+`pubspec.yaml` version change and dispatches the release-only repository's
+`release.yml`; `.github/workflows/release-notes-sync-server.yml` triggers on
+`apps/addons/mangayomi-sync-server/CHANGELOG.md` and dispatches its
+`release-notes.yml`. Both dispatchers and the manual sync require
+`RELEASE_TOKEN` to have workflow dispatch access to `mangayomi-sync-server`.
+The addon must never depend on `mangayomi-core` or either app.
 
 Android is signed with the fork's own key, kept in repository secrets and
 backed up outside the repository; losing it forces every installed user to
@@ -124,10 +160,14 @@ not accept `1.0.10.0`). The range check itself is shared from
   expose the `rust/src/api/sync_host.rs` wrapper; the generated Dart bindings
   live in `packages/mangayomi-core/lib/src/rust/`.
 - Shiori extras: `packages/shiori/` is the design system,
-  `packages/remote_webview_interceptor/` the sentinel web view, and
-  `apps/mangayomi-f-shiori/server/` the sync server. The sync engine lives at
-  root `packages/mangayomi_sync/` and the host crate at
-  `packages/mangayomi_sync_host/`.
+  `packages/remote_webview_interceptor/` the sentinel web view. The sync engine
+  lives at root `packages/mangayomi_sync/` and the host crate at
+  `packages/mangayomi_sync_host/`; the sync server addon lives at
+  `apps/addons/mangayomi-sync-server/` and shares only those two root packages
+  with the apps and core.
+- Addon: `apps/addons/mangayomi-sync-server/native/` is its Rust native
+  library, `lib/` the Dart CLI, admin API and SQLite store, `tool/package.dart`
+  the packaging tool, and `CHANGELOG.md` its changelog.
 - Platform folders (`android/`, `ios/`, `linux/`, `macos/`, `windows/`) stay
   with each app.
 

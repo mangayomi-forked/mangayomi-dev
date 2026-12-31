@@ -6,11 +6,15 @@
 
 # mangayomi-dev
 
-One development home for the **2 Mangayomi apps** and the core they share:
+One development home for the **2 Mangayomi apps**, the core they share, and
+the sync server:
 
 - `apps/mangayomi-f/`: the fork on the framework it used before the
   Shiori rewrite.
 - `apps/mangayomi-f-shiori/`: the app on the Shiori interface.
+- `apps/addons/mangayomi-sync-server/`: the sync server command-line program.
+  It depends only on the shared root sync packages, never on the core or the
+  apps.
 - `packages/mangayomi-core/`: the business half shared by both apps, holding
   models, services, storage, extension evaluation, shared state, utilities,
   translations, and the native bridge.
@@ -39,6 +43,20 @@ has its own `pubspec.yaml`; run commands inside the project directory:
 flutter pub get
 flutter analyze
 flutter test
+
+# inside packages/mangayomi_sync
+dart pub get
+dart analyze
+dart test
+
+# inside packages/mangayomi_sync_host
+cargo test
+
+# inside apps/addons/mangayomi-sync-server (native build first)
+(cd native && cargo build)
+dart pub get
+dart analyze
+dart test
 ```
 
 The core boundary check runs from the repository root:
@@ -57,21 +75,23 @@ path dependency, one pull request can change `packages/mangayomi-core/` and
 either or both apps together; keep core changes compatible with both apps. Use
 conventional commit messages.
 
-CI runs analyzer and tests for both apps and the core, the pure-Dart sync
-package tests, plus the core boundary check. The required `merge-gate` check must pass before merge. See `AGENTS.md`
-for the full checks, CI, and release rules.
+CI runs analyzer and tests for both apps, the core, the shared sync packages
+and the sync server addon, plus the core boundary check. The required
+`merge-gate` check must pass before merge. See `AGENTS.md` for the full checks,
+CI, and release rules.
 
 ## Releasing
 
-`mangayomi-f` and `mangayomi-f-shiori` are release-only repositories:
-they receive a flat copy of the corresponding directory under `apps/` from
-`main` when a release is built. A version bump in an app's `pubspec.yaml`
-triggers its release workflow. Source changes go here, never in the
-release-only repositories.
+`mangayomi-f`, `mangayomi-f-shiori` and `mangayomi-sync-server` are
+release-only repositories: they receive a flat copy of the corresponding
+directory under `apps/` from `main` when a release is built. A version bump in
+an app's or the sync server's `pubspec.yaml` triggers its release workflow.
+Source changes go here, never in the release-only repositories.
 
 Running `Sync Release Repositories` manually syncs an app and the core into one
-or both release-only repositories without building a release. Changelog changes
-sync the release repository's `CHANGELOG.md` and update its release message.
+or both app repositories, or the sync server and shared packages into its
+repository, without building a release. Changelog changes sync the release
+repository's `CHANGELOG.md` and update its release message.
 
 ## Extensions
 
@@ -81,4 +101,5 @@ Neither app ships sources. Add extension repositories against our
 
 ## License
 
-Apache-2.0. Each project keeps its own `LICENSE` and original copyright notice.
+Apache-2.0. Each project, including the sync server addon, keeps its own
+`LICENSE` and original copyright notice.

@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🛠️ Development and source
+    url: https://github.com/mangayomi-forked/mangayomi-dev
+    about: Source code, contributions and app issues live in the development repository
