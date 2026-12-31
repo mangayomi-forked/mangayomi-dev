@@ -109,7 +109,7 @@ class _VerticalChapterNavigatorState
       child: Material(
         color: c.ink1.withValues(alpha: Alphas.chrome),
         elevation: 6,
-        shadowColor: Colors.black54,
+        shadowColor: ShioriScrim.shadow,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(ShioriShape.card),
           side: BorderSide(color: c.hairline),
