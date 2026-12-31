@@ -118,6 +118,8 @@ dependencies:
     path: ../../packages/mangayomi-core
   mangayomi_sync:
     path: ../../packages/mangayomi_sync
+  mobile_scanner: ^7.5.0
+  pretty_qr_code: ^3.6.0
 
 dependency_overrides:
   # The package asks for the bridge builder from a tag; locally it is the
