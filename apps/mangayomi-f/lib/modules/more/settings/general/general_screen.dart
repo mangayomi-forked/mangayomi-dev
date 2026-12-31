@@ -132,6 +132,17 @@ class _GeneralStateScreen extends ConsumerState<GeneralScreen> {
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),
+            SwitchListTile(
+              value: ref.watch(libraryUpdateRefreshMetadataProvider),
+              title: Text(l10n.library_update_refresh_metadata),
+              subtitle: Text(
+                l10n.library_update_refresh_metadata_summary,
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+              onChanged: (value) => ref
+                  .read(libraryUpdateRefreshMetadataProvider.notifier)
+                  .set(value),
+            ),
             ExpansionTile(
               title: Text(l10n.dns_over_https),
               initiallyExpanded: doHState.enabled,

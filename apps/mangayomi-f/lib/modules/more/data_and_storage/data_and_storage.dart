@@ -16,6 +16,7 @@ import 'package:mangayomi/modules/more/data_and_storage/widgets/source_managemen
 import 'package:mangayomi/modules/more/data_and_storage/widgets/unified_restore.dart';
 import 'package:mangayomi_core/utils/file_picker_directory.dart';
 import 'package:mangayomi_core/modules/more/settings/downloads/providers/downloads_state_provider.dart';
+import 'package:mangayomi_core/providers/backup_preferences_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/backup_password_storage.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
@@ -29,6 +30,7 @@ class DataAndStorage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final backupFrequency = ref.watch(backupFrequencyStateProvider);
+    final autoBackupRetention = ref.watch(autoBackupRetentionProvider);
     final autoBackupLocation = ref.watch(autoBackupLocationStateProvider);
     final downloadLocationState = ref.watch(downloadLocationStateProvider);
     final totalChapterCacheSize = ref.watch(totalChapterCacheSizeStateProvider);
@@ -199,6 +201,11 @@ class DataAndStorage extends ConsumerWidget {
                 ],
               ),
             ),
+            ListTile(
+              onTap: () => context.push('/backups'),
+              title: Text(l10n.backups),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
             const RollbackLastChangeTile(),
             const MissingSourceCheckTile(),
             const DeleteSourceTile(),
@@ -270,6 +277,71 @@ class DataAndStorage extends ConsumerWidget {
               title: Text(l10n.backup_frequency),
               subtitle: Text(
                 _getBackupFrequencyList(context)[backupFrequency],
+                style: TextStyle(fontSize: 11, color: context.secondaryColor),
+              ),
+            ),
+            ListTile(
+              onTap: () {
+                showDialog(
+                  context: context,
+                  builder: (context) {
+                    const options = [0, 1, 3, 5, 10, 20];
+                    return AlertDialog(
+                      title: Text(l10n.auto_backup_retention),
+                      content: SizedBox(
+                        width: context.width(0.8),
+                        child: RadioGroup(
+                          groupValue: autoBackupRetention,
+                          onChanged: (value) {
+                            ref
+                                .read(autoBackupRetentionProvider.notifier)
+                                .set(value!);
+                            Navigator.pop(context);
+                          },
+                          child: SuperListView.builder(
+                            shrinkWrap: true,
+                            itemCount: options.length,
+                            itemBuilder: (context, index) {
+                              final value = options[index];
+                              return RadioListTile(
+                                dense: true,
+                                contentPadding: const EdgeInsets.all(0),
+                                value: value,
+                                title: Text(
+                                  value == 0
+                                      ? l10n.backup_retention_keep_all
+                                      : l10n.backup_retention_count(value),
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ),
+                      actions: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                              child: Text(
+                                l10n.cancel,
+                                style: TextStyle(color: context.primaryColor),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    );
+                  },
+                );
+              },
+              title: Text(l10n.auto_backup_retention),
+              subtitle: Text(
+                autoBackupRetention == 0
+                    ? l10n.backup_retention_keep_all
+                    : l10n.backup_retention_count(autoBackupRetention),
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),

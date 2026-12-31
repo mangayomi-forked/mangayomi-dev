@@ -23,6 +23,7 @@ import 'package:mangayomi/modules/mass_migration/mass_migration_source_selection
 import 'package:mangayomi/modules/manga/detail/widgets/recommendation_screen.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/related_screen.dart';
 import 'package:mangayomi/modules/manga/detail/widgets/watch_order_screen.dart';
+import 'package:mangayomi/modules/more/data_and_storage/backups_screen.dart';
 import 'package:mangayomi/modules/more/data_and_storage/create_backup.dart';
 import 'package:mangayomi/modules/more/data_and_storage/data_and_storage.dart';
 import 'package:mangayomi/modules/more/settings/appearance/custom_navigation_settings.dart';
@@ -280,6 +281,7 @@ class RouterNotifier extends ChangeNotifier {
       builder: (source) => CreateExtension(editSource: source),
     ),
     _genericRoute(name: "createBackup", child: const CreateBackup()),
+    _genericRoute(name: "backups", child: const BackupsScreen()),
     _genericRoute(
       name: "customNavigationSettings",
       child: const CustomNavigationSettings(),
