@@ -25,6 +25,8 @@ on:
       - 'packages/mangayomi_sync/**'
       - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-core.yml'
+      - '!**/*.md'
+      - '!**/LICENSE'
 
 permissions:
   contents: read

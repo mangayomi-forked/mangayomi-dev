@@ -26,6 +26,8 @@ on:
       - 'packages/mangayomi_sync/**'
       - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-forked.yml'
+      - '!**/*.md'
+      - '!**/LICENSE'
 
 permissions:
   contents: read
