@@ -285,7 +285,7 @@ class DataAndStorage extends ConsumerWidget {
                 showDialog(
                   context: context,
                   builder: (context) {
-                    const options = [0, 1, 3, 5, 10, 20];
+                    const options = [0, 3, 5, 10, 20];
                     return AlertDialog(
                       title: Text(l10n.auto_backup_retention),
                       content: SizedBox(
@@ -308,9 +308,7 @@ class DataAndStorage extends ConsumerWidget {
                                 contentPadding: const EdgeInsets.all(0),
                                 value: value,
                                 title: Text(
-                                  value == 0
-                                      ? l10n.backup_retention_keep_all
-                                      : l10n.backup_retention_count(value),
+                                  _backupRetentionLabel(context, value),
                                 ),
                               );
                             },
@@ -339,9 +337,7 @@ class DataAndStorage extends ConsumerWidget {
               },
               title: Text(l10n.auto_backup_retention),
               subtitle: Text(
-                autoBackupRetention == 0
-                    ? l10n.backup_retention_keep_all
-                    : l10n.backup_retention_count(autoBackupRetention),
+                _backupRetentionLabel(context, autoBackupRetention),
                 style: TextStyle(fontSize: 11, color: context.secondaryColor),
               ),
             ),
@@ -484,6 +480,16 @@ class DataAndStorage extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// The stored retention as a label. There is no singular l10n key, so 1 is
+/// the one literal exception; it is not offered in the dialog but may remain
+/// from an older or hand-edited value.
+String _backupRetentionLabel(BuildContext context, int value) {
+  final l10n = l10nLocalizations(context)!;
+  if (value <= 0) return l10n.backup_retention_keep_all;
+  if (value == 1) return '1 backup';
+  return l10n.backup_retention_count(value);
 }
 
 List<String> _getBackupFrequencyList(BuildContext context) {
