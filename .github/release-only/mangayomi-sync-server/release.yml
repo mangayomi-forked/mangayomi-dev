@@ -252,7 +252,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: mangayomi-sync-server-${{ needs.prepare.outputs.tag }}-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/*
+          path: |
+            dist/*.tar.gz
+            dist/*.zip
           if-no-files-found: error
 
   publish-release:
