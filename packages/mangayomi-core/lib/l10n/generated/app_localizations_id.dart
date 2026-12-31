@@ -1119,9 +1119,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get syncing => 'Sinkronisasi';
 
   @override
-  String get sync_logged => 'Berhasil masuk';
-
-  @override
   String get syncing_subtitle =>
       'Sinkronkan kemajuan Anda di beberapa perangkat melalui \nserver yang dihosting sendiri. Lihat server discord kami untuk info lebih lanjut!';
 
@@ -1182,7 +1179,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get sync_status_connected => 'Terhubung';
 
   @override
-  String get sync_status_unauthorized => 'Sesi berakhir, silakan masuk kembali';
+  String get sync_status_unauthorized =>
+      'Perangkat ini tidak lagi dipasangkan dengan host';
 
   @override
   String get sync_status_unreachable => 'Server tidak dapat dijangkau';
@@ -2054,9 +2052,6 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'Dapatkan M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Dapatkan Server Sinkronisasi di sini';
 
   @override
   String get undefined => 'Tidak terdefinisi';

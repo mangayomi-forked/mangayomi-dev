@@ -1106,9 +1106,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get syncing => '同期中';
 
   @override
-  String get sync_logged => 'ログイン成功';
-
-  @override
   String get syncing_subtitle =>
       'セルフホストサーバーを通じて複数デバイス間で進行状況を同期します。詳細はDiscordサーバーをご覧ください！';
 
@@ -1166,7 +1163,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get sync_status_connected => '接続済み';
 
   @override
-  String get sync_status_unauthorized => 'セッションが切れました。再ログインしてください';
+  String get sync_status_unauthorized => 'このデバイスはホストとペアリングされていません';
 
   @override
   String get sync_status_unreachable => 'サーバーに接続できません';
@@ -2015,9 +2012,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'M-Extension-Serverを入手';
-
-  @override
-  String get get_sync_server => '同期サーバーをここで入手';
 
   @override
   String get undefined => '未定義';

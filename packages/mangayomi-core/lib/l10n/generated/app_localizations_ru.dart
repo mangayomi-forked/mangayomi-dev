@@ -1134,9 +1134,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get syncing => 'Синхронизация';
 
   @override
-  String get sync_logged => 'Вход выполнен успешно';
-
-  @override
   String get syncing_subtitle =>
       'Синхронизируйте свой прогресс на нескольких устройствах через собственный \nserver. Загляните на наш сервер discord для получения дополнительной информации!';
 
@@ -1197,7 +1194,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get sync_status_connected => 'Подключено';
 
   @override
-  String get sync_status_unauthorized => 'Сессия истекла, войдите снова';
+  String get sync_status_unauthorized =>
+      'Это устройство больше не сопряжено с хостом';
 
   @override
   String get sync_status_unreachable => 'Сервер недоступен';
@@ -2077,9 +2075,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'Получить M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'Получить сервер синхронизации здесь';
 
   @override
   String get undefined => 'Не определено';

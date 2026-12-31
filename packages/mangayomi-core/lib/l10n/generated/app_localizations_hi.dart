@@ -1118,9 +1118,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get syncing => 'समन्वयित हो रहा है';
 
   @override
-  String get sync_logged => 'लॉगिन सफल';
-
-  @override
   String get syncing_subtitle =>
       'स्व-होस्ट किए गए सर्वर के माध्यम से कई उपकरणों में अपनी प्रगति को समन्वयित करें। अधिक जानकारी के लिए हमारे डिस्कॉर्ड सर्वर देखें!';
 
@@ -1181,8 +1178,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sync_status_connected => 'कनेक्टेड';
 
   @override
-  String get sync_status_unauthorized =>
-      'सत्र समाप्त हो गया, कृपया पुनः लॉगिन करें';
+  String get sync_status_unauthorized => 'यह डिवाइस अब होस्ट से पेयर नहीं है';
 
   @override
   String get sync_status_unreachable => 'सर्वर तक पहुंच संभव नहीं है';
@@ -2054,9 +2050,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'M-Extension-Server प्राप्त करें';
-
-  @override
-  String get get_sync_server => 'सिंक सर्वर यहां प्राप्त करें';
 
   @override
   String get undefined => 'अपरिभाषित';

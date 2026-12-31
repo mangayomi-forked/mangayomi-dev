@@ -1116,9 +1116,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get syncing => 'همگام‌سازی';
 
   @override
-  String get sync_logged => 'ورود با موفقیت انجام شد';
-
-  @override
   String get syncing_subtitle =>
       'پیشرفت خود را از طریق یک سرور خودمیزبان در چندین دستگاه همگام‌سازی کنید.\nبرای اطلاعات بیشتر به سرور Discord ما سر بزنید!';
 
@@ -1180,7 +1177,7 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'نشست منقضی شده است، لطفاً دوباره وارد شوید';
+      'این دستگاه دیگر با میزبان جفت نشده است';
 
   @override
   String get sync_status_unreachable => 'عدم دسترسی به سرور';
@@ -2063,9 +2060,6 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'دریافت M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'دریافت سرور همگام‌سازی از اینجا';
 
   @override
   String get undefined => 'تعریف‌نشده';

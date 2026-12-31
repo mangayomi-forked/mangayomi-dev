@@ -1114,9 +1114,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get syncing => 'Senkrone etme';
 
   @override
-  String get sync_logged => 'Giriş başarılı';
-
-  @override
   String get syncing_subtitle =>
       'İlerlemenizi kendi barındırdığınız bir \nserver aracılığıyla birden fazla cihaz arasında senkronize edin. Daha fazla bilgi için discord sunucumuza göz atın!';
 
@@ -1178,7 +1175,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'Oturum süresi doldu, lütfen tekrar giriş yapın';
+      'Bu cihaz artık ana makineyle eşleşmiyor';
 
   @override
   String get sync_status_unreachable => 'Sunucuya ulaşılamıyor';
@@ -2058,9 +2055,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'M-Extension-Server\'i edinin';
-
-  @override
-  String get get_sync_server => 'Senkronizasyon Sunucusunu buradan alın';
 
   @override
   String get undefined => 'Tanımsız';

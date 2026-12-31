@@ -1116,9 +1116,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get syncing => 'การซิงค์';
 
   @override
-  String get sync_logged => 'เข้าสู่ระบบสำเร็จ';
-
-  @override
   String get syncing_subtitle =>
       'ซิงค์ความคืบหน้าของคุณระหว่างอุปกรณ์ต่างๆ ผ่านเซิร์ฟเวอร์ที่โฮสต์ด้วยตนเอง ดูข้อมูลเพิ่มเติมได้ที่เซิร์ฟเวอร์ Discord ของเรา';
 
@@ -1179,7 +1176,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sync_status_unauthorized =>
-      'เซสชันหมดอายุ โปรดเข้าสู่ระบบอีกครั้ง';
+      'อุปกรณ์นี้ไม่ได้จับคู่กับโฮสต์อีกต่อไป';
 
   @override
   String get sync_status_unreachable => 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้';
@@ -2048,9 +2045,6 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get get_m_extension_server => 'รับ M-Extension-Server';
-
-  @override
-  String get get_sync_server => 'รับเซิร์ฟเวอร์ซิงค์ที่นี่';
 
   @override
   String get undefined => 'ไม่ได้กำหนด';

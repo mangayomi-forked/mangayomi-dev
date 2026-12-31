@@ -1092,9 +1092,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get syncing => '同步';
 
   @override
-  String get sync_logged => '登录成功';
-
-  @override
   String get syncing_subtitle =>
       '通过自托管的 \n服务器在多个设备上同步你的进度。查看我们的 discord 服务器，了解更多信息！';
 
@@ -1152,7 +1149,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sync_status_connected => '已连接';
 
   @override
-  String get sync_status_unauthorized => '会话已过期，请重新登录';
+  String get sync_status_unauthorized => '此设备不再与该主机配对';
 
   @override
   String get sync_status_unreachable => '无法连接到服务器';
@@ -1989,9 +1986,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get get_m_extension_server => '获取 M-Extension-Server';
-
-  @override
-  String get get_sync_server => '在此获取同步服务器';
 
   @override
   String get undefined => '未定义';

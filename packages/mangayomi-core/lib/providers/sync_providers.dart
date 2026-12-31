@@ -14,28 +14,6 @@ class Synching extends _$Synching {
         SyncPreference(syncId: 1);
   }
 
-  void login(String server, String email, String authToken) {
-    final fromHost =
-        state.hostFingerprint != null ||
-        state.server == SyncPreference.thisDeviceHost;
-    syncPreferenceRepository.save(
-      state
-        ..server = server
-        ..email = email
-        ..authToken = authToken
-        ..hostFingerprint = null
-        ..hostAddresses = null,
-    );
-    // What the host sent says nothing of what the server has.
-    if (fromHost) _startOver();
-    ref.invalidateSelf();
-  }
-
-  void logout() {
-    syncPreferenceRepository.save(state..authToken = null);
-    ref.invalidateSelf();
-  }
-
   /// Syncs from now on with the host at [server], whose certificate has
   /// [fingerprint], from the start: it has nothing this device sent yet.
   /// [addresses] are the others it may be reached at.
@@ -49,9 +27,7 @@ class Synching extends _$Synching {
       state
         ..server = server
         ..hostFingerprint = fingerprint
-        ..hostAddresses = addresses.isEmpty ? null : addresses
-        ..authToken = null
-        ..email = null,
+        ..hostAddresses = addresses.isEmpty ? null : addresses,
     );
     ref.invalidateSelf();
   }
@@ -63,9 +39,7 @@ class Synching extends _$Synching {
       state
         ..server = SyncPreference.thisDeviceHost
         ..hostFingerprint = null
-        ..hostAddresses = null
-        ..authToken = null
-        ..email = null,
+        ..hostAddresses = null,
     );
     ref.invalidateSelf();
   }
@@ -129,11 +103,6 @@ class Synching extends _$Synching {
         ..since = since
         ..lastSync = lastSync,
     );
-    ref.invalidateSelf();
-  }
-
-  void setServer(String? server) {
-    syncPreferenceRepository.save(state..server = server);
     ref.invalidateSelf();
   }
 
