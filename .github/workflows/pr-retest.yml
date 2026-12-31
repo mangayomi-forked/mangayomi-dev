@@ -36,6 +36,8 @@ jobs:
       class: ${{ steps.prep.outputs.class }}
       apps: ${{ steps.prep.outputs.apps }}
       addons: ${{ steps.prep.outputs.addons }}
+      touch_core: ${{ steps.prep.outputs.touch_core }}
+      touch_sync: ${{ steps.prep.outputs.touch_sync }}
       touch_forked: ${{ steps.prep.outputs.touch_forked }}
       touch_shiori: ${{ steps.prep.outputs.touch_shiori }}
       touch_addon: ${{ steps.prep.outputs.touch_addon }}
@@ -185,6 +187,11 @@ jobs:
 
           apps_csv=$(printf '%s' "$payload" | jq -r '(.apps // []) | join(",")')
           addons_csv=$(printf '%s' "$payload" | jq -r '(.addons // []) | join(",")')
+          touch_core=$(printf '%s' "$payload" | jq -r 'if .touch_core == true then "true" else "false" end')
+          touch_sync=$(printf '%s' "$payload" | jq -r 'if .touch_sync == true then "true" else "false" end')
+          if [ "$pr_class" = "core" ] && [ "$touch_core" != "true" ] && [ "$touch_sync" != "true" ]; then
+            touch_core=true
+          fi
           touch_forked=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-f")) != null')
           touch_shiori=$(printf '%s' "$payload" | jq -r '((.apps // []) | index("mangayomi-f-shiori")) != null')
           touch_addon=$(printf '%s' "$payload" | jq -r '((.addons // []) | length) > 0')
@@ -211,6 +218,8 @@ jobs:
             echo "class=$pr_class"
             echo "apps=$apps_csv"
             echo "addons=$addons_csv"
+            echo "touch_core=$touch_core"
+            echo "touch_sync=$touch_sync"
             echo "touch_forked=$touch_forked"
             echo "touch_shiori=$touch_shiori"
             echo "touch_addon=$touch_addon"
@@ -340,6 +349,8 @@ jobs:
       PR_CLASS: ${{ needs.prepare.outputs.class }}
       APPS_CSV: ${{ needs.prepare.outputs.apps }}
       ADDONS_CSV: ${{ needs.prepare.outputs.addons }}
+      TOUCH_CORE: ${{ needs.prepare.outputs.touch_core }}
+      TOUCH_SYNC: ${{ needs.prepare.outputs.touch_sync }}
       TOUCH_FORKED: ${{ needs.prepare.outputs.touch_forked }}
       TOUCH_SHIORI: ${{ needs.prepare.outputs.touch_shiori }}
       TOUCH_ADDON: ${{ needs.prepare.outputs.touch_addon }}
@@ -549,51 +560,136 @@ jobs:
             result=fail
           fi
 
-          message=""
+          join_words() {
+            local out="" n=$# i=1 p
+            for p in "$@"; do
+              if [ "$i" -eq 1 ]; then
+                out="$p"
+              elif [ "$i" -eq "$n" ]; then
+                out="${out} and ${p}"
+              else
+                out="${out}, ${p}"
+              fi
+              i=$((i+1))
+            done
+            printf '%s' "$out"
+          }
+
+          component_subject() {
+            local labels=()
+            if [ "$TOUCH_CORE" = "true" ]; then
+              labels+=("mangayomi-core")
+            fi
+            if [ "$TOUCH_SYNC" = "true" ]; then
+              labels+=("shared sync packages")
+            fi
+            if [ "$TOUCH_FORKED" = "true" ]; then
+              labels+=("mangayomi-f")
+            fi
+            if [ "$TOUCH_SHIORI" = "true" ]; then
+              labels+=("mangayomi-f-shiori")
+            fi
+            if [ "$TOUCH_ADDON" = "true" ]; then
+              labels+=("sync server")
+            fi
+            if [ "${#labels[@]}" -eq 0 ]; then
+              if [ "$PR_CLASS" = "core" ]; then
+                printf 'core change'
+              fi
+              return 0
+            fi
+            if [ "${#labels[@]}" -eq 1 ]; then
+              if [ "${labels[0]}" = "mangayomi-core" ]; then
+                printf 'core change'
+              else
+                printf '%s change' "${labels[0]}"
+              fi
+              return 0
+            fi
+            printf 'changes to %s' "$(join_words "${labels[@]}")"
+          }
+
+          ui_apps_phrase=""
           if [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
-            ui_fail_prefix="This is a UI-side only change for the mangayomi-f & mangayomi-f-shiori apps"
+            ui_apps_phrase="mangayomi-f & mangayomi-f-shiori"
+          elif [ "$TOUCH_FORKED" = "true" ]; then
+            ui_apps_phrase="mangayomi-f"
           else
-            ui_fail_prefix="This is a UI-side only change"
+            ui_apps_phrase="mangayomi-f-shiori"
           fi
-          if $main_advanced; then
-            if [ "$PR_CLASS" = "core" ]; then
-              message="This change that includes core change is failing on main advanced during test; retest required"
-            elif [ "$PR_CLASS" = "ui" ]; then
+          ui_fail_prefix="This is a UI-side only change"
+          if [ "$TOUCH_ADDON" = "true" ]; then
+            ui_fail_prefix="This is a UI-side only change for the ${ui_apps_phrase} apps and the sync server"
+          elif [ "$TOUCH_FORKED" = "true" ] && [ "$TOUCH_SHIORI" = "true" ]; then
+            ui_fail_prefix="This is a UI-side only change for the mangayomi-f & mangayomi-f-shiori apps"
+          fi
+
+          message=""
+          if [ "$PR_CLASS" = "core" ]; then
+            core_subject=$(component_subject)
+            if $main_advanced; then
+              message="This change that includes ${core_subject} is failing on main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              if [ "${#failed_apps[@]}" -eq 1 ]; then
+                if [ "${comp_pass[forked]}" = "true" ]; then
+                  pass_app="mangayomi-f"
+                  fail_app="mangayomi-f-shiori"
+                else
+                  pass_app="mangayomi-f-shiori"
+                  fail_app="mangayomi-f"
+                fi
+                message="This change that includes ${core_subject} passes on ${pass_app}, fails on ${fail_app}. This is allowed, as we do not expect people to maintain all UI. After PR is merged, a Github Issue will be created so other UI will be aware of requirement to change."
+              else
+                message="This change that includes ${core_subject} passes on ${TESTED_HEAD}, allow to merge on ${TESTED_MAIN}"
+              fi
+            elif $core_failed; then
+              message="This change that includes ${core_subject} is failing on ${core_detail}"
+            elif $addon_failed; then
+              message="This change that includes ${core_subject} is failing on ${addon_detail}"
+            elif $forked_failed && $shiori_failed; then
+              message="This change that includes ${core_subject} will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
+            else
+              message="This change that includes ${core_subject} is failing on unknown failure"
+            fi
+          elif [ "$PR_CLASS" = "ui" ]; then
+            if $main_advanced; then
               message="${ui_fail_prefix}, ci failed at main advanced during test; retest required"
-            elif [ "$PR_CLASS" = "addon" ]; then
-              message="This is a sync server addon change, ci failed at main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              ui_addon_suffix=""
+              if [ "$TOUCH_ADDON" = "true" ]; then
+                ui_addon_suffix=", sync server check passed"
+              fi
+              message="This is a UI-side only change for the ${ui_apps_phrase} apps, run successful on ${TESTED_HEAD}. possible to merge on ${TESTED_MAIN}${ui_addon_suffix}"
+            else
+              details=""
+              for d in "${fail_details[@]}"; do
+                if [ -n "$details" ]; then
+                  details="${details}; "
+                fi
+                details="${details}${d}"
+              done
+              if [ -z "$details" ]; then
+                details="unknown failure"
+              fi
+              message="${ui_fail_prefix}, ci failed at ${details}"
+            fi
+          elif [ "$PR_CLASS" = "addon" ]; then
+            if $main_advanced; then
+              message="This is a sync server change, ci failed at main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              message="This is a sync server change, run successful on ${TESTED_HEAD}. possible to merge on ${TESTED_MAIN}"
+            else
+              addon_fail_detail="${addon_detail:-unknown failure}"
+              message="This is a sync server change, ci failed at ${addon_fail_detail}"
+            fi
+          else
+            if $main_advanced; then
+              message=""
+            elif [ "$result" = "pass" ]; then
+              message="the PR still works on commit ${TESTED_HEAD} possible to merge on ${TESTED_MAIN}"
             else
               message=""
             fi
-          elif [ "$result" = "pass" ]; then
-            message="the PR still works on commit ${TESTED_HEAD} possible to merge on ${TESTED_MAIN}"
-          elif [ "$PR_CLASS" = "core" ]; then
-            if $core_failed; then
-              message="This change that includes core change is failing on ${core_detail}"
-            elif $addon_failed; then
-              message="This change that includes core change is failing on ${addon_detail}"
-            elif $forked_failed && $shiori_failed; then
-              message="This change that includes core change will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
-            else
-              message="This change that includes core change is failing on unknown failure"
-            fi
-          elif [ "$PR_CLASS" = "ui" ]; then
-            details=""
-            for d in "${fail_details[@]}"; do
-              if [ -n "$details" ]; then
-                details="${details}; "
-              fi
-              details="${details}${d}"
-            done
-            if [ -z "$details" ]; then
-              details="unknown failure"
-            fi
-            message="${ui_fail_prefix}, ci failed at ${details}"
-          elif [ "$PR_CLASS" = "addon" ]; then
-            addon_fail_detail="${addon_detail:-unknown failure}"
-            message="This is a sync server addon change, ci failed at ${addon_fail_detail}"
-          else
-            message=""
           fi
 
           json_array() {
@@ -650,8 +746,10 @@ jobs:
             --argjson out_of_date "$out_of_date" \
             --argjson extra_paths "$EXTRA_FILES_JSON" \
             --argjson workflows_touched "$WORKFLOWS_TOUCHED" \
+            --argjson touch_core "${TOUCH_CORE:-false}" \
+            --argjson touch_sync "${TOUCH_SYNC:-false}" \
             --argjson warnings "$WARNINGS_JSON" \
-            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,addons:$addons,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,addon_result:$addon_result,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
+            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,addons:$addons,touch_core:$touch_core,touch_sync:$touch_sync,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,addon_result:$addon_result,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
           marker_json=$(printf '%s' "$marker_json" | sed 's/--/\\u002d\\u002d/g')
 
           {

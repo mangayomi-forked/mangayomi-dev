@@ -23,11 +23,22 @@ A PR's effective diff is compared against `main` (merge-base to PR head):
 - `other`: root/workflow-only changes. Runs no CI.
 
 Precedence is `core`, then `ui` (if any app is touched), then `addon`, then
-`other`. The `addon` flag tracks touched addon directories
+`other`. The `core` class is true when either `mangayomi-core` or a shared
+sync package is touched; `touch_core` tracks `packages/mangayomi-core/` and
+`touch_sync` tracks `packages/mangayomi_sync/` or `packages/mangayomi_sync_host/`.
+The `addon` flag tracks touched addon directories
 (`apps/addons/<name>/`); `apps/addons/...` is already inside the `apps/*/`
 shape, so addon paths do not trigger the extra-file warning. Warnings are
 posted for extra files (outside `apps/*/`, `packages/*/`, and
 `.github/workflows/`) and for workflow-file touches.
+
+Bot messages name the touched components: `mangayomi-core`, `shared sync
+packages`, `sync server`, `mangayomi-f`, and `mangayomi-f-shiori`. A core-class
+change to only `mangayomi-core` keeps the wording `core change`; a single
+other component is named as `<component> change`; multiple touched components
+are named as `changes to a, b and c`. A UI-class change that also touches an
+addon says the sync server check passed on success and includes the sync
+server failure detail on failure.
 
 ## PR Contribution Check (`pr.yml`)
 
@@ -60,7 +71,9 @@ posted for extra files (outside `apps/*/`, `packages/*/`, and
   runs touched app jobs and the sync server job if an addon is touched; addon
   retest runs the sync server job; other runs a merge-only check.
 - Reads the marker `addons` field; older markers without it default to no
-  touched addon.
+  touched addon. Reads `touch_core` and `touch_sync`; an older `core` marker
+  lacking both defaults to `touch_core` so retest keeps running and wording
+  stays class-based.
 - Sets `merge-gate` pending, then success or failure, and posts a bot comment.
 - Fails if `main` advances during the retest.
 
@@ -121,13 +134,16 @@ Bot comments end with a hidden HTML comment:
 `<!-- mangayomi-pr-bot:v1:{json} -->`
 
 The JSON has `version`, `kind`, `mode`, `head`, `main`, `class`, `apps`,
-`addons`, `result`, `failing_apps`, `passed_apps`, `addon_result`,
-`out_of_date`, `extra_paths`, `workflows_touched`, and `warnings`. `apps`,
-`failing_apps`, and `passed_apps` cover apps only; `addons` lists touched
-addon directory names and `addon_result` is `pass` or `fail` for the sync
-server check. Older markers lacking `addons`/`addon_result` are read with
-defaults (no touched addon, no addon failure). Retest and keep-up read the
-latest marker from `github-actions` comments.
+`addons`, `touch_core`, `touch_sync`, `result`, `failing_apps`, `passed_apps`,
+`addon_result`, `out_of_date`, `extra_paths`, `workflows_touched`, and
+`warnings`. `apps`, `failing_apps`, and `passed_apps` cover apps only;
+`addons` lists touched addon directory names and `addon_result` is `pass` or
+`fail` for the sync server check. `touch_core` and `touch_sync` say whether
+`mangayomi-core` and either shared sync package were touched. Older markers
+lacking `addons`/`addon_result`/`touch_core`/`touch_sync` are read with
+defaults (no touched addon, no addon failure; `core` class falls back to
+`touch_core`). Retest and keep-up read the latest marker from
+`github-actions` comments.
 
 ## Maintainer commands
 
