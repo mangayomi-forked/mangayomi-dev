@@ -9160,6 +9160,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reader settings reset'**
   String get reset_series_reader_settings_done;
+
+  /// No description provided for @auto_backup_retention.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups to keep'**
+  String get auto_backup_retention;
+
+  /// No description provided for @backup_retention_keep_all.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep all'**
+  String get backup_retention_keep_all;
+
+  /// No description provided for @backup_retention_count.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} backups'**
+  String backup_retention_count(int count);
+
+  /// No description provided for @backups_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No automatic backups yet'**
+  String get backups_empty;
+
+  /// No description provided for @backup_save_copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get backup_save_copy;
+
+  /// No description provided for @backup_delete_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this backup?'**
+  String get backup_delete_title;
+
+  /// No description provided for @backup_delete_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete the backup'**
+  String get backup_delete_failed;
+
+  /// No description provided for @backup_save_copy_done.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup saved'**
+  String get backup_save_copy_done;
+
+  /// No description provided for @backup_save_copy_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the backup'**
+  String get backup_save_copy_failed;
+
+  /// No description provided for @backup_list_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read backups'**
+  String get backup_list_failed;
+
+  /// No description provided for @library_update_refresh_metadata.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh details during updates'**
+  String get library_update_refresh_metadata;
+
+  /// No description provided for @library_update_refresh_metadata_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Update covers, titles and descriptions along with new chapters'**
+  String get library_update_refresh_metadata_summary;
 }
 
 class _AppLocalizationsDelegate

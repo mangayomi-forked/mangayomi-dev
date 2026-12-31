@@ -2241,5 +2241,24 @@
   "clear_webview_data_unsupported": "Clearing WebView data is not supported on this platform",
   "reset_series_reader_settings": "Reset per-series reader settings",
   "reset_series_reader_settings_summary": "Resets reading mode and page mode for every series",
-  "reset_series_reader_settings_done": "Reader settings reset"
+  "reset_series_reader_settings_done": "Reader settings reset",
+  "auto_backup_retention": "Automatic backups to keep",
+  "backup_retention_keep_all": "Keep all",
+  "backup_retention_count": "{count} backups",
+  "@backup_retention_count": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "backups_empty": "No automatic backups yet",
+  "backup_save_copy": "Save a copy",
+  "backup_delete_title": "Delete this backup?",
+  "backup_delete_failed": "Could not delete the backup",
+  "backup_save_copy_done": "Backup saved",
+  "backup_save_copy_failed": "Could not save the backup",
+  "backup_list_failed": "Could not read backups",
+  "library_update_refresh_metadata": "Refresh details during updates",
+  "library_update_refresh_metadata_summary": "Update covers, titles and descriptions along with new chapters"
 }

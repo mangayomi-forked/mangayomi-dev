@@ -18,3 +18,22 @@ class LibraryUpdateCategoriesNotifier extends Notifier<List<int>> {
     settingsRepository.update((s) => s.libraryUpdateCategories = value);
   }
 }
+
+/// Whether library updates also refresh covers, titles and descriptions.
+final libraryUpdateRefreshMetadataProvider =
+    NotifierProvider<LibraryUpdateRefreshMetadataNotifier, bool>(
+      LibraryUpdateRefreshMetadataNotifier.new,
+    );
+
+class LibraryUpdateRefreshMetadataNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    return settingsRepository.currentOrNull?.libraryUpdateRefreshMetadata ??
+        true;
+  }
+
+  void set(bool value) {
+    state = value;
+    settingsRepository.update((s) => s.libraryUpdateRefreshMetadata = value);
+  }
+}

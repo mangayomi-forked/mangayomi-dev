@@ -196,6 +196,9 @@ class Settings {
 
   String? autoBackupLocation;
 
+  /// How many automatic backups to keep; 0 keeps all of them.
+  int? autoBackupRetentionCount;
+
   bool? usePageTapZones;
 
   List<AutoScrollPages>? autoScrollPages;
@@ -597,6 +600,10 @@ class Settings {
   /// the included ones.
   List<int>? libraryUpdateCategories;
 
+  /// Whether a library update also refreshes covers, titles and descriptions.
+  /// On by default.
+  bool? libraryUpdateRefreshMetadata;
+
   /// Leaves these entries out of a library update, whichever screen or
   /// schedule runs it.
   bool? libraryUpdateSkipCompleted;
@@ -726,6 +733,7 @@ class Settings {
     this.backupFrequency,
     this.backupListOptions,
     this.autoBackupLocation,
+    this.autoBackupRetentionCount = 0,
     this.startDatebackup,
     this.usePageTapZones = true,
     this.autoScrollPages,
@@ -894,6 +902,7 @@ class Settings {
     this.downloadNewChaptersCategories,
     this.downloadNewChaptersExcludedCategories,
     this.libraryUpdateCategories,
+    this.libraryUpdateRefreshMetadata = true,
     this.libraryUpdateSkipCompleted = false,
     this.libraryUpdateSkipUnread = false,
     this.libraryUpdateSkipNotStarted = false,
@@ -1077,6 +1086,7 @@ class Settings {
     backupFrequency = json['backupFrequency'];
     backupListOptions = json['backupListOptions']?.cast<int>();
     autoBackupLocation = json['autoBackupLocation'];
+    autoBackupRetentionCount = json['autoBackupRetentionCount'] ?? 0;
     startDatebackup = json['startDatebackup'];
     usePageTapZones = json['usePageTapZones'];
     markEpisodeAsSeenType = json['markEpisodeAsSeenType'];
@@ -1309,6 +1319,8 @@ class Settings {
         (json['downloadNewChaptersExcludedCategories'] as List?)?.cast<int>();
     libraryUpdateCategories = (json['libraryUpdateCategories'] as List?)
         ?.cast<int>();
+    libraryUpdateRefreshMetadata =
+        json['libraryUpdateRefreshMetadata'] ?? true;
     libraryUpdateSkipCompleted = json['libraryUpdateSkipCompleted'];
     libraryUpdateSkipUnread = json['libraryUpdateSkipUnread'];
     libraryUpdateSkipNotStarted = json['libraryUpdateSkipNotStarted'];
@@ -1443,6 +1455,7 @@ class Settings {
     'backupFrequency': backupFrequency,
     'backupListOptions': backupListOptions,
     'autoBackupLocation': autoBackupLocation,
+    'autoBackupRetentionCount': autoBackupRetentionCount,
     'startDatebackup': startDatebackup,
     'usePageTapZones': usePageTapZones,
     'markEpisodeAsSeenType': markEpisodeAsSeenType,
@@ -1615,6 +1628,7 @@ class Settings {
     'downloadNewChaptersExcludedCategories':
         downloadNewChaptersExcludedCategories,
     'libraryUpdateCategories': libraryUpdateCategories,
+    'libraryUpdateRefreshMetadata': libraryUpdateRefreshMetadata,
     'libraryUpdateSkipCompleted': libraryUpdateSkipCompleted,
     'libraryUpdateSkipUnread': libraryUpdateSkipUnread,
     'libraryUpdateSkipNotStarted': libraryUpdateSkipNotStarted,

@@ -5142,4 +5142,44 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get reset_series_reader_settings_done => 'Reader settings reset';
+
+  @override
+  String get auto_backup_retention => 'Automatic backups to keep';
+
+  @override
+  String get backup_retention_keep_all => 'Keep all';
+
+  @override
+  String backup_retention_count(int count) {
+    return '$count backups';
+  }
+
+  @override
+  String get backups_empty => 'No automatic backups yet';
+
+  @override
+  String get backup_save_copy => 'Save a copy';
+
+  @override
+  String get backup_delete_title => 'Delete this backup?';
+
+  @override
+  String get backup_delete_failed => 'Could not delete the backup';
+
+  @override
+  String get backup_save_copy_done => 'Backup saved';
+
+  @override
+  String get backup_save_copy_failed => 'Could not save the backup';
+
+  @override
+  String get backup_list_failed => 'Could not read backups';
+
+  @override
+  String get library_update_refresh_metadata =>
+      'Refresh details during updates';
+
+  @override
+  String get library_update_refresh_metadata_summary =>
+      'Update covers, titles and descriptions along with new chapters';
 }
