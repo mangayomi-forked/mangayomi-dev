@@ -29,8 +29,8 @@ Monorepo layout, commits, CI and release rules are in the repository root
   packages shared with the legacy app.
 - Native: `rust/` and `rust_builder/` for the bridge, `go/` for its own module,
   `hook/build.dart` compiles the image decoder from `lib/native/image_decoder/`,
-  `rust/src/api/sync_host.rs` is the Rust host API wrapper, and `server/` is
-  the sync server.
+  `rust/src/api/sync_host.rs` is the Rust host API wrapper. The sync server
+  lives at `apps/addons/mangayomi-sync-server/`.
 - Generated code is committed and hand-edited, because the generators do not
   resolve against this Flutter. Stored models are read back by id: a new field
   takes the next id in declaration order, existing ids never move.

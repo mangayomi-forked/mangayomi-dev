@@ -63,7 +63,7 @@ Future<void> loadNativeLibrary({String? packageRoot}) async {
     orElse: () => throw StateError(
       'The native library ($nativeLibraryName) was not found. Looked in:\n'
       '${candidates.map((c) => '  $c').join('\n')}\n'
-      'Build it with `cargo build --release` in server/native, or point '
+      'Build it with `cargo build --release` in native, or point '
       'MANGAYOMI_SYNC_NATIVE at it.',
     ),
   );

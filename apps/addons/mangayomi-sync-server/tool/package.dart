@@ -1,6 +1,6 @@
 // Builds the server for this machine and packs it into dist/: the
-// executable, its native libraries, and the README, ready to unpack and run
-// with nothing else installed.
+// executable, its native libraries, the README and the LICENSE, ready to
+// unpack and run with nothing else installed.
 //
 //   dart run tool/package.dart
 //
@@ -55,8 +55,12 @@ Future<void> main() async {
   File(p.join('native', 'target', 'release', native))
       .copySync(p.join(staged.path, 'lib', native));
   File('README.md').copySync(p.join(staged.path, 'README.md'));
-  final license = File(p.join('..', 'LICENSE'));
-  if (license.existsSync()) license.copySync(p.join(staged.path, 'LICENSE'));
+  final license = File('LICENSE');
+  if (!license.existsSync()) {
+    stderr.writeln('LICENSE not found at ${license.absolute.path}');
+    exit(1);
+  }
+  license.copySync(p.join(staged.path, 'LICENSE'));
 
   // Proof it runs from where it lands: serving loads both native
   // libraries, which --version would not.

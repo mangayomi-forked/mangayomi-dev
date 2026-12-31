@@ -12,7 +12,7 @@ accepted, and a device only trusts this server.
 ## Run it
 
 Download the archive for your system from the
-[latest release](https://github.com/kodjodevf/mangayomi/releases/tag/sync-server),
+[latest release](https://github.com/mangayomi-forked/mangayomi-sync-server/releases/latest),
 unpack it, and run:
 
 ```sh
@@ -248,17 +248,17 @@ directory on macOS.
 
 ## Build from source
 
-You need the Dart SDK (3.10 or later) and Rust.
+You need the Dart SDK (3.13.5 or later) and Rust.
 
 ```sh
-cd server
+cd apps/addons/mangayomi-sync-server
 dart pub get
 dart run tool/package.dart
 ```
 
 The archive lands in `dist/`. To run from source instead, build the native
-library once (`cargo build` in `server/native`), then run
+library once (`cargo build` in `native`), then run
 `dart run bin/mangayomi_sync_server.dart serve`.
 
 How sync works, its security model and the admin API are described in
-[docs/sync.md](../docs/sync.md).
+[docs/sync.md](https://github.com/mangayomi-forked/mangayomi-dev/blob/main/apps/mangayomi-f-shiori/docs/sync.md).
