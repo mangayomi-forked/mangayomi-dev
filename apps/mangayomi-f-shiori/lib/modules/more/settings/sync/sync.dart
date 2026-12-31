@@ -10,7 +10,6 @@ import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi/modules/more/settings/sync/device_sync/join_host.dart';
-import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 
@@ -40,7 +39,7 @@ class SyncScreen extends ConsumerWidget {
             SyncPreference syncPreference = snapshot.data?.isNotEmpty ?? false
                 ? snapshot.data?.first ?? SyncPreference()
                 : SyncPreference();
-            final bool isLogged = syncPreference.isConnected;
+            final bool connectedHost = syncPreference.isConnected;
             final bool withHost =
                 syncPreference.hostFingerprint != null ||
                 syncPreference.server == SyncPreference.thisDeviceHost;
@@ -58,18 +57,9 @@ class SyncScreen extends ConsumerWidget {
             ];
             return Column(
               children: [
-                // Account comes first: nothing else on this screen means
-                // anything before you're logged in to a server.
                 ShioriSettingsGroup(
                   title: l10n.services,
                   children: [
-                    if (!withHost)
-                      SyncListile(
-                        onTap: () =>
-                            _showDialogLogin(context, ref, syncPreference),
-                        id: 1,
-                        preference: syncPreference,
-                      ),
                     ShioriSettingRow(
                       icon: Symbols.devices_rounded,
                       title: l10n.device_sync,
@@ -79,7 +69,7 @@ class SyncScreen extends ConsumerWidget {
                       trailing: const Icon(Symbols.chevron_forward_rounded),
                       onTap: () => context.push('/deviceSync'),
                     ),
-                    if (isLogged)
+                    if (connectedHost)
                       _connectionStatusTile(context, ref, connectionStatus),
                   ],
                 ),
@@ -93,7 +83,7 @@ class SyncScreen extends ConsumerWidget {
                       icon: Symbols.sync_rounded,
                       title: l10n.sync_on,
                       value: syncPreference.syncOn,
-                      onChanged: !isLogged
+                      onChanged: !connectedHost
                           ? null
                           : (value) {
                               ref
@@ -252,100 +242,5 @@ class SyncScreen extends ConsumerWidget {
     ref
         .read(syncServerProvider(syncId: 1).notifier)
         .startSync(l10n, false, upload: isUpload, download: !isUpload);
-  }
-
-  // Only a server address is asked for here - there's no username/password
-  // field. Logging in opens the system browser to that server's own login
-  // page (OAuth/PKCE against the server's /api/oauth/authorize), so this
-  // dialog never sees or handles a credential itself.
-  Future<void> _showDialogLogin(
-    BuildContext context,
-    WidgetRef ref,
-    SyncPreference syncPreference,
-  ) => showDialog(
-    context: context,
-    builder: (_) => _LoginDialog(initialServer: syncPreference.server ?? ''),
-  );
-}
-
-/// Owns its text controller, so the controller outlives the dialog's
-/// closing animation, which still reads it.
-class _LoginDialog extends ConsumerStatefulWidget {
-  const _LoginDialog({required this.initialServer});
-
-  final String initialServer;
-
-  @override
-  ConsumerState<_LoginDialog> createState() => _LoginDialogState();
-}
-
-class _LoginDialogState extends ConsumerState<_LoginDialog> {
-  late final _server = TextEditingController(text: widget.initialServer);
-  String _error = '';
-  bool _loading = false;
-
-  @override
-  void dispose() {
-    _server.dispose();
-    super.dispose();
-  }
-
-  bool get _canLogin => !_loading && _server.text.trim().isNotEmpty;
-
-  Future<void> _login() async {
-    final l10n = l10nLocalizations(context)!;
-    setState(() {
-      _loading = true;
-      _error = '';
-    });
-    final res = await ref
-        .read(syncServerProvider(syncId: 1).notifier)
-        .login(l10n, _server.text);
-    if (!mounted) return;
-    if (!res.$1) {
-      setState(() {
-        _loading = false;
-        _error = res.$2;
-      });
-    } else {
-      Navigator.pop(context);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = l10nLocalizations(context)!;
-    return ShioriDialog(
-      title: l10n.login_into("SyncServer"),
-      content: TextField(
-        controller: _server,
-        autofocus: !isTv,
-        keyboardType: TextInputType.url,
-        onChanged: (_) => setState(() {}),
-        onSubmitted: (_) => _canLogin ? _login() : null,
-        decoration: InputDecoration(
-          labelText: l10n.sync_server,
-          errorText: _error.isEmpty ? null : _error,
-          errorMaxLines: 3,
-        ),
-      ),
-      actions: [
-        ShioriButton.quiet(
-          label: l10n.cancel,
-          onPressed: () => Navigator.pop(context),
-        ),
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.all(ShioriSpace.s8),
-            child: ShioriLoading.inline(),
-          )
-        else
-          ShioriButton(
-            icon: Symbols.open_in_browser_rounded,
-            label: l10n.sync_login_browser,
-            onPressed: _canLogin ? _login : null,
-          ),
-      ],
-    );
   }
 }

@@ -19,7 +19,8 @@ import 'package:shiori/shiori.dart';
 bool get canScanInvites =>
     !kIsWeb && (Platform.isAndroid || Platform.isIOS || Platform.isMacOS);
 
-/// What this device syncs with now, for the user: the server, or a host.
+/// What this device syncs with now, for the user: this device's host, or a
+/// paired host.
 String syncTargetLabel(BuildContext context, SyncPreference prefs) {
   final server = prefs.server ?? '';
   if (server == SyncPreference.thisDeviceHost) {

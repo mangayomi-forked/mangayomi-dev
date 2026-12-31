@@ -230,7 +230,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       _rescheduleSyncTimer();
     });
 
-    // Listen to changes in sync preferences (frequency, syncOn, login/logout)
+    // Listen to changes in sync preferences (frequency, syncOn, host)
     // and immediately reschedule the timer and check if due.
     ref.listenManual(synchingProvider(syncId: 1), (prev, next) {
       _rescheduleSyncTimer();

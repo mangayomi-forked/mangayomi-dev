@@ -11,12 +11,10 @@ import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_provide
 import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi/modules/more/settings/sync/device_sync/join_host.dart';
-import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
 
 class SyncScreen extends ConsumerWidget {
   const SyncScreen({super.key});
@@ -44,7 +42,7 @@ class SyncScreen extends ConsumerWidget {
             SyncPreference syncPreference = snapshot.data?.isNotEmpty ?? false
                 ? snapshot.data?.first ?? SyncPreference()
                 : SyncPreference();
-            final bool isLogged = syncPreference.isConnected;
+            final bool connectedHost = syncPreference.isConnected;
             final bool withHost =
                 syncPreference.hostFingerprint != null ||
                 syncPreference.server == SyncPreference.thisDeviceHost;
@@ -58,18 +56,9 @@ class SyncScreen extends ConsumerWidget {
                 syncPreference.syncOn && connected && !progress.active;
             return Column(
               children: [
-                // Account comes first: nothing else on this screen means
-                // anything before you're logged in to a server.
                 SettingsSection(
                   title: l10n.services,
                   children: [
-                    if (!withHost)
-                      SyncListile(
-                        onTap: () =>
-                            _showDialogLogin(context, ref, syncPreference),
-                        id: 1,
-                        preference: syncPreference,
-                      ),
                     ListTile(
                       leading: const Icon(Icons.devices),
                       title: Text(l10n.device_sync),
@@ -85,7 +74,7 @@ class SyncScreen extends ConsumerWidget {
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => context.push('/deviceSync'),
                     ),
-                    if (isLogged)
+                    if (connectedHost)
                       _connectionStatusTile(context, ref, connectionStatus),
                   ],
                 ),
@@ -96,7 +85,7 @@ class SyncScreen extends ConsumerWidget {
                       secondary: const Icon(Icons.sync),
                       value: syncPreference.syncOn,
                       title: Text(l10n.sync_on),
-                      onChanged: !isLogged
+                      onChanged: !connectedHost
                           ? null
                           : (value) {
                               ref
@@ -409,108 +398,6 @@ class SyncScreen extends ConsumerWidget {
           ],
         );
       },
-    );
-  }
-
-  // Only a server address is asked for here - there's no username/password
-  // field. Logging in opens the system browser to that server's own login
-  // page (OAuth/PKCE against the server's /api/oauth/authorize), so this
-  // dialog never sees or handles a credential itself.
-  void _showDialogLogin(
-    BuildContext context,
-    WidgetRef ref,
-    SyncPreference syncPreference,
-  ) {
-    final serverController = TextEditingController(text: syncPreference.server);
-    String server = syncPreference.server ?? "";
-    String errorMessage = "";
-    bool isLoading = false;
-    final l10n = l10nLocalizations(context)!;
-    showDialog(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setState) {
-          return AlertDialog(
-            title: Text(
-              l10n.login_into("SyncServer"),
-              style: const TextStyle(fontSize: 30),
-            ),
-            content: SingleChildScrollView(
-              child: SizedBox(
-                width: MediaQuery.of(context).size.width,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 10),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: TextFormField(
-                        controller: serverController,
-                        autofocus: !isTv,
-                        onChanged: (value) => setState(() {
-                          server = value;
-                        }),
-                        decoration: outlinedFieldDecoration(
-                          hintText: l10n.sync_server,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      errorMessage,
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                    const SizedBox(height: 20),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 10),
-                      child: SizedBox(
-                        width: context.width(1),
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          onPressed: isLoading || server.trim().isEmpty
-                              ? null
-                              : () async {
-                                  setState(() {
-                                    isLoading = true;
-                                    errorMessage = "";
-                                  });
-                                  final res = await ref
-                                      .read(
-                                        syncServerProvider(syncId: 1).notifier,
-                                      )
-                                      .login(l10n, server);
-                                  if (!res.$1) {
-                                    setState(() {
-                                      isLoading = false;
-                                      errorMessage = res.$2;
-                                    });
-                                  } else {
-                                    if (context.mounted) {
-                                      Navigator.pop(context);
-                                    }
-                                  }
-                                },
-                          icon: isLoading
-                              ? const SizedBox(
-                                  width: 18,
-                                  height: 18,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.open_in_browser),
-                          label: Text(l10n.sync_login_browser),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
     );
   }
 }
