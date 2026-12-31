@@ -196,7 +196,7 @@ packages:
   mangayomi_sync:
     dependency: "direct main"
     description:
-      path: "../packages/mangayomi_sync"
+      path: "../../../packages/mangayomi_sync"
       relative: true
     source: path
     version: "0.1.0"

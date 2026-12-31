@@ -115,6 +115,9 @@ dependencies:
   cupertino_ui: ^1.0.2
   image: ^4.10.1
   flutter_foreground_task: ^11.0.3
+  device_info_plus: ^13.2.0
+  mangayomi_sync:
+    path: ../mangayomi_sync
 
 dev_dependencies:
   flutter_test:

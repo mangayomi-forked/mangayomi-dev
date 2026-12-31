@@ -117,7 +117,7 @@ dependencies:
   shiori:
     path: packages/shiori
   mangayomi_sync:
-    path: packages/mangayomi_sync
+    path: ../../packages/mangayomi_sync
   remote_webview_interceptor:
     path: packages/remote_webview_interceptor
 
