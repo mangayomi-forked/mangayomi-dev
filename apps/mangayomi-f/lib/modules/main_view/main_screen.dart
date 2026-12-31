@@ -33,6 +33,7 @@ import 'package:mangayomi/modules/more/about/providers/check_for_update.dart';
 import 'package:mangayomi/modules/more/data_and_storage/providers/auto_backup.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi/router/router.dart';
+import 'package:mangayomi_core/services/sync_host/sync_host_controller.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi/modules/manga/detail/providers/state_providers.dart';
@@ -172,6 +173,9 @@ class _MainScreenState extends ConsumerState<MainScreen> {
       if (mounted) {
         context.go(_defaultLocation);
         _initializeTimers();
+        if (ref.read(synchingProvider(syncId: 1)).hostEnabled) {
+          ref.read(syncHostControllerProvider.notifier).start();
+        }
         _initializeProviders();
       }
     });
@@ -187,9 +191,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
     final syncPrefs = ref.read(synchingProvider(syncId: 1));
     final freq = syncPrefs.autoSyncFrequency;
-    if (syncPrefs.syncOn &&
-        freq > 0 &&
-        (syncPrefs.authToken?.isNotEmpty ?? false)) {
+    if (syncPrefs.syncOn && freq > 0 && syncPrefs.isConnected) {
       _syncTimer = Timer.periodic(Duration(seconds: freq), _onSyncTimerTick);
     }
   }

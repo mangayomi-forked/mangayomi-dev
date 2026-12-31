@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 import 'package:mangayomi/modules/more/settings/appearance/appearance_screen.dart'
     show SettingsSection;
@@ -10,18 +10,15 @@ import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_progres
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
+import 'package:mangayomi/modules/more/settings/sync/device_sync/join_host.dart';
 import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
-import 'package:mangayomi_core/utils/log/logger.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
-import 'package:mangayomi_core/services/external_browser.dart';
 import 'package:mangayomi/modules/more/widgets/outlined_field_decoration.dart';
 
 class SyncScreen extends ConsumerWidget {
-  static const serverUrl = "https://github.com/Schnitzel5/mangayomi-server";
-
   const SyncScreen({super.key});
 
   @override
@@ -47,7 +44,10 @@ class SyncScreen extends ConsumerWidget {
             SyncPreference syncPreference = snapshot.data?.isNotEmpty ?? false
                 ? snapshot.data?.first ?? SyncPreference()
                 : SyncPreference();
-            final bool isLogged = syncPreference.authToken?.isNotEmpty ?? false;
+            final bool isLogged = syncPreference.isConnected;
+            final bool withHost =
+                syncPreference.hostFingerprint != null ||
+                syncPreference.server == SyncPreference.thisDeviceHost;
             final connectionStatus = ref.watch(
               syncConnectionStateProvider(syncId: 1),
             );
@@ -63,11 +63,27 @@ class SyncScreen extends ConsumerWidget {
                 SettingsSection(
                   title: l10n.services,
                   children: [
-                    SyncListile(
-                      onTap: () =>
-                          _showDialogLogin(context, ref, syncPreference),
-                      id: 1,
-                      preference: syncPreference,
+                    if (!withHost)
+                      SyncListile(
+                        onTap: () =>
+                            _showDialogLogin(context, ref, syncPreference),
+                        id: 1,
+                        preference: syncPreference,
+                      ),
+                    ListTile(
+                      leading: const Icon(Icons.devices),
+                      title: Text(l10n.device_sync),
+                      subtitle: Text(
+                        withHost
+                            ? syncTargetLabel(context, syncPreference)
+                            : l10n.device_sync_summary,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: context.secondaryColor,
+                        ),
+                      ),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => context.push('/deviceSync'),
                     ),
                     if (isLogged)
                       _connectionStatusTile(context, ref, connectionStatus),
@@ -205,27 +221,6 @@ class SyncScreen extends ConsumerWidget {
                 SettingsSection(
                   title: l10n.about,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        left: 15,
-                        right: 15,
-                        bottom: 10,
-                        top: 10,
-                      ),
-                      child: OutlinedButton.icon(
-                        onPressed: () async {
-                          if (!await ExternalBrowser.open(serverUrl)) {
-                            AppLogger.log(
-                              'Could not launch $serverUrl',
-                              logLevel: LogLevel.error,
-                            );
-                            botToast(l10n.could_not_launch_url(serverUrl));
-                          }
-                        },
-                        label: Text(l10n.get_sync_server),
-                        icon: const Icon(Icons.download_outlined),
-                      ),
-                    ),
                     _hintTile(
                       context,
                       icon: Icons.info_outline_rounded,
