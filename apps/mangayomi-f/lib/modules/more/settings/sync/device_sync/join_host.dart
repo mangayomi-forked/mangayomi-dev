@@ -9,6 +9,7 @@ import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/services/sync/sync_api_messages.dart';
 import 'package:mangayomi_core/services/sync_host/peer_pairing.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
@@ -125,9 +126,8 @@ class _PasteInviteDialogState extends State<_PasteInviteDialog> {
         autofocus: true,
         keyboardType: TextInputType.url,
         onSubmitted: (_) => _submit(),
-        decoration: outlinedFieldDecoration(
-          hintText: l10n.device_sync_link,
-        ).copyWith(errorText: _error, errorMaxLines: 2),
+        decoration: outlinedFieldDecoration(hintText: l10n.device_sync_link)
+            .copyWith(errorText: _error, errorMaxLines: 2),
       ),
       actions: dialogCancelConfirmActions(
         dialogContext: context,
@@ -151,7 +151,8 @@ Future<void> joinHost(
   }
 
   showBusyDialog(context, l10n.device_sync_pairing);
-  final ({PeerPairingOutcome outcome, String? server}) result;
+  final ({PeerPairingOutcome outcome, String? server, SyncApiCheck? apiCheck})
+  result;
   try {
     result = await pairWithHost(invite);
   } catch (error, stack) {
@@ -183,5 +184,11 @@ Future<void> joinHost(
       botToast(l10n.device_sync_refused, second: 5);
     case PeerPairingOutcome.unreachable:
       botToast(l10n.device_sync_unreachable, second: 5);
+    case PeerPairingOutcome.targetNeedsUpdate:
+    case PeerPairingOutcome.appNeedsUpdate:
+      botToast(
+        syncApiMessage(l10n, result.apiCheck!, invite.targetKind),
+        second: 8,
+      );
   }
 }

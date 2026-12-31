@@ -8,6 +8,7 @@ import 'package:mangayomi/modules/more/settings/sync/device_sync/pairing_scanner
 import 'package:mangayomi/modules/more/widgets/dialog_actions.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
+import 'package:mangayomi_core/services/sync/sync_api_messages.dart';
 import 'package:mangayomi_core/services/sync_host/peer_pairing.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
 import 'package:mangayomi_core/utils/error_toast.dart';
@@ -133,7 +134,8 @@ Future<void> joinHost(
   }
 
   showBusyDialog(context, l10n.device_sync_pairing);
-  final ({PeerPairingOutcome outcome, String? server}) result;
+  final ({PeerPairingOutcome outcome, String? server, SyncApiCheck? apiCheck})
+  result;
   try {
     result = await pairWithHost(invite);
   } catch (error, stack) {
@@ -165,5 +167,11 @@ Future<void> joinHost(
       botToast(l10n.device_sync_refused, second: 5);
     case PeerPairingOutcome.unreachable:
       botToast(l10n.device_sync_unreachable, second: 5);
+    case PeerPairingOutcome.targetNeedsUpdate:
+    case PeerPairingOutcome.appNeedsUpdate:
+      botToast(
+        syncApiMessage(l10n, result.apiCheck!, invite.targetKind),
+        second: 8,
+      );
   }
 }
