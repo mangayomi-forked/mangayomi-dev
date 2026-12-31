@@ -2,25 +2,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shiori/shiori.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:mangayomi_core/eval/model/m_bridge.dart';
 import 'package:mangayomi_core/repositories/sync_preference_repository.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_connection_status_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_progress_provider.dart';
 import 'package:mangayomi_core/modules/more/settings/sync/providers/sync_providers.dart';
 import 'package:mangayomi_core/utils/date.dart';
 import 'package:mangayomi_core/models/sync_preference.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mangayomi/modules/more/settings/sync/device_sync/join_host.dart';
 import 'package:mangayomi/modules/more/settings/sync/widgets/sync_listile.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/sync_server.dart';
-import 'package:mangayomi_core/utils/log/logger.dart';
-import 'package:mangayomi_core/services/external_browser.dart';
 
 class SyncScreen extends ConsumerWidget {
-  /// The latest sync server, a release the server's workflow makes again
-  /// from each version. Not `releases/latest`: that is the app's.
-  static const serverUrl =
-      "https://github.com/mangayomi-forked/mangayomi-f-shiori/releases/tag/sync-server";
-
   const SyncScreen({super.key});
 
   @override
@@ -46,9 +40,10 @@ class SyncScreen extends ConsumerWidget {
             SyncPreference syncPreference = snapshot.data?.isNotEmpty ?? false
                 ? snapshot.data?.first ?? SyncPreference()
                 : SyncPreference();
-            final bool isLogged =
-                (syncPreference.server?.isNotEmpty ?? false) &&
-                (syncPreference.authToken?.isNotEmpty ?? false);
+            final bool isLogged = syncPreference.isConnected;
+            final bool withHost =
+                syncPreference.hostFingerprint != null ||
+                syncPreference.server == SyncPreference.thisDeviceHost;
             final connectionStatus = ref.watch(
               syncConnectionStateProvider(syncId: 1),
             );
@@ -68,11 +63,21 @@ class SyncScreen extends ConsumerWidget {
                 ShioriSettingsGroup(
                   title: l10n.services,
                   children: [
-                    SyncListile(
-                      onTap: () =>
-                          _showDialogLogin(context, ref, syncPreference),
-                      id: 1,
-                      preference: syncPreference,
+                    if (!withHost)
+                      SyncListile(
+                        onTap: () =>
+                            _showDialogLogin(context, ref, syncPreference),
+                        id: 1,
+                        preference: syncPreference,
+                      ),
+                    ShioriSettingRow(
+                      icon: Symbols.devices_rounded,
+                      title: l10n.device_sync,
+                      subtitle: withHost
+                          ? syncTargetLabel(context, syncPreference)
+                          : l10n.device_sync_summary,
+                      trailing: const Icon(Symbols.chevron_forward_rounded),
+                      onTap: () => context.push('/deviceSync'),
                     ),
                     if (isLogged)
                       _connectionStatusTile(context, ref, connectionStatus),
@@ -169,22 +174,7 @@ class SyncScreen extends ConsumerWidget {
                 ShioriSettingsGroup(
                   title: l10n.about,
                   footer: l10n.syncing_subtitle,
-                  children: [
-                    ShioriSettingRow(
-                      icon: Symbols.open_in_new_rounded,
-                      title: l10n.get_sync_server,
-                      subtitle: serverUrl,
-                      onTap: () async {
-                        if (!await ExternalBrowser.open(serverUrl)) {
-                          AppLogger.log(
-                            'Could not launch $serverUrl',
-                            logLevel: LogLevel.error,
-                          );
-                          botToast(l10n.could_not_launch_url(serverUrl));
-                        }
-                      },
-                    ),
-                  ],
+                  children: const [],
                 ),
                 const SizedBox(height: ShioriSpace.s24),
               ],
