@@ -14,11 +14,19 @@ A PR's effective diff is compared against `main` (merge-base to PR head):
 
 - `core`: any change under `packages/mangayomi-core/`, or under the shared
   root packages `packages/mangayomi_sync/` or `packages/mangayomi_sync_host/`.
-  Core PRs run core CI and both app CI jobs (forked and shiori).
-- `ui`: only app changes. Runs only the touched app job(s).
+  Core PRs run core CI, both app CI jobs (forked and shiori), and the sync
+  server CI job.
+- `ui`: any app change, even when an addon is also touched. Runs only the
+  touched app job(s); if an addon is also touched, runs the sync server CI job.
+- `addon`: only addon changes under `apps/addons/` (plus root/workflow
+  files). Runs only the sync server CI job.
 - `other`: root/workflow-only changes. Runs no CI.
 
-Warnings are posted for extra files (outside `apps/*/`, `packages/*/`, and
+Precedence is `core`, then `ui` (if any app is touched), then `addon`, then
+`other`. The `addon` flag tracks touched addon directories
+(`apps/addons/<name>/`); `apps/addons/...` is already inside the `apps/*/`
+shape, so addon paths do not trigger the extra-file warning. Warnings are
+posted for extra files (outside `apps/*/`, `packages/*/`, and
 `.github/workflows/`) and for workflow-file touches.
 
 ## PR Contribution Check (`pr.yml`)
@@ -26,12 +34,18 @@ Warnings are posted for extra files (outside `apps/*/`, `packages/*/`, and
 - Trigger: `pull_request_target` on `opened`, `synchronize`, `reopened`,
   `ready_for_review`.
 - Classifies the effective diff, sets `merge-gate` pending, runs CI.
+- `sync-server` job calls `ci-sync-server.yml` (workflow name `Sync Server CI`,
+  job key `check`, display name `sync server check`, summary artifact
+  `ci-summary-sync-server`) for `core` PRs and any PR touching an addon.
 - Report job downloads `ci-summary-*` artifacts, posts a bot comment with the
   hidden marker, and sets commit status `merge-gate`.
 - Gate passes only when the PR is up to date with `main` and checks pass. For
   `other`, it passes when up to date with `main`.
 - A core PR may pass with one app failing (the other app passing) but not with
-  both failing or core failing.
+  both failing, core failing, or the sync server check failing.
+- A `ui` PR must pass every touched app job and, when an addon is also touched,
+  the sync server check.
+- An `addon` PR cannot merge without the sync server check passing.
 
 ## PR Maintainer Retest (`pr-retest.yml`)
 
@@ -42,8 +56,11 @@ Warnings are posted for extra files (outside `apps/*/`, `packages/*/`, and
 - Reads the latest bot marker from `github-actions` comments and requires the
   marker `head` to equal the PR head. Missing/mismatched marker fails the gate.
 - Merges the PR ref onto current `main` through the reusable CI workflows.
-  Core retest runs all three CI jobs; ui retest runs touched app jobs; other
-  runs a merge-only check.
+  Core retest runs core, both app jobs, and the sync server job; ui retest
+  runs touched app jobs and the sync server job if an addon is touched; addon
+  retest runs the sync server job; other runs a merge-only check.
+- Reads the marker `addons` field; older markers without it default to no
+  touched addon.
 - Sets `merge-gate` pending, then success or failure, and posts a bot comment.
 - Fails if `main` advances during the retest.
 
@@ -104,9 +121,13 @@ Bot comments end with a hidden HTML comment:
 `<!-- mangayomi-pr-bot:v1:{json} -->`
 
 The JSON has `version`, `kind`, `mode`, `head`, `main`, `class`, `apps`,
-`result`, `failing_apps`, `passed_apps`, `out_of_date`, `extra_paths`,
-`workflows_touched`, and `warnings`. Retest and keep-up read the latest marker
-from `github-actions` comments.
+`addons`, `result`, `failing_apps`, `passed_apps`, `addon_result`,
+`out_of_date`, `extra_paths`, `workflows_touched`, and `warnings`. `apps`,
+`failing_apps`, and `passed_apps` cover apps only; `addons` lists touched
+addon directory names and `addon_result` is `pass` or `fail` for the sync
+server check. Older markers lacking `addons`/`addon_result` are read with
+defaults (no touched addon, no addon failure). Retest and keep-up read the
+latest marker from `github-actions` comments.
 
 ## Maintainer commands
 

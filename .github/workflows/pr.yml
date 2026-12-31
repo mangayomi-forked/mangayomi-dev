@@ -21,8 +21,10 @@ jobs:
       stale: ${{ steps.classify.outputs.stale }}
       class: ${{ steps.classify.outputs.class }}
       apps: ${{ steps.classify.outputs.apps }}
+      addons: ${{ steps.classify.outputs.addons }}
       touch_forked: ${{ steps.classify.outputs.touch_forked }}
       touch_shiori: ${{ steps.classify.outputs.touch_shiori }}
+      touch_addon: ${{ steps.classify.outputs.touch_addon }}
       head_sha: ${{ steps.classify.outputs.head_sha }}
       main_sha: ${{ steps.classify.outputs.main_sha }}
       up_to_date: ${{ steps.classify.outputs.up_to_date }}
@@ -60,8 +62,10 @@ jobs:
               echo "main_sha=$main_sha"
               echo "class=other"
               echo "apps="
+              echo "addons="
               echo "touch_forked=false"
               echo "touch_shiori=false"
+              echo "touch_addon=false"
               echo "up_to_date=false"
               echo "extra_files_json=[]"
               echo "workflows_touched=false"
@@ -76,8 +80,10 @@ jobs:
           core=false
           forked=false
           shiori=false
+          addon=false
           workflows=false
           extra_files=()
+          addon_names=()
 
           for f in "${changed[@]}"; do
             if [[ "$f" == packages/mangayomi-core/* ]] ||
@@ -90,6 +96,14 @@ jobs:
             fi
             if [[ "$f" == apps/mangayomi-f-shiori/* ]]; then
               shiori=true
+            fi
+            if [[ "$f" == apps/addons/* ]]; then
+              addon=true
+              addon_rest="${f#apps/addons/}"
+              addon_name="${addon_rest%%/*}"
+              if [ -n "$addon_name" ]; then
+                addon_names+=("$addon_name")
+              fi
             fi
             if [[ "$f" == .github/workflows/* ]]; then
               workflows=true
@@ -119,6 +133,8 @@ jobs:
             pr_class=core
           elif $forked || $shiori; then
             pr_class=ui
+          elif $addon; then
+            pr_class=addon
           else
             pr_class=other
           fi
@@ -138,6 +154,22 @@ jobs:
             apps_csv="${apps_csv}${app}"
           done
 
+          addon_sorted=()
+          if [ "${#addon_names[@]}" -gt 0 ]; then
+            mapfile -t addon_sorted < <(printf '%s\n' "${addon_names[@]}" | sed '/^$/d' | LC_ALL=C sort -u)
+          fi
+          addons_csv=""
+          for addon_name in "${addon_sorted[@]}"; do
+            if [ -n "$addons_csv" ]; then
+              addons_csv="${addons_csv},"
+            fi
+            addons_csv="${addons_csv}${addon_name}"
+          done
+          touch_addon=false
+          if [ "${#addon_sorted[@]}" -gt 0 ]; then
+            touch_addon=true
+          fi
+
           if git merge-base --is-ancestor "$main_sha" "$head_sha"; then
             up_to_date=true
           else
@@ -148,8 +180,10 @@ jobs:
             echo "stale=false"
             echo "class=$pr_class"
             echo "apps=$apps_csv"
+            echo "addons=$addons_csv"
             echo "touch_forked=$forked"
             echo "touch_shiori=$shiori"
+            echo "touch_addon=$touch_addon"
             echo "head_sha=$head_sha"
             echo "main_sha=$main_sha"
             echo "up_to_date=$up_to_date"
@@ -216,9 +250,19 @@ jobs:
     with:
       ref: refs/pull/${{ github.event.pull_request.number }}/head
 
+  sync-server:
+    name: sync server CI
+    needs: [classify]
+    if: ${{ needs.classify.outputs.stale != 'true' && (needs.classify.outputs.class == 'core' || needs.classify.outputs.touch_addon == 'true') }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ci-sync-server.yml
+    with:
+      ref: refs/pull/${{ github.event.pull_request.number }}/head
+
   report:
     name: report PR result
-    needs: [classify, core, forked, shiori]
+    needs: [classify, core, forked, shiori, sync-server]
     if: ${{ always() && !cancelled() && needs.classify.result == 'success' && needs.classify.outputs.stale != 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -237,8 +281,10 @@ jobs:
       TESTED_MAIN: ${{ needs.classify.outputs.main_sha }}
       PR_CLASS: ${{ needs.classify.outputs.class }}
       APPS_CSV: ${{ needs.classify.outputs.apps }}
+      ADDONS_CSV: ${{ needs.classify.outputs.addons }}
       TOUCH_FORKED: ${{ needs.classify.outputs.touch_forked }}
       TOUCH_SHIORI: ${{ needs.classify.outputs.touch_shiori }}
+      TOUCH_ADDON: ${{ needs.classify.outputs.touch_addon }}
       UP_TO_DATE: ${{ needs.classify.outputs.up_to_date }}
       EXTRA_FILES_JSON: ${{ needs.classify.outputs.extra_files_json }}
       WORKFLOWS_TOUCHED: ${{ needs.classify.outputs.workflows_touched }}
@@ -251,7 +297,7 @@ jobs:
 
           mkdir -p artifacts
           if [ "$PR_CLASS" != "other" ]; then
-            for comp in core forked shiori; do
+            for comp in core forked shiori sync-server; do
               case "$comp" in
                 core)
                   [ "$PR_CLASS" = "core" ] || continue
@@ -263,6 +309,11 @@ jobs:
                   ;;
                 shiori)
                   if [ "$PR_CLASS" != "core" ] && [ "$TOUCH_SHIORI" != "true" ]; then
+                    continue
+                  fi
+                  ;;
+                sync-server)
+                  if [ "$PR_CLASS" != "core" ] && [ "$TOUCH_ADDON" != "true" ]; then
                     continue
                   fi
                   ;;
@@ -324,6 +375,7 @@ jobs:
           comp_pass[core]=false
           comp_pass[forked]=false
           comp_pass[shiori]=false
+          comp_pass[sync-server]=false
 
           eval_comp() {
             local comp="$1"
@@ -340,16 +392,23 @@ jobs:
           core_failed=false
           forked_failed=false
           shiori_failed=false
+          addon_failed=false
           core_detail=""
+          addon_detail=""
           result=fail
 
           if [ "$PR_CLASS" = "core" ]; then
             eval_comp core
             eval_comp forked
             eval_comp shiori
+            eval_comp sync-server
             if [ "${comp_pass[core]}" != "true" ]; then
               core_failed=true
               core_detail=$(failure_detail mangayomi-core "artifacts/core/ci-summary-core.txt")
+            fi
+            if [ "${comp_pass[sync-server]}" != "true" ]; then
+              addon_failed=true
+              addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
             fi
             if [ "${comp_pass[forked]}" != "true" ]; then
               forked_failed=true
@@ -363,7 +422,7 @@ jobs:
             else
               passed_apps+=(mangayomi-f-shiori)
             fi
-            if $core_failed; then
+            if $core_failed || $addon_failed; then
               result=fail
             elif $forked_failed && $shiori_failed; then
               result=fail
@@ -389,10 +448,29 @@ jobs:
                 fail_details+=("$(failure_detail mangayomi-f-shiori "artifacts/shiori/ci-summary-shiori.txt")")
               fi
             fi
-            if [ "${#failed_apps[@]}" -eq 0 ]; then
+            if [ "$TOUCH_ADDON" = "true" ]; then
+              eval_comp sync-server
+              if [ "${comp_pass[sync-server]}" != "true" ]; then
+                addon_failed=true
+                addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
+                fail_details+=("$addon_detail")
+              fi
+            fi
+            if [ "${#failed_apps[@]}" -eq 0 ] && ! $addon_failed; then
               result=pass
             else
               result=fail
+            fi
+          elif [ "$PR_CLASS" = "addon" ]; then
+            eval_comp sync-server
+            if [ "${comp_pass[sync-server]}" != "true" ]; then
+              addon_failed=true
+              addon_detail=$(failure_detail "sync server check" "artifacts/sync-server/ci-summary-sync-server.txt")
+            fi
+            if $addon_failed; then
+              result=fail
+            else
+              result=pass
             fi
           else
             result=other
@@ -431,6 +509,8 @@ jobs:
               fi
             elif $core_failed; then
               message="This change that includes core change is failing on ${core_detail}"
+            elif $addon_failed; then
+              message="This change that includes core change is failing on ${addon_detail}"
             elif $forked_failed && $shiori_failed; then
               message="This change that includes core change will likely not work with either mangayomi-f nor mangayomi-f-shiori, please at least ensure one of them passes ci"
             else
@@ -466,6 +546,15 @@ jobs:
               fi
               message="${ui_fail_prefix}, ci failed at ${details}"
             fi
+          elif [ "$PR_CLASS" = "addon" ]; then
+            if $main_advanced; then
+              message="This is a sync server addon change, ci failed at main advanced during test; retest required"
+            elif [ "$result" = "pass" ]; then
+              message="This is a sync server addon change, run successful on ${TESTED_HEAD}. possible to merge on ${TESTED_MAIN}"
+            else
+              addon_fail_detail="${addon_detail:-unknown failure}"
+              message="This is a sync server addon change, ci failed at ${addon_fail_detail}"
+            fi
           else
             message=""
           fi
@@ -482,6 +571,15 @@ jobs:
             apps_json=$(printf '%s' "$APPS_CSV" | jq -Rc 'split(",")')
           else
             apps_json='[]'
+          fi
+          if [ -n "$ADDONS_CSV" ]; then
+            addons_json=$(printf '%s' "$ADDONS_CSV" | jq -Rc 'split(",")')
+          else
+            addons_json='[]'
+          fi
+          addon_result=pass
+          if $addon_failed; then
+            addon_result=fail
           fi
           if [ "${#failed_apps[@]}" -gt 0 ]; then
             failing_json=$(json_array "${failed_apps[@]}")
@@ -507,14 +605,16 @@ jobs:
             --arg main "$TESTED_MAIN" \
             --arg class "$PR_CLASS" \
             --argjson apps "$apps_json" \
+            --argjson addons "$addons_json" \
             --arg result "$result" \
             --argjson failing_apps "$failing_json" \
             --argjson passed_apps "$passed_json" \
+            --arg addon_result "$addon_result" \
             --argjson out_of_date "$out_of_date" \
             --argjson extra_paths "$EXTRA_FILES_JSON" \
             --argjson workflows_touched "$WORKFLOWS_TOUCHED" \
             --argjson warnings "$WARNINGS_JSON" \
-            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
+            '{version:1,kind:$kind,mode:$mode,head:$head,main:$main,"class":$class,apps:$apps,addons:$addons,result:$result,failing_apps:$failing_apps,passed_apps:$passed_apps,addon_result:$addon_result,out_of_date:$out_of_date,extra_paths:$extra_paths,workflows_touched:$workflows_touched,warnings:$warnings}')
           marker_json=$(printf '%s' "$marker_json" | sed 's/--/\\u002d\\u002d/g')
 
           {
