@@ -26,6 +26,11 @@ the architecture flag.
   both apps and the sync server. `packages/mangayomi_sync_host/`: the Rust
   mutual-TLS sync host crate shared by both app Rust crates and the sync
   server's native library.
+- `packages/m_extension_server/`: the Flutter plugin package that starts and
+  stops the extension server (Android embedded bridge, iOS embedded runtime,
+  desktop Java process). Core consumes it by relative path
+  `../m_extension_server`; both apps also list it at
+  `../../packages/m_extension_server`.
 - Both app `pubspec.yaml` files consume the core by relative path:
   `../../packages/mangayomi-core`. The app depends on it by path, never by a
   published version. The core never imports the app; the app imports core by
@@ -52,7 +57,9 @@ flutter test
 
 For the pure-Dart sync package (`packages/mangayomi_sync/`): `dart pub get`,
 `dart analyze` and `dart test`. For the Rust host crate
-(`packages/mangayomi_sync_host/`): `cargo test`.
+(`packages/mangayomi_sync_host/`): `cargo test`. For the extension server
+plugin package (`packages/m_extension_server/`): `flutter pub get` and
+`flutter analyze`.
 
 For the sync server addon (`apps/addons/mangayomi-sync-server/`), build its
 native library first, then check the Dart side:
