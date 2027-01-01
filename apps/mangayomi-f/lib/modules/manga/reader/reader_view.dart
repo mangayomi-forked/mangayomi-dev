@@ -57,6 +57,7 @@ import 'package:mangayomi_core/modules/widgets/custom_extended_image_provider.da
 import 'package:mangayomi/modules/manga/reader/providers/reader_controller_provider.dart';
 import 'package:mangayomi/modules/manga/reader/providers/manga_reader_provider.dart';
 import 'package:mangayomi/modules/widgets/progress_center.dart';
+import 'package:mangayomi_core/utils/reader_chapter_navigation.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:super_sliver_list/super_sliver_list.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -73,50 +74,59 @@ class MangaReaderView extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = l10nLocalizations(context)!;
     final chapterData = ref.watch(mangaReaderProvider(chapterId));
+    final Widget content;
     if (chapterData.isRefreshing || chapterData.isReloading) {
-      return scaffoldWith(context, const ProgressCenter());
-    }
-    return chapterData.when(
-      loading: () => scaffoldWith(context, const ProgressCenter()),
-      error: (error, _) {
-        if (chapterData.isRefreshing || chapterData.isReloading) {
-          return scaffoldWith(context, const ProgressCenter());
-        }
-        return scaffoldWith(
-          context,
-          ErrorState(
-            detail: error.toString(),
-            onRetry: () async {
-              final chapter = await chapterRepository.findById(
-                resolveChapterAlias(isar, chapterId),
-              );
-              if (chapter != null) {
-                await ChapterCache().remove(chapter);
-                ref.invalidate(getChapterPagesProvider(chapter: chapter));
-              }
-              ref.invalidate(mangaReaderProvider(chapterId));
-            },
-          ),
-        );
-      },
-      data: (data) {
-        final chapter = data.chapter;
-        final model = data.pages;
-
-        if (model.pageUrls.isEmpty &&
-            !(chapter.manga.value?.isLocalArchive ?? false)) {
+      content = scaffoldWith(context, const ProgressCenter());
+    } else {
+      content = chapterData.when(
+        loading: () => scaffoldWith(context, const ProgressCenter()),
+        error: (error, _) {
+          if (chapterData.isRefreshing || chapterData.isReloading) {
+            return scaffoldWith(context, const ProgressCenter());
+          }
           return scaffoldWith(
             context,
-            Center(child: Text(l10n.error_no_pages_available)),
-            restoreUi: true,
+            ErrorState(
+              detail: error.toString(),
+              onRetry: () async {
+                final chapter = await chapterRepository.findById(
+                  resolveChapterAlias(isar, chapterId),
+                );
+                if (chapter != null) {
+                  await ChapterCache().remove(chapter);
+                  ref.invalidate(getChapterPagesProvider(chapter: chapter));
+                }
+                ref.invalidate(mangaReaderProvider(chapterId));
+              },
+            ),
           );
-        }
+        },
+        data: (data) {
+          final chapter = data.chapter;
+          final model = data.pages;
 
-        return MangaChapterPageGallery(
-          chapter: chapter,
-          chapterUrlModel: model,
-        );
-      },
+          if (model.pageUrls.isEmpty &&
+              !(chapter.manga.value?.isLocalArchive ?? false)) {
+            return scaffoldWith(
+              context,
+              Center(child: Text(l10n.error_no_pages_available)),
+              restoreUi: true,
+            );
+          }
+
+          return MangaChapterPageGallery(
+            chapter: chapter,
+            chapterUrlModel: model,
+          );
+        },
+      );
+    }
+    if (!isDesktop) return content;
+    return DesktopFullScreenScope(
+      enterFullScreen: ref.read(fullScreenReaderStateProvider),
+      keepFullScreenOnPop: () =>
+          ReaderChapterNavigation.isNavigatingToChapter,
+      child: content,
     );
   }
 
@@ -150,9 +160,11 @@ class MangaReaderView extends ConsumerWidget {
 }
 
 class MangaChapterPageGalleryState {
-  static void setNavigatingToChapter() {
-    _MangaChapterPageGalleryState._isNavigatingToChapter = true;
-  }
+  static void setNavigatingToChapter() =>
+      ReaderChapterNavigation.markNavigatingToChapter();
+
+  static bool get isNavigatingToChapter =>
+      ReaderChapterNavigation.isNavigatingToChapter;
 }
 
 class MangaChapterPageGallery extends ConsumerStatefulWidget {
@@ -195,11 +207,6 @@ class _MangaChapterPageGalleryState
   final Stopwatch _readingStopwatch = Stopwatch();
   int? _discordReaderSession;
 
-  /// Flag to prevent fullscreen from being disabled when navigating between
-  /// chapters via pushReplacement. The old widget's dispose runs after the new
-  /// widget is created, which would clobber the new reader's fullscreen state.
-  static bool _isNavigatingToChapter = false;
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
@@ -227,8 +234,8 @@ class _MangaChapterPageGalleryState
     _listController.dispose();
 
     _extendedController.dispose();
-    if (_isNavigatingToChapter) {
-      _isNavigatingToChapter = false;
+    if (ReaderChapterNavigation.consume()) {
+      // Chapter switch: the new reader owns fullscreen now.
     } else if (isDesktop) {
       setFullScreen(value: false);
     } else {
@@ -577,12 +584,12 @@ class _MangaChapterPageGalleryState
       return;
     }
     if (!mounted) return;
-    _isNavigatingToChapter = true;
+    ReaderChapterNavigation.markNavigatingToChapter();
     try {
       pushReplacementMangaReaderView(context: context, chapter: chapter);
     } catch (_) {
       // If the replacement fails, dispose() never runs to reset this flag, so reset it here instead.
-      _isNavigatingToChapter = false;
+      ReaderChapterNavigation.reset();
       rethrow;
     }
   }

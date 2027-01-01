@@ -40,6 +40,7 @@ import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/services/get_html_content.dart';
 import 'package:mangayomi_core/bridge.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/reader_chapter_navigation.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:mangayomi/modules/widgets/desktop_fullscreen_button.dart';
 import 'package:mangayomi_core/utils/utils.dart';
@@ -56,8 +57,14 @@ class NovelReaderView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final result = ref.watch(getHtmlContentProvider(chapter: chapter));
-
-    return NovelWebView(chapter: chapter, result: result);
+    final content = NovelWebView(chapter: chapter, result: result);
+    if (!isDesktop) return content;
+    return DesktopFullScreenScope(
+      enterFullScreen: ref.read(fullScreenReaderStateProvider),
+      keepFullScreenOnPop: () =>
+          ReaderChapterNavigation.isNavigatingToChapter,
+      child: content,
+    );
   }
 }
 
@@ -148,8 +155,11 @@ class _NovelWebViewState extends ConsumerState<NovelWebView>
     _autoScrollPage.dispose();
     _keyboardFocusNode.dispose();
     disposePaginationAndTts();
+    final navigatingToChapter = ReaderChapterNavigation.consume();
     if (isDesktop) {
-      setFullScreen(value: false);
+      if (!navigatingToChapter) {
+        setFullScreen(value: false);
+      }
     } else {
       restoreSystemUI();
     }

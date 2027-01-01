@@ -6,10 +6,12 @@ import 'package:mangayomi/modules/widgets/progress_center.dart';
 import 'package:mangayomi_core/models/chapter.dart';
 import 'package:mangayomi_core/modules/manga/reader/providers/manga_reader_provider.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
+import 'package:mangayomi_core/providers/reader_state_provider.dart';
 import 'package:mangayomi_core/repositories/chapter_repository.dart';
 import 'package:mangayomi_core/services/chapter_cache.dart';
 import 'package:mangayomi_core/services/get_chapter_pages.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/reader_chapter_navigation.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -44,56 +46,65 @@ class MangaReaderView extends ConsumerWidget {
         : buildWebViewData(stored);
     void openWebView() => context.push("/mangawebview", extra: webView);
 
+    final Widget content;
     if (chapterData.isRefreshing || chapterData.isReloading) {
-      return scaffoldWith(context, ref, stored, const ProgressCenter());
-    }
-    return chapterData.when(
-      loading: () => scaffoldWith(context, ref, stored, const ProgressCenter()),
-      error: (error, _) {
-        if (chapterData.isRefreshing || chapterData.isReloading) {
-          return scaffoldWith(context, ref, stored, const ProgressCenter());
-        }
-        return scaffoldWith(
-          context,
-          ref,
-          stored,
-          ErrorState(
-            detail: error.toString(),
-            onRetry: retry,
-            secondaryLabel: webView == null ? null : l10n.webview,
-            secondaryIcon: Symbols.public_rounded,
-            onSecondary: webView == null ? null : openWebView,
-          ),
-        );
-      },
-      data: (data) {
-        final chapter = data.chapter;
-        final model = data.pages;
-
-        if (model.pageUrls.isEmpty &&
-            !(chapter.manga.value?.isLocalArchive ?? false)) {
-          // No pages is a failure like another: say so, and offer to try
-          // again or to look at the source's page.
+      content = scaffoldWith(context, ref, stored, const ProgressCenter());
+    } else {
+      content = chapterData.when(
+        loading: () =>
+            scaffoldWith(context, ref, stored, const ProgressCenter()),
+        error: (error, _) {
+          if (chapterData.isRefreshing || chapterData.isReloading) {
+            return scaffoldWith(context, ref, stored, const ProgressCenter());
+          }
           return scaffoldWith(
             context,
             ref,
-            chapter,
+            stored,
             ErrorState(
-              message: l10n.error_no_pages_available,
+              detail: error.toString(),
               onRetry: retry,
               secondaryLabel: webView == null ? null : l10n.webview,
               secondaryIcon: Symbols.public_rounded,
               onSecondary: webView == null ? null : openWebView,
             ),
-            restoreUi: true,
           );
-        }
+        },
+        data: (data) {
+          final chapter = data.chapter;
+          final model = data.pages;
 
-        return MangaChapterPageGallery(
-          chapter: chapter,
-          chapterUrlModel: model,
-        );
-      },
+          if (model.pageUrls.isEmpty &&
+              !(chapter.manga.value?.isLocalArchive ?? false)) {
+            // No pages is a failure like another: say so, and offer to try
+            // again or to look at the source's page.
+            return scaffoldWith(
+              context,
+              ref,
+              chapter,
+              ErrorState(
+                message: l10n.error_no_pages_available,
+                onRetry: retry,
+                secondaryLabel: webView == null ? null : l10n.webview,
+                secondaryIcon: Symbols.public_rounded,
+                onSecondary: webView == null ? null : openWebView,
+              ),
+              restoreUi: true,
+            );
+          }
+
+          return MangaChapterPageGallery(
+            chapter: chapter,
+            chapterUrlModel: model,
+          );
+        },
+      );
+    }
+    if (!isDesktop) return content;
+    return DesktopFullScreenScope(
+      enterFullScreen: ref.read(fullScreenReaderStateProvider),
+      keepFullScreenOnPop: () => ReaderChapterNavigation.isNavigatingToChapter,
+      child: content,
     );
   }
 

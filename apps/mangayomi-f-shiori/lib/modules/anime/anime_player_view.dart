@@ -51,6 +51,7 @@ import 'package:mangayomi_core/services/torrent_server.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 import 'package:mangayomi_core/utils/language.dart';
 import 'package:mangayomi_core/utils/platform_utils.dart';
+import 'package:mangayomi_core/utils/reader_chapter_navigation.dart';
 import 'package:mangayomi_core/utils/system_ui.dart';
 import 'package:media_kit/media_kit.dart';
 import 'package:mangayomi_core/utils/legacy_material.dart';
@@ -74,10 +75,12 @@ class _AnimePlayerViewState extends riv.ConsumerState<AnimePlayerView> {
   bool _episodeReplacementInProgress = false;
   @override
   void dispose() {
+    final replacementInProgress =
+        _episodeReplacementInProgress || ReaderChapterNavigation.consume();
     if (shouldExitDesktopFullscreenOnDispose(
       isDesktop: isDesktop,
       isFullscreen: desktopFullScreenPlayer,
-      isEpisodeReplacement: _episodeReplacementInProgress,
+      isEpisodeReplacement: replacementInProgress,
     )) {
       unawaited(setFullScreen(value: false));
     }
@@ -145,7 +148,7 @@ class _AnimePlayerViewState extends riv.ConsumerState<AnimePlayerView> {
     });
     final serversData = ref.watch(getVideoListProvider(episode: episode));
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
-    return serversData.when(
+    final Widget content = serversData.when(
       data: (data) {
         final (videos, isLocal, infoHashList, mpvDirectory) = data;
         _infoHashList = infoHashList;
@@ -206,6 +209,25 @@ class _AnimePlayerViewState extends riv.ConsumerState<AnimePlayerView> {
       loading: () {
         return _buildLoading();
       },
+    );
+    if (!isDesktop) return content;
+    return DesktopFullScreenScope(
+      enterFullScreen: _firstTime
+          ? ref.read(fullScreenPlayerStateProvider)
+          : ref.read(fullscreenProvider),
+      keepFullScreenOnPop: () =>
+          _episodeReplacementInProgress ||
+          ReaderChapterNavigation.isNavigatingToChapter,
+      onEnterFullScreen: () {
+        desktopFullScreenPlayer = true;
+        ref.read(fullscreenProvider.notifier).state = true;
+      },
+      onExitFullScreen: () {
+        desktopFullScreenPlayer = false;
+        ref.read(fullscreenProvider.notifier).state = false;
+        _firstTime = true;
+      },
+      child: content,
     );
   }
 }
@@ -664,18 +686,10 @@ class _AnimeStreamPageState extends riv.ConsumerState<AnimeStreamPage>
       );
     } catch (_) {}
     if (isDesktop) {
-      if (_firstTime) {
-        final globalFullscreen = ref.read(fullScreenPlayerStateProvider);
-        // Delay fullscreen until after the first frame so the window is ready.
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          setFullScreen(value: globalFullscreen);
-          ref.read(fullscreenProvider.notifier).state = globalFullscreen;
-          widget.desktopFullScreenPlayer.call(globalFullscreen);
-        });
-        _firstTime = false;
-      } else {
-        widget.desktopFullScreenPlayer.call(ref.read(fullscreenProvider));
-      }
+      // Fullscreen was already requested when the player route opened, using
+      // the setting on a first open and the current mode on an episode switch.
+      _firstTime = false;
+      widget.desktopFullScreenPlayer.call(ref.read(fullscreenProvider));
     }
     if (!isDesktop) {
       final forceLandscape = ref.read(forceLandscapePlayerStateProvider);

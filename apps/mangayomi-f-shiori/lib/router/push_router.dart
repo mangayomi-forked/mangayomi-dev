@@ -6,6 +6,7 @@ import 'package:mangayomi_core/models/manga.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/repositories/source_repository.dart';
 import 'package:mangayomi_core/utils/extensions/manga_extensions.dart';
+import 'package:mangayomi_core/utils/reader_chapter_navigation.dart';
 import 'package:shiori/shiori.dart';
 
 Future<void> pushMangaReaderView({
@@ -51,16 +52,22 @@ void pushReplacementMangaReaderView({
   required BuildContext context,
   required Chapter chapter,
 }) {
-  switch (chapter.manga.value!.itemType) {
-    case ItemType.manga:
-      context.pushReplacement('/mangaReaderView', extra: chapter.id!);
-      break;
-    case ItemType.anime:
-      context.pushReplacement('/animePlayerView', extra: chapter.id!);
-      break;
-    case ItemType.novel:
-      context.pushReplacement('/novelReaderView', extra: chapter.id!);
-      break;
+  ReaderChapterNavigation.markNavigatingToChapter();
+  try {
+    switch (chapter.manga.value!.itemType) {
+      case ItemType.manga:
+        context.pushReplacement('/mangaReaderView', extra: chapter.id!);
+        break;
+      case ItemType.anime:
+        context.pushReplacement('/animePlayerView', extra: chapter.id!);
+        break;
+      case ItemType.novel:
+        context.pushReplacement('/novelReaderView', extra: chapter.id!);
+        break;
+    }
+  } catch (_) {
+    ReaderChapterNavigation.reset();
+    rethrow;
   }
 }
 
