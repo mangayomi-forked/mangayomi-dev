@@ -1,6 +1,7 @@
 import 'package:mangayomi_core/utils/platform_utils.dart';
 import 'package:bot_toast/bot_toast.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mangayomi_core/models/manga.dart';
@@ -115,7 +116,7 @@ class RouterCurrentLocationState extends _$RouterCurrentLocationState {
   void _listener() {
     final router = ref.read(routerProvider);
     router.routerDelegate.addListener(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      void update() {
         final RouteMatchList matches =
             router.routerDelegate.currentConfiguration;
         final RouteMatch lastMatch = matches.last;
@@ -123,7 +124,14 @@ class RouterCurrentLocationState extends _$RouterCurrentLocationState {
             ? lastMatch.matches
             : matches;
         state = matchList.uri.toString();
-      });
+      }
+
+      if (SchedulerBinding.instance.schedulerPhase ==
+          SchedulerPhase.persistentCallbacks) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => update());
+      } else {
+        update();
+      }
     });
   }
 
