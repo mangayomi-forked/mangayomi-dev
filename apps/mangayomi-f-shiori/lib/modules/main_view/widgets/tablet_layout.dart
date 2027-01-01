@@ -11,7 +11,6 @@ class MainTabletLayout extends StatefulWidget {
   const MainTabletLayout({
     super.key,
     required this.isLongPressed,
-    required this.location,
     required this.dest,
     required this.currentIndex,
     required this.route,
@@ -21,7 +20,6 @@ class MainTabletLayout extends StatefulWidget {
   });
 
   final bool isLongPressed;
-  final String? location;
   final List<String> dest;
   final int currentIndex;
   final GoRouter route;
@@ -125,10 +123,7 @@ class _TabletLayoutState extends State<MainTabletLayout> {
       widget.dest,
       context,
     );
-    final railWidth = _getNavigationRailWidth(
-      widget.isLongPressed,
-      widget.location,
-    );
+    final railWidth = _getNavigationRailWidth(widget.isLongPressed);
     final railVisible = railWidth > 0;
 
     // On a TV, open with the tab rail focused so the user lands on the tabs and
@@ -242,21 +237,12 @@ class _TabletLayoutState extends State<MainTabletLayout> {
     return row;
   }
 
-  static double _getNavigationRailWidth(bool isLongPressed, String? location) {
-    if (isLongPressed) return 0;
-
-    const validLocations = {
-      '/MangaLibrary',
-      '/AnimeLibrary',
-      '/NovelLibrary',
-      '/history',
-      '/updates',
-      '/browse',
-      '/more',
-      '/trackerLibrary',
-    };
-
-    return (location == null || validLocations.contains(location)) ? 100 : 0;
+  static double _getNavigationRailWidth(bool isLongPressed) {
+    // The rail stays mounted regardless of route location: pushed pages are
+    // opaque and cover the shell, and keeping the rail in place while they
+    // transition avoids the content jumping full width and the rail snapping
+    // back. Only selecting items (long press) collapses it.
+    return isLongPressed ? 0 : 100;
   }
 }
 

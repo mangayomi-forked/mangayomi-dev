@@ -26,7 +26,6 @@ void main() {
           home: Scaffold(
             bottomNavigationBar: MainMobileBottomNavigation(
               isLongPressed: false,
-              location: '/browse',
               currentIndex: 0,
               dest: destinations,
               route: router,
