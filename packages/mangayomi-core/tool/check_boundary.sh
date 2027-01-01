@@ -5,7 +5,7 @@
 #   - a lib/ or test/ file imports or exports package:mangayomi/ (the app),
 #   - a relative directive escapes the root it lives in (lib/ or test/),
 #   - pubspec.yaml depends on the app package, or on a path outside the
-#     package other than the two allowed sibling paths.
+#     package other than the allowed shared paths.
 #
 # Exit 0 with a short success line, exit 1 with one line per offender.
 
@@ -22,7 +22,7 @@ if [ ! -d "$LIB" ] || [ ! -d "$TEST" ] || [ ! -f "$PUBSPEC" ]; then
 fi
 
 # The only path dependencies this package may hold.
-ALLOWED_PATHS="../mangayomi_sync ../../packages/volume_controller ../../rust_builder"
+ALLOWED_PATHS="../mangayomi_sync ../m_extension_server ../../packages/volume_controller ../../rust_builder"
 
 offenders=$(
   find "$LIB" "$TEST" -type f -name '*.dart' -print | sort |

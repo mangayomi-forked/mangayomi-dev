@@ -1109,11 +1109,9 @@ packages:
   m_extension_server:
     dependency: "direct main"
     description:
-      path: "."
-      ref: f0e59810e3530c7dd2429d70ca2d6622818352db
-      resolved-ref: f0e59810e3530c7dd2429d70ca2d6622818352db
-      url: "https://github.com/mangayomi-forked/m_extension_server.git"
-    source: git
+      path: "../m_extension_server"
+      relative: true
+    source: path
     version: "0.1.2"
   mangayomi_sync:
     dependency: "direct main"
