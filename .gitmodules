@@ -1,0 +1,3 @@
+[submodule "apps/addons/M-Extension-Server"]
+	path = apps/addons/M-Extension-Server
+	url = https://github.com/mangayomi-forked/M-Extension-Server.git
