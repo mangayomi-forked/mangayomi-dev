@@ -364,7 +364,6 @@
   "skip_opening": "ข้ามตอนเปิด",
   "skip_ending": "ข้ามตอนจบ",
   "fullscreen": "เต็มจอ",
-  "fullscreen_wayland_info": "บน Wayland จะไม่ใช้ตอนเปิดแอป: การสลับหน้าต่างเป็นเต็มจออาจทำให้แอปค้าง (บั๊กของ Flutter)",
   "update_library": "อัพเดทชั้นหนังสือ",
   "updating_library": "กำลังอัพเดทชั้นหนังสือ ({cur} / {max}) - ล้มเหลว: {failed}",
   "next_chapter": "ตอนถัดไป",

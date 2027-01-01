@@ -1754,10 +1754,6 @@ class AppLocalizationsId extends AppLocalizations {
   String get fullscreen => 'Layar Penuh';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Di Wayland, tidak diterapkan saat dibuka: mengubah jendela ke layar penuh dapat membuat aplikasi membeku (bug Flutter).';
-
-  @override
   String get update_library => 'Perbarui perpustakaan';
 
   @override

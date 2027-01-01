@@ -1761,10 +1761,6 @@ class AppLocalizationsFa extends AppLocalizations {
   String get fullscreen => 'تمام‌صفحه';
 
   @override
-  String get fullscreen_wayland_info =>
-      'در Wayland هنگام باز شدن اعمال نمی‌شود: تمام‌صفحه کردن پنجره ممکن است برنامه را از کار بیندازد (یک باگ Flutter).';
-
-  @override
   String get update_library => 'به‌روزرسانی کتابخانه';
 
   @override

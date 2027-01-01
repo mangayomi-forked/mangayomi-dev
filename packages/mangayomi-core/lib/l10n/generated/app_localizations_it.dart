@@ -1769,10 +1769,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get fullscreen => 'Schermo intero';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Su Wayland, non applicato all\'apertura: passare la finestra a schermo intero può bloccare l\'app (un bug di Flutter).';
-
-  @override
   String get update_library => 'Aggiorna libreria';
 
   @override

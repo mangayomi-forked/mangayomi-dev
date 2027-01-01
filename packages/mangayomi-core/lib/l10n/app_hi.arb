@@ -423,7 +423,6 @@
   "skip_opening": "ओपनिंग स्किप करें",
   "skip_ending": "एंडिंग स्किप करें",
   "fullscreen": "पूर्ण स्क्रीन",
-  "fullscreen_wayland_info": "Wayland पर खोलते समय लागू नहीं होता: विंडो को पूर्ण स्क्रीन में बदलने से ऐप फ़्रीज़ हो सकता है (Flutter की एक खामी)।",
   "update_library": "लाइब्रेरी अपडेट करें",
   "updating_library": "लाइब्रेरी अपडेट हो रही है ({cur} / {max}) - विफल: {failed}",
   "next_chapter": "अगला अध्याय",

@@ -1755,10 +1755,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get fullscreen => 'Tam ekran';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Wayland altında açılışta uygulanmaz: pencereyi tam ekrana almak uygulamayı dondurabilir (bir Flutter hatası).';
-
-  @override
   String get update_library => 'Kütüphaneyi güncelle';
 
   @override

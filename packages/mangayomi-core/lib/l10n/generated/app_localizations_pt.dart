@@ -1763,10 +1763,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get fullscreen => 'Tela cheia';
 
   @override
-  String get fullscreen_wayland_info =>
-      'No Wayland, não é aplicado ao abrir: pôr a janela em ecrã inteiro pode bloquear a aplicação (um erro do Flutter).';
-
-  @override
   String get update_library => 'Atualizar biblioteca';
 
   @override
@@ -7008,10 +7004,6 @@ class AppLocalizationsPtBr extends AppLocalizationsPt {
 
   @override
   String get fullscreen => 'Tela cheia';
-
-  @override
-  String get fullscreen_wayland_info =>
-      'No Wayland, não é aplicado ao abrir: colocar a janela em tela cheia pode travar o app (um bug do Flutter).';
 
   @override
   String get update_library => 'Atualizar biblioteca';

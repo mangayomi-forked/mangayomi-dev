@@ -359,7 +359,6 @@
   "enable_auto_skip": "Включить автоматическое пропускание",
   "aniskip_button_timeout": "Тайм-аут кнопки",
   "fullscreen": "Полноэкранный режим",
-  "fullscreen_wayland_info": "В Wayland не применяется при открытии: перевод окна в полноэкранный режим может заморозить приложение (ошибка Flutter).",
   "update_library": "Обновить библиотеку",
   "updating_library": "Обновление библиотеки ({cur} / {max}) - Не удалось: {failed}",
   "next_chapter": "Следующая глава",

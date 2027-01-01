@@ -1715,10 +1715,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fullscreen => '전체 화면';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Wayland에서는 열 때 적용되지 않습니다: 창을 전체 화면으로 전환하면 앱이 멈출 수 있습니다(Flutter 버그).';
-
-  @override
   String get update_library => '보관함 업데이트';
 
   @override

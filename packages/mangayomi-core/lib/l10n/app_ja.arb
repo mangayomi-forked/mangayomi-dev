@@ -392,7 +392,6 @@
   "skip_opening": "オープニングをスキップ",
   "skip_ending": "エンディングをスキップ",
   "fullscreen": "フルスクリーン",
-  "fullscreen_wayland_info": "Waylandでは起動時に適用されません：ウィンドウを全画面にするとアプリがフリーズすることがあります（Flutterの不具合）。",
   "cover_saved": "カバーを保存しました",
   "set_as_cover": "カバーに設定",
   "use_this_as_cover_art": "これをカバーアートとして使用しますか？",

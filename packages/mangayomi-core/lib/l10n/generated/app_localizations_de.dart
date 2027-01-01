@@ -1766,10 +1766,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get fullscreen => 'Vollbild';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Unter Wayland beim Öffnen nicht angewendet: Das Umschalten des Fensters in den Vollbildmodus kann die App einfrieren (ein Flutter-Fehler).';
-
-  @override
   String get update_library => 'Bibliothek aktualisieren';
 
   @override

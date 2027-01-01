@@ -1770,10 +1770,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get fullscreen => 'Pantalla completa';
 
   @override
-  String get fullscreen_wayland_info =>
-      'En Wayland, no se aplica al abrir: poner la ventana en pantalla completa puede congelar la app (un error de Flutter).';
-
-  @override
   String get update_library => 'Actualizar biblioteca';
 
   @override
@@ -7027,10 +7023,6 @@ class AppLocalizationsEs419 extends AppLocalizationsEs {
 
   @override
   String get fullscreen => 'Pantalla completa';
-
-  @override
-  String get fullscreen_wayland_info =>
-      'En Wayland, no se aplica al abrir: poner la ventana en pantalla completa puede congelar la app (un error de Flutter).';
 
   @override
   String get update_library => 'Actualizar biblioteca';

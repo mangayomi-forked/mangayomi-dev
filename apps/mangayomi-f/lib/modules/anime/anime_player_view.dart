@@ -1102,9 +1102,7 @@ mp.register_script_message('call_button_${button.id}_long', button${button.id}lo
     } catch (_) {}
     if (isDesktop) {
       if (_firstTime) {
-        final globalFullscreen =
-            ref.read(fullScreenPlayerStateProvider) &&
-            mayEnterFullScreenOnItsOwn;
+        final globalFullscreen = ref.read(fullScreenPlayerStateProvider);
         // Delay fullscreen until after the first frame so the window is ready.
         WidgetsBinding.instance.addPostFrameCallback((_) {
           setFullScreen(value: globalFullscreen);

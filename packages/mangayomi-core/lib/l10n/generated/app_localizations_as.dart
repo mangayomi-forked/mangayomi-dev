@@ -1748,10 +1748,6 @@ class AppLocalizationsAs extends AppLocalizations {
   String get fullscreen => 'সম্পূৰ্ণ স্ক্ৰীন';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Wayland-ত খোলোঁতে প্ৰয়োগ কৰা নহয়: ৱিণ্ড\'টো সম্পূৰ্ণ স্ক্ৰীনলৈ সলনি কৰিলে এপটো ৰৈ যাব পাৰে (Flutter-ৰ এটা বাগ)।';
-
-  @override
   String get update_library => 'পুথিভঁৰাল আপডেট কৰক';
 
   @override

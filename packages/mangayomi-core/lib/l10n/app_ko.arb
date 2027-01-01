@@ -694,7 +694,6 @@
   "skip_opening": "오프닝 건너뛰기",
   "skip_ending": "엔딩 건너뛰기",
   "fullscreen": "전체 화면",
-  "fullscreen_wayland_info": "Wayland에서는 열 때 적용되지 않습니다: 창을 전체 화면으로 전환하면 앱이 멈출 수 있습니다(Flutter 버그).",
   "update_library": "보관함 업데이트",
   "updating_library": "보관함 업데이트 중 ({cur} / {max}) - 실패: {failed}",
   "next_chapter": "다음 화",

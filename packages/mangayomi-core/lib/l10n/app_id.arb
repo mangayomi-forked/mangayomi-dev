@@ -359,7 +359,6 @@
   "enable_auto_skip": "Aktifkan pengabaian otomatis",
   "aniskip_button_timeout": "Timeout tombol",
   "fullscreen": "Layar Penuh",
-  "fullscreen_wayland_info": "Di Wayland, tidak diterapkan saat dibuka: mengubah jendela ke layar penuh dapat membuat aplikasi membeku (bug Flutter).",
   "update_library": "Perbarui perpustakaan",
   "updating_library": "Memperbarui perpustakaan ({cur} / {max}) - Gagal: {failed}",
   "next_chapter": "Berikutnya bab",

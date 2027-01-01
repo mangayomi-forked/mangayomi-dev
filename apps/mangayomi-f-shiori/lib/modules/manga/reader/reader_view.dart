@@ -1105,7 +1105,7 @@ class _MangaChapterPageGalleryState
     final fullScreenReader = ref.read(fullScreenReaderStateProvider);
     if (fullScreenReader) {
       if (isDesktop) {
-        if (mayEnterFullScreenOnItsOwn) setFullScreen(value: true);
+        setFullScreen(value: true);
       } else {
         SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersive);
       }

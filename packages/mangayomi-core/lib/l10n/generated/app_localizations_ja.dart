@@ -1721,10 +1721,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fullscreen => 'フルスクリーン';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Waylandでは起動時に適用されません：ウィンドウを全画面にするとアプリがフリーズすることがあります（Flutterの不具合）。';
-
-  @override
   String get update_library => 'ライブラリを更新';
 
   @override

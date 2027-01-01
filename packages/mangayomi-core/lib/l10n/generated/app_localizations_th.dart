@@ -1748,10 +1748,6 @@ class AppLocalizationsTh extends AppLocalizations {
   String get fullscreen => 'เต็มจอ';
 
   @override
-  String get fullscreen_wayland_info =>
-      'บน Wayland จะไม่ใช้ตอนเปิดแอป: การสลับหน้าต่างเป็นเต็มจออาจทำให้แอปค้าง (บั๊กของ Flutter)';
-
-  @override
   String get update_library => 'อัพเดทชั้นหนังสือ';
 
   @override

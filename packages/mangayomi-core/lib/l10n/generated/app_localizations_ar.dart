@@ -1762,10 +1762,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fullscreen => 'شاشة كاملة';
 
   @override
-  String get fullscreen_wayland_info =>
-      'في Wayland، لا يُطبَّق عند الفتح: قد يؤدي تبديل النافذة إلى ملء الشاشة إلى تجميد التطبيق (خلل في Flutter).';
-
-  @override
   String get update_library => 'تحديث المكتبة';
 
   @override

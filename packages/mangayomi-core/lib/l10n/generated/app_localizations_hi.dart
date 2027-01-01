@@ -1751,10 +1751,6 @@ class AppLocalizationsHi extends AppLocalizations {
   String get fullscreen => 'पूर्ण स्क्रीन';
 
   @override
-  String get fullscreen_wayland_info =>
-      'Wayland पर खोलते समय लागू नहीं होता: विंडो को पूर्ण स्क्रीन में बदलने से ऐप फ़्रीज़ हो सकता है (Flutter की एक खामी)।';
-
-  @override
   String get update_library => 'लाइब्रेरी अपडेट करें';
 
   @override

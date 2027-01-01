@@ -359,7 +359,6 @@
   "enable_auto_skip": "تمكين التخطي التلقائي",
   "aniskip_button_timeout": "مهلة زر",
   "fullscreen": "شاشة كاملة",
-  "fullscreen_wayland_info": "في Wayland، لا يُطبَّق عند الفتح: قد يؤدي تبديل النافذة إلى ملء الشاشة إلى تجميد التطبيق (خلل في Flutter).",
   "update_library": "تحديث المكتبة",
   "updating_library": "جاري تحديث المكتبة ({max} / {cur}) - فشل: {failed}",
   "next_chapter": "الفصل التالي",

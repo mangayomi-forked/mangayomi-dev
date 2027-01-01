@@ -1776,10 +1776,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get fullscreen => 'Полноэкранный режим';
 
   @override
-  String get fullscreen_wayland_info =>
-      'В Wayland не применяется при открытии: перевод окна в полноэкранный режим может заморозить приложение (ошибка Flutter).';
-
-  @override
   String get update_library => 'Обновить библиотеку';
 
   @override

@@ -423,7 +423,6 @@
   "skip_opening": "ওপেনিং স্কিপ কৰক",
   "skip_ending": "এণ্ডিং স্কিপ কৰক",
   "fullscreen": "সম্পূৰ্ণ স্ক্ৰীন",
-  "fullscreen_wayland_info": "Wayland-ত খোলোঁতে প্ৰয়োগ কৰা নহয়: ৱিণ্ড'টো সম্পূৰ্ণ স্ক্ৰীনলৈ সলনি কৰিলে এপটো ৰৈ যাব পাৰে (Flutter-ৰ এটা বাগ)।",
   "update_library": "পুথিভঁৰাল আপডেট কৰক",
   "updating_library": "পুথিভঁৰাল আপডেট কৰি আছে ({cur} / {max}) - বিফল: {failed}",
   "next_chapter": "পৰৱৰ্তী অধ্যায়",

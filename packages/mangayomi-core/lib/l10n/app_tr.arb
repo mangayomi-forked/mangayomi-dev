@@ -359,7 +359,6 @@
   "enable_auto_skip": "Otomatik Atla'yı Etkinleştir",
   "aniskip_button_timeout": "Düğme Zaman Aşımı",
   "fullscreen": "Tam ekran",
-  "fullscreen_wayland_info": "Wayland altında açılışta uygulanmaz: pencereyi tam ekrana almak uygulamayı dondurabilir (bir Flutter hatası).",
   "update_library": "Kütüphaneyi güncelle",
   "updating_library": "Kütüphaneyi güncelleme ({cur} / {max}) - Başarısız: {failed}",
   "next_chapter": "Sonraki bölüm",

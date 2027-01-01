@@ -1697,10 +1697,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fullscreen => '全屏';
 
   @override
-  String get fullscreen_wayland_info =>
-      '在 Wayland 下打开时不应用：将窗口切换为全屏可能导致应用卡死（Flutter 的问题）。';
-
-  @override
   String get update_library => '更新库';
 
   @override

@@ -648,7 +648,6 @@
   "skip_opening": "Opening überspringen",
   "skip_ending": "Ending überspringen",
   "fullscreen": "Vollbild",
-  "fullscreen_wayland_info": "Unter Wayland beim Öffnen nicht angewendet: Das Umschalten des Fensters in den Vollbildmodus kann die App einfrieren (ein Flutter-Fehler).",
   "update_library": "Bibliothek aktualisieren",
   "updating_library": "Bibliothek wird aktualisiert ({cur} / {max}) - Fehlgeschlagen: {failed}",
   "next_chapter": "Nächstes Kapitel",

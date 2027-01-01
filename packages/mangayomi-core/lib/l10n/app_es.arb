@@ -359,7 +359,6 @@
   "enable_auto_skip": "Habilitar salto automático",
   "aniskip_button_timeout": "Tiempo de espera del botón",
   "fullscreen": "Pantalla completa",
-  "fullscreen_wayland_info": "En Wayland, no se aplica al abrir: poner la ventana en pantalla completa puede congelar la app (un error de Flutter).",
   "update_library": "Actualizar biblioteca",
   "updating_library": "Actualizando biblioteca ({cur} / {max}) - Fallido: {failed}",
   "next_chapter": "Próximo capítulo",

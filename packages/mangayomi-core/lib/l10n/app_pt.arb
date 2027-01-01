@@ -359,7 +359,6 @@
   "enable_auto_skip": "Ativar auto skip",
   "aniskip_button_timeout": "Tempo limite do botão",
   "fullscreen": "Tela cheia",
-  "fullscreen_wayland_info": "No Wayland, não é aplicado ao abrir: pôr a janela em ecrã inteiro pode bloquear a aplicação (um erro do Flutter).",
   "update_library": "Atualizar biblioteca",
   "updating_library": "Atualizando biblioteca ({cur} / {max}) - Falha: {failed}",
   "next_chapter": "Próximo capítulo",

@@ -509,7 +509,6 @@
   "skip_opening": "رد کردن تیتراژ آغازین",
   "skip_ending": "رد کردن تیتراژ پایانی",
   "fullscreen": "تمام‌صفحه",
-  "fullscreen_wayland_info": "در Wayland هنگام باز شدن اعمال نمی‌شود: تمام‌صفحه کردن پنجره ممکن است برنامه را از کار بیندازد (یک باگ Flutter).",
   "update_library": "به‌روزرسانی کتابخانه",
   "updating_library": "در حال به‌روزرسانی کتابخانه ({cur} / {max}) - ناموفق: {failed}",
   "next_chapter": "فصل بعدی",
