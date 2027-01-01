@@ -5,6 +5,8 @@ import 'package:mangayomi_core/providers/l10n_providers.dart';
 /// Cancel, then the action, for a dialog built around something other than
 /// a yes-or-no question (which is [showShioriConfirm]). A [confirmColor]
 /// marks the action as destructive: it is drawn in the error colours.
+/// The default cancel pops with no result so it is valid for any
+/// `showDialog<T>`; popping `false` fails when [T] is not bool.
 List<Widget> dialogCancelConfirmActions({
   required BuildContext dialogContext,
   required String confirmLabel,
@@ -16,7 +18,7 @@ List<Widget> dialogCancelConfirmActions({
   return [
     ShioriButton.quiet(
       label: l10n.cancel,
-      onPressed: onCancel ?? () => Navigator.pop(dialogContext, false),
+      onPressed: onCancel ?? () => Navigator.pop(dialogContext),
     ),
     ShioriButton(
       label: confirmLabel,

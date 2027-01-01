@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mangayomi_core/providers/l10n_providers.dart';
 import 'package:mangayomi_core/utils/extensions/build_context_extensions.dart';
 
+/// Cancel, then the action. The default cancel pops with no result so it is
+/// valid for any `showDialog<T>`; popping `false` fails when [T] is not bool.
 List<Widget> dialogCancelConfirmActions({
   required BuildContext dialogContext,
   required String confirmLabel,
@@ -15,7 +17,7 @@ List<Widget> dialogCancelConfirmActions({
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
         TextButton(
-          onPressed: onCancel ?? () => Navigator.pop(dialogContext, false),
+          onPressed: onCancel ?? () => Navigator.pop(dialogContext),
           child: Text(
             l10n.cancel,
             style: TextStyle(color: dialogContext.primaryColor),
