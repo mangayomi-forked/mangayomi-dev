@@ -17,6 +17,10 @@ the architecture flag.
   (Dart CLI plus a Rust native library). It depends only on the shared root
   packages `packages/mangayomi_sync/` and `packages/mangayomi_sync_host/`,
   never on `packages/mangayomi-core/` or either app.
+- `apps/addons/M-Extension-Server/`: the extension server engine, a git
+  submodule pinned to a release tag. It is developed and released in its own
+  repository; update the submodule only by checking out a tagged release and
+  committing the updated gitlink, never to a branch head.
 - `packages/mangayomi-core/`: the business half shared by both apps:
   `lib/models/` stored models, `lib/services/` outside work,
   `lib/repositories/` storage, `lib/eval/` extensions, `lib/providers/` shared
@@ -36,7 +40,7 @@ the architecture flag.
   published version. The core never imports the app; the app imports core by
   package URI only and never reaches into core by filesystem path. The shared
   root packages are consumed by relative path the same way.
-- There are no submodules; do not add one.
+- The only submodule is `apps/addons/M-Extension-Server`; do not add other submodules.
 - `.github/` at the repository root owns all workflows and templates. Do not
   add app-local `.github/` directories or workflow files.
 
@@ -197,5 +201,5 @@ approval before pushing.
 ## Never
 
 No `ignore:`, `ignore_for_file:` or `@Suppress`; fix the cause. No secrets in
-the repository. Do not reintroduce submodules, app-local `.github/` folders, or
-hand-edited release-only repositories.
+the repository. Do not add submodules beyond `apps/addons/M-Extension-Server`,
+app-local `.github/` folders, or hand-edited release-only repositories.

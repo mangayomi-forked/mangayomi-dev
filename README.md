@@ -17,6 +17,9 @@ the sync server:
 - `apps/addons/mangayomi-sync-server/`: the sync server command-line program.
   It depends only on the shared root sync packages, never on the core or the
   apps.
+- `apps/addons/M-Extension-Server/`: the extension server engine, a git
+  submodule pinned to a release tag. It builds and releases on its own; the
+  apps download its release bundles.
 - `packages/mangayomi-core/`: the business half shared by both apps, holding
   models, services, storage, extension evaluation, shared state, utilities,
   translations, and the native bridge.
@@ -25,14 +28,25 @@ the sync server:
   mutual-TLS host crate shared by both apps and the sync server.
 
 Both apps depend on the core by relative path
-(`../../packages/mangayomi-core`), never by a published version. There are no
-submodules.
+(`../../packages/mangayomi-core`), never by a published version.
+
+The extension server engine is a git submodule at
+`apps/addons/M-Extension-Server`, pinned to a release tag, never to a branch
+head. Update the submodule by checking out a tagged release inside the
+submodule and committing the updated pointer.
 
 ## Clone
 
 ```bash
 git clone https://github.com/mangayomi-forked/mangayomi-dev.git
 cd mangayomi-dev
+```
+
+Normally submodules are not needed; a plain clone is enough. Only when
+working on the extension server engine, fetch the submodule:
+
+```bash
+git submodule update --init
 ```
 
 ## Building and checks
