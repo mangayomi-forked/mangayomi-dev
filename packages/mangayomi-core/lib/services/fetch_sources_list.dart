@@ -132,11 +132,25 @@ Future<void> recordRepoSources(
   Repo repo,
   ItemType itemType,
 ) async {
-  for (final source in sourceList) {
-    if (await sourceRepository.findByIdAsync(source.id!) == null) {
-      await _addNewSource(source, repo, itemType);
-    }
-  }
+  // One write for the whole listing: adding a repository with thousands of
+  // extensions used to be one transaction per extension, and each commit
+  // re-emitted every screen watching the sources collection while the new
+  // rows kept arriving. Now the list updates once.
+  final existingIds = sourceRepository
+      .getByItemType(itemType)
+      .map((source) => source.id)
+      .whereType<int>()
+      .toSet();
+  final now = DateTime.now().millisecondsSinceEpoch;
+  final seen = <int>{};
+  final toAdd = <Source>[
+    for (final source in sourceList)
+      if (source.id != null &&
+          !existingIds.contains(source.id) &&
+          seen.add(source.id!))
+        _newSource(source, repo, itemType, now),
+  ];
+  if (toAdd.isNotEmpty) await sourceRepository.putAll(toAdd);
   await checkIfSourceIsObsolete(sourceList, repo, itemType);
 }
 
@@ -180,6 +194,7 @@ Future<void> followMovedRepos({
 }) async {
   final installed = sourceRepository.getAddedByItemType(itemType);
   final resolve = resolveIndexUrl ?? _resolveIndexUrl;
+  final moved = <Source>[];
   for (final url in movedOriginCandidates(installed, repos, offers)) {
     final resolved = await resolve(url);
     if (resolved == null) continue;
@@ -189,9 +204,10 @@ Future<void> followMovedRepos({
     if (current == null) continue;
     for (final source in installed) {
       if (source.repo?.jsonUrl != url) continue;
-      await sourceRepository.save(source..repo = current);
+      moved.add(source..repo = current);
     }
   }
+  if (moved.isNotEmpty) await sourceRepository.putAll(moved);
 }
 
 Future<String?> _resolveIndexUrl(String url) async {
@@ -214,6 +230,7 @@ Future<void> applyExtensionUpdates({
   required String androidProxyServer,
   required ItemType itemType,
 }) async {
+  final toSave = <Source>[];
   for (final installed in sourceRepository.getAddedByItemType(itemType)) {
     if (installed.isLocal ?? false) continue;
     final offer = chooseUpdate(installed, offers[installed.id] ?? const []);
@@ -227,7 +244,7 @@ Future<void> applyExtensionUpdates({
               ) <
               0;
       if (pending && (from == null || readRepos.contains(from))) {
-        await sourceRepository.save(
+        toSave.add(
           installed
             ..versionLast = installed.version
             ..updateRepo = null,
@@ -250,12 +267,13 @@ Future<void> applyExtensionUpdates({
         isSameRepo(installed.updateRepo, offer.repo)) {
       continue;
     }
-    await sourceRepository.save(
+    toSave.add(
       installed
         ..versionLast = offer.listing.version
         ..updateRepo = offer.repo,
     );
   }
+  if (toSave.isNotEmpty) await sourceRepository.putAll(toSave);
 }
 
 /// Updates or reinstalls the installed [installed] from the repository its
@@ -392,8 +410,13 @@ Future<void> updateSource(
   await sourceRepository.save(updatedSource);
 }
 
-Future<void> _addNewSource(Source source, Repo? repo, ItemType itemType) async {
-  final newSource = Source()
+Source _newSource(
+  Source source,
+  Repo? repo,
+  ItemType itemType,
+  int now,
+) {
+  return Source()
     ..sourceCodeUrl = source.sourceCodeUrl
     ..id = source.id
     ..sourceCode = source.sourceCode
@@ -417,8 +440,7 @@ Future<void> _addNewSource(Source source, Repo? repo, ItemType itemType) async {
     ..isObsolete = false
     ..notes = source.notes
     ..repo = repo
-    ..updatedAt = DateTime.now().millisecondsSinceEpoch;
-  await sourceRepository.save(newSource);
+    ..updatedAt = now;
 }
 
 Future<void> checkIfSourceIsObsolete(
