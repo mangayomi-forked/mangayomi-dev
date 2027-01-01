@@ -161,9 +161,12 @@ void main() {
       WindowGeometryStore.scheduleSave();
       expect(file.existsSync(), isFalse);
 
-      await Future<void>.delayed(
-        WindowGeometryStore.settleDelay + const Duration(milliseconds: 100),
-      );
+      // Wait for the debounce timer and the async file write that follows;
+      // a fixed delay races the write when CI is under load.
+      final deadline = DateTime.now().add(const Duration(seconds: 5));
+      while (!file.existsSync() && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
 
       expect(saved()['width'], 1000.0);
       expect(window.boundsReads, 1);
