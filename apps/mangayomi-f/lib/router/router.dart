@@ -143,8 +143,10 @@ class RouterNotifier extends ChangeNotifier {
     // around 300 MB free with most of its swap already spent. Off TV the
     // trade is the other way round and IndexedStack stays.
     StatefulShellRoute(
-      builder: (context, state, navigationShell) =>
-          MainScreen(child: navigationShell),
+      pageBuilder: (context, state, navigationShell) => transitionPage(
+        key: state.pageKey,
+        child: MainScreen(child: navigationShell),
+      ),
       navigatorContainerBuilder: (context, navigationShell, children) => isTv
           ? children[navigationShell.currentIndex]
           : IndexedStack(
@@ -359,28 +361,22 @@ class RouterNotifier extends ChangeNotifier {
     return GoRoute(
       path: path ?? (name != null ? "/$name" : "/"),
       name: name,
-      builder: (context, state) {
-        if (builder != null) {
-          final id = state.extra as T;
-          return builder(id);
-        } else {
-          return child!;
-        }
-      },
-      pageBuilder: isApple
-          ? (context, state) {
-              final pageChild = builder != null
-                  ? builder(state.extra as T)
-                  : child!;
-              return transitionPage(key: state.pageKey, child: pageChild);
-            }
-          : null,
+      pageBuilder: (context, state) => transitionPage(
+        key: state.pageKey,
+        child: builder != null ? builder(state.extra as T) : child!,
+      ),
     );
   }
 }
 
+/// A MaterialPage outside Apple so pages animate instead of appearing at once.
+/// go_router only uses one for a route with no page builder when a MaterialApp
+/// is above it, and this app's MaterialApp comes from material_ui, so an
+/// explicit page builder is needed for the transition to exist.
 Page transitionPage({required LocalKey key, required child}) {
-  return CupertinoPage(key: key, child: child);
+  return isApple
+      ? CupertinoPage(key: key, child: child)
+      : MaterialPage(key: key, child: child);
 }
 
 Route createRoute({required Widget page}) {
