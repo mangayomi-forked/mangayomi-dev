@@ -92,7 +92,8 @@ jobs:
           addon_names=()
 
           for f in "${changed[@]}"; do
-            if [[ "$f" == packages/mangayomi-core/* ]]; then
+            if [[ "$f" == packages/mangayomi-core/* ]] ||
+               [[ "$f" == packages/m_extension_server/* ]]; then
               touch_core=true
               core=true
             fi

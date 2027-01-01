@@ -23,6 +23,7 @@ on:
     paths:
       - 'apps/mangayomi-f-shiori/**'
       - 'packages/mangayomi-core/**'
+      - 'packages/m_extension_server/**'
       - 'packages/mangayomi_sync/**'
       - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-shiori.yml'

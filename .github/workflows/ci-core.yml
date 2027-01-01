@@ -22,6 +22,7 @@ on:
     branches: [main]
     paths:
       - 'packages/mangayomi-core/**'
+      - 'packages/m_extension_server/**'
       - 'packages/mangayomi_sync/**'
       - 'packages/mangayomi_sync_host/**'
       - '.github/workflows/ci-core.yml'
@@ -185,6 +186,19 @@ jobs:
           if [ "$boundary_rc" -ne 0 ]; then
             sed '/^[[:space:]]*$/d' "$work/boundary.log" > "$work/boundary.detail"
             record_failure "boundary" "$work/boundary.detail"
+          fi
+
+          echo "::group::flutter analyze (packages/m_extension_server)"
+          (cd packages/m_extension_server && flutter pub get && flutter analyze --no-fatal-infos --no-fatal-warnings) 2>&1 | tee "$work/extension-analyze.log"
+          extension_analyze_rc=${PIPESTATUS[0]}
+          echo "::endgroup::"
+
+          if [ "$extension_analyze_rc" -ne 0 ]; then
+            grep -iE '(^|[^A-Za-z])error([^A-Za-z]|$)' "$work/extension-analyze.log" > "$work/extension-analyze.detail"
+            if [ ! -s "$work/extension-analyze.detail" ]; then
+              extract_tail "$work/extension-analyze.log" 10 > "$work/extension-analyze.detail"
+            fi
+            record_failure "extension starter analyze" "$work/extension-analyze.detail"
           fi
 
           echo "::group::dart test (packages/mangayomi_sync)"
