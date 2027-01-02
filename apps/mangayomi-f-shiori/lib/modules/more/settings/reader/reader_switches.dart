@@ -39,6 +39,7 @@ enum ReaderSwitch {
   skipFilteredChapters,
   skipDuplicateChapters,
   warnMissingChapters,
+  warnUnrecognizedChapters,
   volumeKeysPaging,
   volumeKeysInverted,
   showActionsOnLongTap,
@@ -72,6 +73,7 @@ enum ReaderSwitch {
     skipFilteredChapters => l10n.skip_filtered_chapters,
     skipDuplicateChapters => l10n.skip_duplicate_chapters,
     warnMissingChapters => l10n.warn_missing_chapters,
+    warnUnrecognizedChapters => l10n.warn_unrecognized_chapters,
     volumeKeysPaging => l10n.volume_keys_paging,
     volumeKeysInverted => l10n.volume_keys_inverted,
     showActionsOnLongTap => l10n.show_actions_on_long_tap,
@@ -89,6 +91,7 @@ enum ReaderSwitch {
     skipReadChapters => l10n.skip_read_chapters_subtitle,
     skipDuplicateChapters => l10n.skip_duplicate_chapters_subtitle,
     warnMissingChapters => l10n.warn_missing_chapters_subtitle,
+    warnUnrecognizedChapters => l10n.warn_unrecognized_chapters_subtitle,
     // iOS can only watch the volume, and says what that does to it.
     volumeKeysPaging => Platform.isIOS ? l10n.volume_keys_paging_ios : null,
     _ => null,
@@ -133,6 +136,9 @@ enum ReaderSwitch {
     skipFilteredChapters => ref.watch(skipFilteredChaptersStateProvider),
     skipDuplicateChapters => ref.watch(skipDuplicateChaptersStateProvider),
     warnMissingChapters => ref.watch(warnMissingChaptersStateProvider),
+    warnUnrecognizedChapters => ref.watch(
+      warnUnrecognizedChaptersStateProvider,
+    ),
     volumeKeysPaging => ref.watch(volumeKeysPagingStateProvider),
     volumeKeysInverted => ref.watch(volumeKeysInvertedStateProvider),
     showActionsOnLongTap => ref.watch(readerLongTapActionsStateProvider),
@@ -198,6 +204,8 @@ enum ReaderSwitch {
         ref.read(skipDuplicateChaptersStateProvider.notifier).set(value);
       case warnMissingChapters:
         ref.read(warnMissingChaptersStateProvider.notifier).set(value);
+      case warnUnrecognizedChapters:
+        ref.read(warnUnrecognizedChaptersStateProvider.notifier).set(value);
       case volumeKeysPaging:
         ref.read(volumeKeysPagingStateProvider.notifier).set(value);
       case volumeKeysInverted:

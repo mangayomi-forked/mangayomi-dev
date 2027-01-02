@@ -177,6 +177,7 @@ class ReaderScreen extends ConsumerWidget {
             const ReaderSwitchRow(ReaderSwitch.skipFilteredChapters),
             const ReaderSwitchRow(ReaderSwitch.skipDuplicateChapters),
             const ReaderSwitchRow(ReaderSwitch.warnMissingChapters),
+            const ReaderSwitchRow(ReaderSwitch.warnUnrecognizedChapters),
           ],
         ),
         ShioriSettingsGroup(

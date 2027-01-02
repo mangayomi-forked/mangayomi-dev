@@ -5263,4 +5263,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get library_update_refresh_metadata_summary =>
       'Update covers, titles and descriptions along with new chapters';
+
+  @override
+  String get warn_unrecognized_chapters => 'Warn about unnumbered chapters';
+
+  @override
+  String get warn_unrecognized_chapters_subtitle =>
+      'After opening a series, say when some chapters have no chapter number. They still sort as unnumbered.';
 }

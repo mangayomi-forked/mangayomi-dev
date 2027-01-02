@@ -654,6 +654,10 @@ class Settings {
   /// Shows images inside series and chapter descriptions.
   bool? showImagesInDescriptions;
 
+  /// Warns when some chapters have no detectable number and so sort as
+  /// unnumbered. On by default, so existing installs keep the notice.
+  bool? warnUnrecognizedChapters;
+
   Settings({
     this.id = 227,
     this.updatedAt = 0,
@@ -920,6 +924,7 @@ class Settings {
     this.readerVerticalNavigatorOnLeft = false,
     this.readerVerticalNavigatorHeight = 0.35,
     this.showImagesInDescriptions = false,
+    this.warnUnrecognizedChapters = true,
     this.developerMode = false,
     this.tintSurfacesWithPalette = false,
     this.groupNavDestinations = true,
@@ -1354,6 +1359,7 @@ class Settings {
     readerVerticalNavigatorHeight =
         (json['readerVerticalNavigatorHeight'] as num?)?.toDouble() ?? 0.35;
     showImagesInDescriptions = json['showImagesInDescriptions'] ?? false;
+    warnUnrecognizedChapters = json['warnUnrecognizedChapters'] ?? true;
   }
 
   Map<String, dynamic> toJson() => {
@@ -1657,6 +1663,7 @@ class Settings {
     'readerVerticalNavigatorOnLeft': readerVerticalNavigatorOnLeft,
     'readerVerticalNavigatorHeight': readerVerticalNavigatorHeight,
     'showImagesInDescriptions': showImagesInDescriptions,
+    'warnUnrecognizedChapters': warnUnrecognizedChapters,
   };
 }
 

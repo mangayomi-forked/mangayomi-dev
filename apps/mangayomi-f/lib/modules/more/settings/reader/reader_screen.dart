@@ -635,6 +635,20 @@ class ReaderScreen extends ConsumerWidget {
             ),
 
             SwitchListTile(
+              value: ref.watch(warnUnrecognizedChaptersStateProvider),
+              title: Text(context.l10n.warn_unrecognized_chapters),
+              subtitle: Text(
+                context.l10n.warn_unrecognized_chapters_subtitle,
+                style: const TextStyle(fontSize: 11),
+              ),
+              onChanged: (value) {
+                ref
+                    .read(warnUnrecognizedChaptersStateProvider.notifier)
+                    .set(value);
+              },
+            ),
+
+            SwitchListTile(
               value: showPagesNumber,
               title: Text(context.l10n.show_page_number),
               onChanged: (value) {

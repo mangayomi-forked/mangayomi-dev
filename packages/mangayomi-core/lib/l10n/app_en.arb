@@ -2276,5 +2276,7 @@
   "backup_save_copy_failed": "Could not save the backup",
   "backup_list_failed": "Could not read backups",
   "library_update_refresh_metadata": "Refresh details during updates",
-  "library_update_refresh_metadata_summary": "Update covers, titles and descriptions along with new chapters"
+  "library_update_refresh_metadata_summary": "Update covers, titles and descriptions along with new chapters",
+  "warn_unrecognized_chapters": "Warn about unnumbered chapters",
+  "warn_unrecognized_chapters_subtitle": "After opening a series, say when some chapters have no chapter number. They still sort as unnumbered."
 }

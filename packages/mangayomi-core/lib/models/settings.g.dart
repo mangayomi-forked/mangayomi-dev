@@ -1482,6 +1482,11 @@ const SettingsSchema = CollectionSchema(
       name: r'showImagesInDescriptions',
       type: IsarType.bool,
     ),
+    r'warnUnrecognizedChapters': PropertySchema(
+      id: 281,
+      name: r'warnUnrecognizedChapters',
+      type: IsarType.bool,
+    ),
   },
 
   estimateSize: _settingsEstimateSize,
@@ -2570,6 +2575,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[220], object.readerVerticalNavigatorOnLeft);
   writer.writeDouble(offsets[219], object.readerVerticalNavigatorHeight);
   writer.writeBool(offsets[233], object.showImagesInDescriptions);
+  writer.writeBool(offsets[281], object.warnUnrecognizedChapters);
 }
 
 Settings _settingsDeserialize(
@@ -2990,6 +2996,7 @@ Settings _settingsDeserialize(
     readerVerticalNavigatorOnLeft: reader.readBoolOrNull(offsets[220]),
     readerVerticalNavigatorHeight: reader.readDoubleOrNull(offsets[219]),
     showImagesInDescriptions: reader.readBoolOrNull(offsets[233]),
+    warnUnrecognizedChapters: reader.readBoolOrNull(offsets[281]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3772,6 +3779,8 @@ P _settingsDeserializeProp<P>(
     case 219:
       return (reader.readDoubleOrNull(offset)) as P;
     case 233:
+      return (reader.readBoolOrNull(offset)) as P;
+    case 281:
       return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');

@@ -9238,6 +9238,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Update covers, titles and descriptions along with new chapters'**
   String get library_update_refresh_metadata_summary;
+
+  /// No description provided for @warn_unrecognized_chapters.
+  ///
+  /// In en, this message translates to:
+  /// **'Warn about unnumbered chapters'**
+  String get warn_unrecognized_chapters;
+
+  /// No description provided for @warn_unrecognized_chapters_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'After opening a series, say when some chapters have no chapter number. They still sort as unnumbered.'**
+  String get warn_unrecognized_chapters_subtitle;
 }
 
 class _AppLocalizationsDelegate

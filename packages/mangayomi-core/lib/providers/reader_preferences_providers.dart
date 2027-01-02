@@ -112,3 +112,22 @@ class ReaderVerticalNavigatorHeightState extends Notifier<double> {
     settingsRepository.update((s) => s.readerVerticalNavigatorHeight = value);
   }
 }
+
+/// Notices when some chapters have no detectable number and sort unnumbered.
+/// On by default, so existing installs keep the notice.
+final warnUnrecognizedChaptersStateProvider =
+    NotifierProvider<WarnUnrecognizedChaptersState, bool>(
+      WarnUnrecognizedChaptersState.new,
+    );
+
+class WarnUnrecognizedChaptersState extends Notifier<bool> {
+  @override
+  bool build() {
+    return settingsRepository.currentOrNull?.warnUnrecognizedChapters ?? true;
+  }
+
+  void set(bool value) {
+    state = value;
+    settingsRepository.update((s) => s.warnUnrecognizedChapters = value);
+  }
+}
