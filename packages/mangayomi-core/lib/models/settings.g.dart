@@ -138,11 +138,6 @@ const SettingsSchema = CollectionSchema(
       name: r'autoBackupLocation',
       type: IsarType.string,
     ),
-    r'autoBackupRetentionCount': PropertySchema(
-      id: 25,
-      name: r'autoBackupRetentionCount',
-      type: IsarType.long,
-    ),
     r'autoExtensionsUpdates': PropertySchema(
       id: 26,
       name: r'autoExtensionsUpdates',
@@ -1323,22 +1318,22 @@ const SettingsSchema = CollectionSchema(
       type: IsarType.bool,
     ),
     r'webtoonDisableZoomOut': PropertySchema(
-      id: 277,
+      id: 278,
       name: r'webtoonDisableZoomOut',
       type: IsarType.bool,
     ),
     r'webtoonDoubleTapZoomEnabled': PropertySchema(
-      id: 278,
+      id: 279,
       name: r'webtoonDoubleTapZoomEnabled',
       type: IsarType.bool,
     ),
     r'webtoonSidePadding': PropertySchema(
-      id: 279,
+      id: 280,
       name: r'webtoonSidePadding',
       type: IsarType.long,
     ),
     r'zoomStartPosition': PropertySchema(
-      id: 280,
+      id: 281,
       name: r'zoomStartPosition',
       type: IsarType.long,
     ),
@@ -1483,9 +1478,14 @@ const SettingsSchema = CollectionSchema(
       type: IsarType.bool,
     ),
     r'warnUnrecognizedChapters': PropertySchema(
-      id: 281,
+      id: 277,
       name: r'warnUnrecognizedChapters',
       type: IsarType.bool,
+    ),
+    r'autoBackupRetentionCount': PropertySchema(
+      id: 25,
+      name: r'autoBackupRetentionCount',
+      type: IsarType.long,
     ),
   },
 
@@ -2505,10 +2505,10 @@ void _settingsSerialize(
   writer.writeBool(offsets[271], object.useYUV420P);
   writer.writeString(offsets[272], object.userAgent);
   writer.writeLong(offsets[273], object.volumeBoostCap);
-  writer.writeBool(offsets[277], object.webtoonDisableZoomOut);
-  writer.writeBool(offsets[278], object.webtoonDoubleTapZoomEnabled);
-  writer.writeLong(offsets[279], object.webtoonSidePadding);
-  writer.writeLong(offsets[280], object.zoomStartPosition);
+  writer.writeBool(offsets[278], object.webtoonDisableZoomOut);
+  writer.writeBool(offsets[279], object.webtoonDoubleTapZoomEnabled);
+  writer.writeLong(offsets[280], object.webtoonSidePadding);
+  writer.writeLong(offsets[281], object.zoomStartPosition);
   writer.writeBool(offsets[223], object.rememberPlayerVolume);
   writer.writeBool(offsets[222], object.rememberPlayerBrightness);
   writer.writeDouble(offsets[206], object.playerVolume);
@@ -2575,7 +2575,7 @@ void _settingsSerialize(
   writer.writeBool(offsets[220], object.readerVerticalNavigatorOnLeft);
   writer.writeDouble(offsets[219], object.readerVerticalNavigatorHeight);
   writer.writeBool(offsets[233], object.showImagesInDescriptions);
-  writer.writeBool(offsets[281], object.warnUnrecognizedChapters);
+  writer.writeBool(offsets[277], object.warnUnrecognizedChapters);
 }
 
 Settings _settingsDeserialize(
@@ -2930,10 +2930,10 @@ Settings _settingsDeserialize(
     useYUV420P: reader.readBoolOrNull(offsets[271]),
     userAgent: reader.readStringOrNull(offsets[272]),
     volumeBoostCap: reader.readLongOrNull(offsets[273]),
-    webtoonDisableZoomOut: reader.readBoolOrNull(offsets[277]),
-    webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[278]),
-    webtoonSidePadding: reader.readLongOrNull(offsets[279]),
-    zoomStartPosition: reader.readLongOrNull(offsets[280]),
+    webtoonDisableZoomOut: reader.readBoolOrNull(offsets[278]),
+    webtoonDoubleTapZoomEnabled: reader.readBoolOrNull(offsets[279]),
+    webtoonSidePadding: reader.readLongOrNull(offsets[280]),
+    zoomStartPosition: reader.readLongOrNull(offsets[281]),
     rememberPlayerVolume: reader.readBoolOrNull(offsets[223]),
     rememberPlayerBrightness: reader.readBoolOrNull(offsets[222]),
     playerVolume: reader.readDoubleOrNull(offsets[206]),
@@ -2996,7 +2996,7 @@ Settings _settingsDeserialize(
     readerVerticalNavigatorOnLeft: reader.readBoolOrNull(offsets[220]),
     readerVerticalNavigatorHeight: reader.readDoubleOrNull(offsets[219]),
     showImagesInDescriptions: reader.readBoolOrNull(offsets[233]),
-    warnUnrecognizedChapters: reader.readBoolOrNull(offsets[281]),
+    warnUnrecognizedChapters: reader.readBoolOrNull(offsets[277]),
   );
   object.chapterFilterBookmarkedList = reader
       .readObjectList<ChapterFilterBookmarked>(
@@ -3652,13 +3652,13 @@ P _settingsDeserializeProp<P>(
       return (reader.readStringOrNull(offset)) as P;
     case 273:
       return (reader.readLongOrNull(offset)) as P;
-    case 277:
-      return (reader.readBoolOrNull(offset)) as P;
     case 278:
       return (reader.readBoolOrNull(offset)) as P;
     case 279:
-      return (reader.readLongOrNull(offset)) as P;
+      return (reader.readBoolOrNull(offset)) as P;
     case 280:
+      return (reader.readLongOrNull(offset)) as P;
+    case 281:
       return (reader.readLongOrNull(offset)) as P;
     case 170:
       return (reader.readLongOrNull(offset)) as P;
@@ -3780,7 +3780,7 @@ P _settingsDeserializeProp<P>(
       return (reader.readDoubleOrNull(offset)) as P;
     case 233:
       return (reader.readBoolOrNull(offset)) as P;
-    case 281:
+    case 277:
       return (reader.readBoolOrNull(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
